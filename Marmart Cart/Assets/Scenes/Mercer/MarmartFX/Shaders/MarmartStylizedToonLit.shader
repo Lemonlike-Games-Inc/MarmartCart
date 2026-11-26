@@ -155,6 +155,7 @@ Shader "MarmartFX/StylizedToonLit"
                 half NdotL = saturate(dot(N, light.direction));
                 half energy = NdotL * light.distanceAttenuation * light.shadowAttenuation;
                 half bands = (smoothstep(0.02h, 0.04h, energy) + smoothstep(0.25h, 0.28h, energy)) * 0.5h;
+                bands = lerp(bands, energy, saturate((half)_MarmartFXLightSoftness));
                 return albedo * light.color * bands * _AddLightBands;
             }
 
@@ -184,7 +185,7 @@ Shader "MarmartFX/StylizedToonLit"
                 inputData.shadowMask = shadowMask;
 
                 // Ambient (flattened so it doesn't fight the bands).
-                half3 ambient = SampleSH(N) * albedo * _AmbientStrength;
+                half3 ambient = SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
 
                 Light mainLight = GetMainLight(shadowCoord, i.positionWS, shadowMask);
                 half litMask;
@@ -205,6 +206,7 @@ Shader "MarmartFX/StylizedToonLit"
 
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light addLight = GetAdditionalLight(lightIndex, i.positionWS, shadowMask);
+                    addLight.distanceAttenuation *= HS_LightMask(i.positionWS);
                     color += ShadeAdditional(addLight, N, albedo);
                 LIGHT_LOOP_END
                 #endif
@@ -219,7 +221,7 @@ Shader "MarmartFX/StylizedToonLit"
                 // Emission.
                 color += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb;
 
-                color = MixFog(color, i.fogFactor);
+                color = MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor);
                 return half4(color, 1);
             }
             ENDHLSL
@@ -286,7 +288,7 @@ Shader "MarmartFX/StylizedToonLit"
                 #endif
                 if (_OutlineWidth <= 0.0) discard;
                 half3 outline = lerp(_OutlineColor.rgb, baseSample.rgb * _OutlineColor.rgb * 3.0, _OutlineAlbedoMix);
-                return half4(MixFog(outline, i.fogFactor), 1);
+                return half4(MixFogColor(outline, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

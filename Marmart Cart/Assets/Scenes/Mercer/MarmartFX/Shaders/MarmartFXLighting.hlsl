@@ -80,15 +80,29 @@ half HS_Spec(half3 N, half3 V, half3 L)
 
 half3 HS_BandedLight(Light light, half3 N, half3 albedo)
 {
-    half energy = saturate(dot(N, light.direction)) * light.distanceAttenuation * light.shadowAttenuation;
-    half bands = (smoothstep(0.02h, 0.04h, energy) + smoothstep(0.25h, 0.28h, energy)) * 0.5h;
-    return albedo * light.color * bands * _AddLightBands;
+    // Band on the light actually arriving (intensity x attenuation), not on attenuation alone:
+    // URP's inverse-square falloff makes attenuation tiny for lights placed high up, so a strong
+    // ceiling spot used to fall below the first band and never lit the floor.
+    half lum = max(max(light.color.r, light.color.g), max(light.color.b, 1e-4h));
+    half3 hue = light.color / lum;
+    half energy = saturate(dot(N, light.direction)) * light.distanceAttenuation * light.shadowAttenuation * lum;
+    half bands = (smoothstep(0.03h, 0.06h, energy) + smoothstep(0.3h, 0.36h, energy) + smoothstep(0.8h, 0.9h, energy)) / 3.0h;
+    // Smooth alternative: soft round pool that fades out gradually and saturates instead of clipping.
+    half smoothE = 1.0h - exp(-energy * 1.6h);
+    bands = lerp(bands, smoothE, saturate((half)_MarmartFXLightSoftness));
+    return albedo * hue * bands * 1.2h * _AddLightBands;
 }
 
 // Point / spot (and extra directional) lights, banded.
+float _MarmartFXZoneMask;   // 1 = lamps act as a mask over the original lighting
+float _MarmartFXDarkLevel;  // brightness kept where no lamp reaches (mask mode)
+float _MarmartFXMaskGain;   // how quickly a lamp's pool saturates to full brightness
+float _MarmartFXMaskTint;   // how much the lamp colour tints the lit area
+
 half3 HS_AdditionalLights(float3 positionWS, float4 positionCS, half3 N, half3 albedo)
 {
     half3 c = 0;
+    if (_MarmartFXZoneMask > 0.5) return c;
     // URP 17 Forward+ does not set _ADDITIONAL_LIGHTS, so also accept the Forward+/cluster paths.
     #if defined(_ADDITIONAL_LIGHTS) || defined(USE_FORWARD_PLUS) || defined(USE_CLUSTER_LIGHT_LOOP)
     half4 shadowMask = half4(1, 1, 1, 1);
@@ -110,10 +124,37 @@ half3 HS_AdditionalLights(float3 positionWS, float4 positionCS, half3 N, half3 a
 
     LIGHT_LOOP_BEGIN(pixelLightCount)
         Light addLight = GetAdditionalLight(lightIndex, positionWS, shadowMask);
+        addLight.distanceAttenuation *= HS_LightMask(positionWS);
         c += HS_BandedLight(addLight, N, albedo);
     LIGHT_LOOP_END
     #endif
     return c;
+}
+
+// Mask mode: the scene keeps its original (daytime) shading inside the lamp pools and fades
+// smoothly to _MarmartFXDarkLevel outside them. Pools are round (point/spot attenuation).
+half3 HS_ApplyZoneMask(half3 color, float3 positionWS, float4 positionCS)
+{
+    if (_MarmartFXZoneMask < 0.5) return color;
+    half sum = 0; half3 tintAcc = 0;
+    #if defined(_ADDITIONAL_LIGHTS) || defined(USE_FORWARD_PLUS) || defined(USE_CLUSTER_LIGHT_LOOP)
+    half4 shadowMask = half4(1, 1, 1, 1);
+    InputData inputData = (InputData)0;
+    inputData.positionWS = positionWS;
+    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(positionCS);
+    uint pixelLightCount = GetAdditionalLightsCount();
+    LIGHT_LOOP_BEGIN(pixelLightCount)
+        Light l = GetAdditionalLight(lightIndex, positionWS, shadowMask);
+        half lum = max(max(l.color.r, l.color.g), max(l.color.b, 1e-4h));
+        half e = l.distanceAttenuation * lum;
+        sum += e;
+        tintAcc += (l.color / lum) * e;
+    LIGHT_LOOP_END
+    #endif
+    half lit = 1.0h - exp(-sum * max((half)_MarmartFXMaskGain, 0.01h));
+    half3 tint = sum > 1e-4h ? tintAcc / sum : half3(1, 1, 1);
+    tint = lerp(half3(1, 1, 1), tint, saturate((half)_MarmartFXMaskTint) * lit);
+    return color * lerp((half)_MarmartFXDarkLevel, 1.0h, lit) * tint;
 }
 
 half3 HS_Emission(float2 uv)

@@ -97,11 +97,12 @@ Shader "MarmartFX/Art/NeonArcade"
                 half grid = max(max(step(0.46h, (half)g.x) * (1.0h - an.x), step(0.46h, (half)g.y) * (1.0h - an.y)), step(0.46h, (half)g.z) * (1.0h - an.z));
                 color += grid * _ArtColor.rgb * _ArtStrength * 2.0h;
                 albedo = base;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

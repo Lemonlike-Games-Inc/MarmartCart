@@ -94,11 +94,12 @@ Shader "MarmartFX/Art/RetroPoster"
                 half3 color = lerp(albedo * lerp(_DeepShadowColor.rgb, _ShadowColor.rgb, deep), albedo, lit) * ml.color;
                 half speck = step(HS_VNoise(sp / max((float)_ArtScale, 1.0)), _ArtParam * 0.5h);
                 color *= 1.0h - speck * 0.25h;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

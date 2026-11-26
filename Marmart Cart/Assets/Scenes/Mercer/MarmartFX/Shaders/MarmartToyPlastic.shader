@@ -93,7 +93,7 @@ Shader "MarmartFX/ToyPlastic"
                 half3 shade = lerp(_ShadowColor.rgb, half3(1.0h, 1.0h, 1.0h), ramp);
                 half3 color = albedo * shade * ml.color;
 
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
 
                 half3 H = SafeNormalize(ml.direction + V);
@@ -107,12 +107,13 @@ Shader "MarmartFX/ToyPlastic"
                 // top-down camera) would otherwise reflect at full strength and show thin white lines.
                 fres *= smoothstep(0.02h, 0.25h, NdotV);
                 half3 R = reflect(-V, N);
-                half3 env = GlossyEnvironmentReflection(R, 1.0h - _ToyGloss, 1.0h);
+                half3 env = GlossyEnvironmentReflection(R, 1.0h - _ToyGloss, 1.0h) * HS_ReflDim();
                 color += env * _ToyReflection * (0.04h + 0.96h * fres);
 
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }
@@ -178,7 +179,7 @@ Shader "MarmartFX/ToyPlastic"
                 #endif
                 if (_OutlineWidth <= 0.0) discard;
                 half3 outline = lerp(_OutlineColor.rgb, baseSample.rgb * _OutlineColor.rgb * 3.0, _OutlineAlbedoMix);
-                return half4(MixFog(outline, i.fogFactor), 1);
+                return half4(MixFogColor(outline, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

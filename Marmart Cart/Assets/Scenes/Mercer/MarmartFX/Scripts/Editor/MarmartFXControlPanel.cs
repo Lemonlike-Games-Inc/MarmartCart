@@ -23,8 +23,8 @@ public class MarmartFXControlPanel : EditorWindow
     const string OpenMarker = MarmartFXSetup.Root + "/AUTO_PANEL.txt";
 
     static readonly string[] SectionNames = { "当前版本参数", "超市灯光", "特效 VFX", "工具" };
-    static readonly string[] VFXTabs = { "撞货架掉落", "加速轨迹", "玩家高亮", "吃到新车", "玩家颜色", "商品泡泡" };
-    static readonly string[] VFXProps = { "spill", "trail", "highlight", "eat", "playerColors", "bubble" };
+    static readonly string[] VFXTabs = { "撞货架掉落", "加速轨迹", "玩家高亮", "吃到新车", "玩家颜色", "商品泡泡", "灯光变化" };
+    static readonly string[] VFXProps = { "spill", "trail", "highlight", "eat", "playerColors", "bubble", "lights" };
 
     int m_Section;
     Vector2 m_Scroll;

@@ -93,11 +93,12 @@ Shader "MarmartFX/Art/Pixel"
                 half q = floor(h * 3.0h + lerp(0.5h, b, _ArtStrength)) / 3.0h;
                 half3 color = albedo * lerp(_ShadowColor.rgb, half3(1.1h, 1.1h, 1.1h), q) * ml.color;
                 color += step(0.5h, HS_Spec(N, V, ml.direction) * shadow) * _SpecularColor.rgb;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

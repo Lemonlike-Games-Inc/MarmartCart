@@ -11,7 +11,7 @@ Shader "MarmartFX/VFX/PaintBubble"
         _FillAlpha ("Fill Alpha", Range(0, 1)) = 0.18
         _RimWidth ("Rim Width", Range(0, 0.8)) = 0.28
         _RimJitter ("Rim Jitter", Range(0, 1)) = 0.5
-        _HighlightSize ("Highlight Size", Range(0, 0.5)) = 0.16
+        _HighlightSize ("Highlight Size", Range(0, 0.5)) = 0.012
         _Wobble ("Shape Wobble", Range(0, 0.3)) = 0.06
         _DripLength ("Drip Length", Range(0, 1.5)) = 0.45
         _DripCount ("Drip Columns", Range(3, 40)) = 14
@@ -121,7 +121,7 @@ Shader "MarmartFX/VFX/PaintBubble"
                 half4 c = half4(_Color.rgb, _FillAlpha);
                 c = lerp(c, half4(_Color.rgb, 0.85), inner * 0.8);
                 c = lerp(c, half4(_RimColor.rgb, 1), rim);
-                c = lerp(c, half4(1, 1, 1, 0.95), spot * (1.0 - rim));
+                c = lerp(c, half4(1, 1, 1, 0.8), spot * (1.0 - rim));
                 c = lerp(c, half4(_Color.rgb, 1), saturate(i.drip * 3.0)); // drips are solid paint
                 c.a *= _Fade;
                 return c;

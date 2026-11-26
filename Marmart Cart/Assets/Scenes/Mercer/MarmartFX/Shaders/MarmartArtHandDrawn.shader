@@ -101,11 +101,12 @@ Shader "MarmartFX/Art/HandDrawn"
                 half h2 = (1.0h - smoothstep(w * 0.6h, w, (half)lb)) * step(0.7h, dark);
                 color = lerp(color, _ArtColor.rgb, saturate(h1 + h2) * _ArtStrength);
                 color += HS_Spec(N, V, ml.direction) * lit * _SpecularColor.rgb;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

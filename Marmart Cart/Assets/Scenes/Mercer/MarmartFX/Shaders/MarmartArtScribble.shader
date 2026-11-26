@@ -102,11 +102,12 @@ Shader "MarmartFX/Art/Scribble"
                 half3 fill = lerp(albedo, half3(1, 1, 1), gap * 0.6h);
                 half3 color = fill * lerp(_ShadowColor.rgb, half3(1, 1, 1), lit) * ml.color;
                 color = lerp(color, _ArtColor.rgb, strokes * (1.0h - lit) * _ArtStrength);
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

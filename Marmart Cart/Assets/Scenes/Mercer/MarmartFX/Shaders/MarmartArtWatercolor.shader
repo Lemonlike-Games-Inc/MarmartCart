@@ -94,11 +94,12 @@ Shader "MarmartFX/Art/Watercolor"
                 half edge = smoothstep(0.5h, 0.9h, 1.0h - saturate(dot(N, V)));
                 color = lerp(color, color * _ArtColor.rgb, edge * _ArtStrength);
                 color *= 1.0h - ((half)g - 0.5h) * 0.3h * _ArtStrength;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }

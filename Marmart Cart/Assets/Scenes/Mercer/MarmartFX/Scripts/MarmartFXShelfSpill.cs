@@ -23,7 +23,7 @@ public class MarmartFXShelfSpill : MonoBehaviour
     // ------------------------------------------------------------------
 
     /// Either a whole product object to clone (template, e.g. Food_BaconBlock) or a single mesh.
-    struct Product { public GameObject template; public Bounds localBounds; public Mesh mesh; public Material[] materials; public Vector3 scale; }
+    struct Product { public GameObject template; public Transform source; public Bounds localBounds; public Mesh mesh; public Material[] materials; public Vector3 scale; }
 
     readonly Dictionary<int, Transform> m_ShelfRootCache = new Dictionary<int, Transform>();
     readonly Dictionary<Transform, List<Product>> m_ShelfProducts = new Dictionary<Transform, List<Product>>();
@@ -149,7 +149,8 @@ public class MarmartFXShelfSpill : MonoBehaviour
         m_ShelfNextTime[shelf] = Time.time + S.shelfCooldown;
 
         var products = ProductsOf(shelf);
-        if (products.Count == 0) products = GlobalProducts();
+        if (products.Count == 0) products = NearbyProducts(col.bounds);
+        // No products in or near the hit unit: nothing to spill (no fixed fallback set).
         if (products.Count == 0) return;
 
         float k = Mathf.InverseLerp(S.minImpactSpeed, Mathf.Max(S.minImpactSpeed + 0.01f, S.fullImpactSpeed), speed);
@@ -175,9 +176,73 @@ public class MarmartFXShelfSpill : MonoBehaviour
 
         // The hitting cart ignores the new items for a moment so they never shove it (no flying carts).
         var cartCols = cart.GetComponentsInChildren<Collider>();
+        // Shelves whose products are real Food_* objects: items burst out where those products sit.
+        // Upright fridges/shelves throw them out of the open front, lying freezers out of the top.
+        bool fromSlots = S.spawnFromProductSpots && products.Count > 0 && products[0].source != null;
+        if (fromSlots)
+        {
+            // Only the products inside the unit that was actually hit (a "shelf" can be a whole zone).
+            var near = new List<Product>();
+            var hitB = sb; hitB.Expand(new Vector3(1f, 2f, 1f));
+            foreach (var pr in products) if (pr.source != null && hitB.Contains(pr.source.position)) near.Add(pr);
+            if (near.Count == 0)
+            {
+                float best = float.MaxValue; Product bp = default;
+                foreach (var pr in products)
+                {
+                    if (pr.source == null) continue;
+                    float d = (pr.source.position - contact).sqrMagnitude;
+                    if (d < best) { best = d; bp = pr; }
+                }
+                if (best < 16f) near.Add(bp);
+            }
+            if (near.Count > 0) products = near; else fromSlots = false;
+        }
+        Vector3 front = Vector3.zero;
+        bool lying = false;
+        Bounds shelfB = default;
+        if (fromSlots)
+        {
+            float cartH = 0f;
+            if (cartCols.Length > 0)
+            {
+                var cb = cartCols[0].bounds;
+                foreach (var cc in cartCols) if (cc != null && !cc.isTrigger) cb.Encapsulate(cc.bounds);
+                cartH = cb.size.y;
+            }
+            // Always work out the open side; then low units (produce crates, chest freezers, display
+            // tables: lower than ~2 carts) open on top and burst upward, taller ones out of their front.
+            ShelfOpening(sb, col.transform, products, outDir, out front, out lying, out shelfB, cartH > 0.01f);
+            if (cartH > 0.01f) lying = shelfB.size.y < cartH * S.lowUnitCartRatio;
+            MarmartFXDebugLog.Write($"ShelfSpill '{col.name}' unit h={shelfB.size.y:0.00} cartH={cartH:0.00} → {(lying ? "top" : "front")}");
+        }
+
         for (int i = 0; i < count; i++)
         {
             var p = products[Random.Range(0, products.Count)];
+            if (fromSlots && p.source != null)
+            {
+                Vector3 spot = p.source.position + Random.insideUnitSphere * 0.15f;
+                Vector3 vel2;
+                if (lying)
+                {
+                    spot.y = Mathf.Max(spot.y + 0.35f, shelfB.max.y + 0.2f); // pop out over the freezer rim
+                    Vector3 h = Random.insideUnitCircle.normalized * Random.Range(0.3f, 1f);
+                    Vector3 horiz = new Vector3(h.x, 0f, h.y) * Mathf.Lerp(S.outSpeed.x, S.outSpeed.y, 0.5f) * 0.4f + outDir * 0.8f;
+                    vel2 = horiz + Vector3.up * Random.Range(S.upSpeed.x, S.upSpeed.y) * 1.3f;
+                }
+                else
+                {
+                    // Slide out along the front until clear of the unit, keeping the product's height.
+                    float exitT = Vector3.Dot(shelfB.center - spot, front) + Mathf.Abs(shelfB.extents.x * front.x) + Mathf.Abs(shelfB.extents.z * front.z);
+                    spot += front * (Mathf.Max(0f, exitT) + 0.15f);
+                    Vector3 dir2 = Quaternion.Euler(0f, Random.Range(-S.spreadAngle, S.spreadAngle) * 0.5f, 0f) * front;
+                    vel2 = dir2 * Mathf.Lerp(S.outSpeed.x, S.outSpeed.y, k * 0.6f + Random.value * 0.4f)
+                         + Vector3.up * Random.Range(S.upSpeed.x, S.upSpeed.y) * 0.6f;
+                }
+                Spawn(p, spot, vel2, cartCols);
+                continue;
+            }
             // Spawn just outside the shelf face that was hit, at a random shelf height.
             Vector3 side = Vector3.Cross(Vector3.up, outDir);
             Vector3 along = side * (Random.Range(0.5f, 1.6f) * (Random.value < 0.5f ? -1f : 1f));
@@ -262,6 +327,8 @@ public class MarmartFXShelfSpill : MonoBehaviour
 
     readonly HashSet<Transform> m_Shaking = new HashSet<Transform>();
 
+    readonly Dictionary<Transform, float> m_LastShake = new Dictionary<Transform, float>();
+
     void ShakeShelf(Transform shelf, Vector3 outDir, float strength)
     {
         if (shelf == null) return;
@@ -275,7 +342,17 @@ public class MarmartFXShelfSpill : MonoBehaviour
             if (src != null) root = inst.transform;
         }
 #endif
-        if (src == null || m_Shaking.Contains(root)) return;
+        // Not a prefab instance (unpacked in the scene, or a build): shake a copy of the scene object itself.
+        if (src == null) { src = shelf.gameObject; root = shelf; }
+        // Never shake a whole section of the level (when the hit collider sits under a big parent).
+        var rr = root.GetComponentsInChildren<Renderer>();
+        if (rr.Length == 0 || rr.Length > 80) return;
+        Bounds rb = rr[0].bounds; foreach (var r0 in rr) rb.Encapsulate(r0.bounds);
+        if (Mathf.Max(rb.size.x, rb.size.z) > 25f) return;
+        if (m_Shaking.Contains(root)) return;
+        // One shake per unit for a while, however many contacts the cart makes.
+        if (m_LastShake.TryGetValue(root, out float last) && Time.time - last < S.shakeCooldown) return;
+        m_LastShake[root] = Time.time;
 
         var clone = Instantiate(src, m_Staging, false);
         clone.name = root.name + " (shake)";
@@ -306,7 +383,8 @@ public class MarmartFXShelfSpill : MonoBehaviour
             var or = ot != null ? ot.GetComponent<Renderer>() : null;
             if (or == null || !hidden.Contains(or)) cr.enabled = false;
         }
-        if (hidden.Count == 0) { Destroy(clone); return; }
+        if (hidden.Count == 0) { Destroy(clone); MarmartFXDebugLog.Write($"ShelfShake '{root.name}': no matching renderers, skipped"); return; }
+        MarmartFXDebugLog.Write($"ShelfShake '{root.name}': {hidden.Count} renderers");
 
         clone.transform.SetParent(m_Container, false);
         clone.transform.SetPositionAndRotation(root.position, root.rotation);
@@ -318,17 +396,28 @@ public class MarmartFXShelfSpill : MonoBehaviour
 
     System.Collections.IEnumerator ShakeRoutine(Transform root, Transform clone, List<Renderer> hidden, Vector3 outDir, float strength)
     {
+        // Juicy hit reaction: a quick squash on impact, a little hop, then a springy wobble
+        // (squash & stretch + tilt away from the cart) that settles. The pivot is the unit's base.
         Vector3 basePos = root.position;
         Quaternion baseRot = root.rotation;
+        Vector3 baseScale = root.lossyScale;
         Vector3 tiltAxis = Vector3.Cross(Vector3.up, -outDir); // tips away from the cart first
         float T = Mathf.Max(0.05f, S.shakeTime);
+        float omega = S.shakeFrequency * Mathf.PI * 2f;
+        float damp = 4.6f / T;                        // ~1% left at the end
+        float hopT = Mathf.Min(T * 0.45f, 0.22f);
         for (float t = 0f; t < T; t += Time.deltaTime)
         {
             if (clone == null) break;
-            float decay = 1f - t / T;
-            decay *= decay;
-            float w = Mathf.Sin(t * S.shakeFrequency * Mathf.PI * 2f) * decay * strength;
-            clone.position = basePos - outDir * (S.shakeDistance * w);
+            float spring = Mathf.Exp(-damp * t);
+            float w = Mathf.Sin(omega * t) * spring * strength;            // wobble / tilt
+            float sq = -Mathf.Cos(omega * 1.3f * t) * spring * strength;   // starts squashed, then stretches
+            float hop = t < hopT ? Mathf.Sin(t / hopT * Mathf.PI) : 0f;
+            hop *= S.shakeHop * strength;
+            float sy = 1f + S.shakeSquash * sq;
+            float sxz = 1f - S.shakeSquash * 0.5f * sq;
+            clone.localScale = new Vector3(baseScale.x * sxz, baseScale.y * sy, baseScale.z * sxz);
+            clone.position = basePos - outDir * (S.shakeDistance * w) + Vector3.up * hop;
             clone.rotation = Quaternion.AngleAxis(S.shakeAngle * w, tiltAxis) * baseRot;
             yield return null;
         }
@@ -349,6 +438,36 @@ public class MarmartFXShelfSpill : MonoBehaviour
     {
         StopAllCoroutines();
         m_Shaking.Clear();
+    }
+
+    /// Works out where a shelf is open. Lying freezers (low and wide) open upward; upright units open on
+    /// the side of their thin axis where the products sit (or toward the cart for double-sided islands).
+    void ShelfOpening(Bounds hitBounds, Transform shelf, List<Product> products, Vector3 outDir, out Vector3 front, out bool lying, out Bounds b, bool forceUpright = false)
+    {
+        // The hit collider is the body of the unit; include its products so the opening side is right.
+        b = hitBounds;
+        foreach (var p in products) if (p.source != null) b.Encapsulate(p.source.position);
+        float footprint = Mathf.Max(b.size.x, b.size.z);
+        // Only a fallback: the caller decides by unit height vs. cart height when it knows the cart.
+        // (Long wall shelves are wide, so a height/footprint ratio wrongly called them "lying".)
+        float thinSide = Mathf.Min(b.size.x, b.size.z);
+        lying = b.size.y < thinSide * S.lyingRatio;
+        front = outDir;
+        if (lying && !forceUpright) return;
+
+        Vector3 centroid = Vector3.zero; int n = 0;
+        foreach (var p in products) if (p.source != null) { centroid += p.source.position; n++; }
+        if (n > 0) centroid /= n;
+        // Thin horizontal axis of the shelf in its own space.
+        Vector3 ax = shelf.right, az = shelf.forward;
+        ax.y = 0f; az.y = 0f; ax.Normalize(); az.Normalize();
+        float ex = Mathf.Abs(Vector3.Dot(b.size, new Vector3(Mathf.Abs(ax.x), 0f, Mathf.Abs(ax.z))));
+        float ez = Mathf.Abs(Vector3.Dot(b.size, new Vector3(Mathf.Abs(az.x), 0f, Mathf.Abs(az.z))));
+        Vector3 thin = ex < ez ? ax : az;
+        float thinSize = Mathf.Min(ex, ez);
+        float offset = n > 0 ? Vector3.Dot(centroid - b.center, thin) : 0f;
+        if (Mathf.Abs(offset) > thinSize * 0.08f) front = thin * Mathf.Sign(offset);   // products sit at the front
+        else front = thin * Mathf.Sign(Vector3.Dot(outDir, thin) == 0f ? 1f : Vector3.Dot(outDir, thin)); // island: toward cart
     }
 
     /// Keeps only transforms, mesh filters and renderers on a cloned product.
@@ -376,7 +495,21 @@ public class MarmartFXShelfSpill : MonoBehaviour
         for (int i = 0; i < t.childCount; i++) SetLayerRecursive(t.GetChild(i), layer);
     }
 
-    bool IsProductName(string n) => !string.IsNullOrEmpty(S.productNamePrefix) && n.StartsWith(S.productNamePrefix, System.StringComparison.OrdinalIgnoreCase);
+    bool IsProductName(string n)
+    {
+        if (string.IsNullOrEmpty(S.productNamePrefix) || !n.StartsWith(S.productNamePrefix, System.StringComparison.OrdinalIgnoreCase)) return false;
+        if (S.excludeProducts != null)
+            foreach (var ex in S.excludeProducts)
+                if (!string.IsNullOrEmpty(ex) && n.StartsWith(ex, System.StringComparison.OrdinalIgnoreCase)) return false;
+        return true;
+    }
+
+    bool HasProductDescendant(Transform t)
+    {
+        foreach (var c in t.GetComponentsInChildren<Transform>(true))
+            if (c != t && IsProductName(c.name)) return true;
+        return false;
+    }
 
     bool HasProductChild(Transform t)
     {
@@ -389,10 +522,23 @@ public class MarmartFXShelfSpill : MonoBehaviour
         int id = col.GetInstanceID();
         if (m_ShelfRootCache.TryGetValue(id, out var root) && root != null) return root;
 
+        // First the unit the collider belongs to (its prefab instance, e.g. ToyShelf01_Toys02/Collider),
+        // when that unit holds products of its own - Food_* or any small product models.
+        var unit = UnitRoot(col);
+        if (unit != null)
+        {
+            var tmp = new List<Product>();
+            AddNamedProducts(unit, tmp);
+            if (tmp.Count == 0) AddGenericProducts(unit, tmp);
+            if (tmp.Count > 0) { m_ShelfRootCache[id] = unit; return unit; }
+        }
+
         // Prefer the nearest ancestor that directly holds Food_* objects (e.g. OpenFridgeShelf02_Meat01).
+        // Nearest ancestor (or the collider itself) with products anywhere below it, at any depth
+        // (products are often nested a few levels down, e.g. Unit/Shelf_02/Products/Food_Milk).
         int depth = 0;
-        for (var t = col.transform; t != null && depth < 5; t = t.parent, depth++)
-            if (HasProductChild(t)) { m_ShelfRootCache[id] = t; return t; }
+        for (var t = col.transform; t != null && depth < 6; t = t.parent, depth++)
+            if (HasProductDescendant(t)) { m_ShelfRootCache[id] = t; return t; }
 
         root = col.transform;
         // Climb while the parent is still "one piece of furniture" (smaller than ~6 m).
@@ -420,6 +566,7 @@ public class MarmartFXShelfSpill : MonoBehaviour
         if (m_ShelfProducts.TryGetValue(shelf, out var list)) return list;
         list = new List<Product>();
         AddNamedProducts(shelf, list);
+        if (list.Count == 0) AddGenericProducts(shelf, list);
         if (list.Count == 0)
         {
             var seen = new HashSet<Mesh>();
@@ -429,6 +576,25 @@ public class MarmartFXShelfSpill : MonoBehaviour
         MarmartFXDebugLog.Write($"ShelfSpill products of '{shelf.name}': {list.Count} ({(list.Count > 0 && list[0].template != null ? "Food objects" : "meshes")})");
         m_ShelfProducts[shelf] = list;
         return list;
+    }
+
+    // Every product root in the scene (scanned once), for hits on colliders that hold no products themselves.
+    List<Product> m_AllSceneProducts;
+
+    List<Product> NearbyProducts(Bounds hit)
+    {
+        if (m_AllSceneProducts == null)
+        {
+            m_AllSceneProducts = new List<Product>();
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                if (root.transform != m_Container && root.transform != m_Staging)
+                    AddNamedProducts(root.transform, m_AllSceneProducts);
+            MarmartFXDebugLog.Write($"ShelfSpill scene products: {m_AllSceneProducts.Count}");
+        }
+        var near = new List<Product>();
+        var b = hit; b.Expand(new Vector3(3f, 4f, 3f));
+        foreach (var p in m_AllSceneProducts) if (p.source != null && b.Contains(p.source.position)) near.Add(p);
+        return near;
     }
 
     List<Product> GlobalProducts()
@@ -459,8 +625,66 @@ public class MarmartFXShelfSpill : MonoBehaviour
             bool nested = false;
             for (var a = t.parent; a != null && a != shelf; a = a.parent) if (IsProductName(a.name)) { nested = true; break; }
             if (nested) continue;
+            AddProduct(t, list);
+        }
+    }
+
+    /// The furniture unit a collider belongs to: its prefab instance in the editor, else its parent.
+    Transform UnitRoot(Collider col)
+    {
+        Transform u = null;
+#if UNITY_EDITOR
+        var inst = UnityEditor.PrefabUtility.GetNearestPrefabInstanceRoot(col.gameObject);
+        if (inst != null) u = inst.transform;
+#endif
+        if (u == null) u = col.transform.parent != null ? col.transform.parent : col.transform;
+        var b = RendererBounds(u);
+        if (b.size.x > 14f || b.size.z > 14f) return null;   // a whole section, not one unit
+        return u;
+    }
+
+    /// Products that are not named Food_*: small separate models inside the unit (cute_robot, teddy_bear…).
+    /// In the editor these are nested prefab instances; the unit's own body parts are not.
+    void AddGenericProducts(Transform unit, List<Product> list)
+    {
+        var ub = RendererBounds(unit);
+        float umax = Mathf.Max(ub.size.x, Mathf.Max(ub.size.y, ub.size.z));
+        if (umax < 0.01f) return;
+        GenericWalk(unit, unit, umax, list);
+    }
+
+    void GenericWalk(Transform unit, Transform t, float umax, List<Product> list)
+    {
+        for (int i = 0; i < t.childCount; i++)
+        {
+            var c = t.GetChild(i);
+            if (!c.gameObject.activeInHierarchy || c.GetComponentInChildren<Renderer>() == null) continue;
+            if (IsExcludedName(c.name)) continue;
+            var cb = RendererBounds(c);
+            float cmax = Mathf.Max(cb.size.x, Mathf.Max(cb.size.y, cb.size.z));
+            bool small = cmax < umax * 0.45f;
+            bool separateModel = true;
+#if UNITY_EDITOR
+            separateModel = UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(c.gameObject) || c.childCount == 0;
+#endif
+            if (small && separateModel) AddProduct(c, list);
+            else GenericWalk(unit, c, umax, list);
+        }
+    }
+
+    bool IsExcludedName(string n)
+    {
+        if (S.excludeProducts != null)
+            foreach (var ex in S.excludeProducts)
+                if (!string.IsNullOrEmpty(ex) && n.StartsWith(ex, System.StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    void AddProduct(Transform t, List<Product> list)
+    {
+        {
             var rs = t.GetComponentsInChildren<Renderer>(true);
-            if (rs.Length == 0) continue;
+            if (rs.Length == 0) return;
             // Bounds in the product's own local space (for the box collider).
             var inv = t.worldToLocalMatrix;
             bool first = true; Bounds b = default;
@@ -481,7 +705,7 @@ public class MarmartFXShelfSpill : MonoBehaviour
             var src = UnityEditor.PrefabUtility.GetCorrespondingObjectFromOriginalSource(t.gameObject);
             if (src != null && src.transform.parent == null) template = src;
 #endif
-            list.Add(new Product { template = template, localBounds = b, scale = t.lossyScale });
+            list.Add(new Product { template = template, source = t, localBounds = b, scale = t.lossyScale });
         }
     }
 

@@ -1,73 +1,961 @@
-=== Play started 11/16/2026 9:49:38 PM scene ===
+=== Play started 11/25/2026 5:23:26 PM scene ===
 [0.00] PlayerFX start: settings=True additive=True highlight=True
-[0.00] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True
+[0.00] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
 [0.00] ShelfSpill hooked 39 new cart rigidbodies (relays seen 55)
-[5.76] Warning: Setting linear velocity of a kinematic body is not supported.
-[5.76] Warning: Setting angular velocity of a kinematic body is not supported.
-[5.76] P2 followers changed → 1 (gained 1)
-[5.80] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True
-[6.50] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.50] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.50] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.50] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.50] P2 followers changed → 2 (gained 1)
-[6.52] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.52] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.54] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.54] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.56] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.56] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.58] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.58] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.60] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.60] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.62] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.62] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.64] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.64] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.66] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.66] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.68] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.68] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.70] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.70] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.72] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.72] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.80] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=3 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True
-[6.84] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.84] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.84] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.84] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.84] P2 followers changed → 3 (gained 1)
-[6.86] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.86] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.88] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.88] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.90] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.90] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.92] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.92] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.94] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.94] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.96] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.96] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.98] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.98] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.00] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.00] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.02] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.02] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.04] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.04] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.06] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.06] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.08] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.08] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.10] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.10] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.12] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.12] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.81] PlayerFX scan: 4 SnakeCartManager | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=4 leader=Leading Cart P2(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True
-[7.88] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
-[7.88] ShelfSpill products of 'Collider': 0 (meshes)
-[9.62] Cart hit 'Collider' layer=Obstacles(9) speed=0.2 shelfLayer=True
+[0.00] LightMood arenas: Cold Storage->ZoneB Fresh->ZoneA Fun and Fizz->ZoneD HomeEssentials->ZoneC Center->none
+[0.00] LightMood: 100 tubes, 12 spots, zones: Cold Storage=90x90 Fresh=90x90 Fun and Fizz=90x90 HomeEssentials=90x90 Center=90x90, floorY=0.1, tubeY(before)=3.1
+[0.61] Warning: Ran out of Graphics Ring Buffer space. Consider using the -gfx-ring-buffer-size command line option to increase the size.
+[7.85] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[11.92] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[11.92] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01 (3)': 3 (Food objects)
+[11.92] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[11.92] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[11.96] Cart hit 'Collider' layer=Obstacles(9) speed=5.3 shelfLayer=True
+[12.14] Cart hit 'Collider' layer=Obstacles(9) speed=1.2 shelfLayer=True
+[12.76] Cart hit 'Collider' layer=Obstacles(9) speed=0.7 shelfLayer=True
+[13.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[13.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[13.92] P3 followers changed → 1 (gained 1)
+[14.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.18] P3 followers changed → 2 (gained 1)
+[14.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.26] P3 followers changed → 3 (gained 1)
+[14.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.89] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[17.54] Cart hit 'Collider' layer=Obstacles(9) speed=13.2 shelfLayer=True
+[17.54] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01': 3 (Food objects)
+[17.54] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[17.54] Cart hit 'Collider' layer=Obstacles(9) speed=13.2 shelfLayer=True
+[17.56] Cart hit 'Collider' layer=Obstacles(9) speed=6.2 shelfLayer=True
+[18.08] Cart hit 'Collider' layer=Obstacles(9) speed=2.0 shelfLayer=True
+[18.08] Cart hit 'Collider' layer=Obstacles(9) speed=2.0 shelfLayer=True
+[18.08] Cart hit 'Collider' layer=Obstacles(9) speed=2.0 shelfLayer=True
+[18.24] Cart hit 'Collider' layer=Obstacles(9) speed=0.2 shelfLayer=True
+[18.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[18.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[18.34] P2 followers changed → 1 (gained 1)
+[18.83] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[19.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.06] P2 followers changed → 2 (gained 1)
+[19.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.10] P4 followers changed → 1 (gained 1)
+[19.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] P4 followers changed → 2 (gained 1)
+[19.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.56] P4 followers changed → 3 (gained 1)
+[19.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.68] P2 followers changed → 3 (gained 1)
+[19.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.84] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=4 leader=Leading Cart P2(Clone) ctrl=True | P4 body=4 leader=Leading Cart P4(Clone) ctrl=True
+[20.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.02] P2 followers changed → 4 (gained 1)
+[20.04] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.04] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.16] P4 followers changed → 4 (gained 1)
+[20.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[20.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[20.66] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[20.66] ShelfSpill products of 'Frozen Zone': 145 (Food objects)
+[20.66] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[20.84] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=5 leader=Leading Cart P2(Clone) ctrl=True | P4 body=5 leader=Leading Cart P4(Clone) ctrl=True
+[20.86] Cart hit 'Collider' layer=Obstacles(9) speed=3.9 shelfLayer=True
+[21.66] Cart hit 'Collider' layer=Obstacles(9) speed=0.6 shelfLayer=True
+[21.70] Cart hit 'Collider' layer=Obstacles(9) speed=19.4 shelfLayer=True
+[21.70] ShelfSpill products of 'Shelves': 38 (Food objects)
+[21.70] Cart hit 'Collider' layer=Obstacles(9) speed=19.4 shelfLayer=True
+[21.70] Cart hit 'Collider' layer=Obstacles(9) speed=19.4 shelfLayer=True
+[22.06] Cart hit 'Collider' layer=Obstacles(9) speed=0.9 shelfLayer=True
+[23.16] LightMood: ZoneA Idle -> Warning (session ZoneLoot / Warning)
+[24.88] Cart hit 'Collider' layer=Obstacles(9) speed=13.8 shelfLayer=True
+[24.88] ShelfSpill products of 'FlatFridgePlatform_Fish02 (6)': 4 (Food objects)
+[24.88] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[24.88] Cart hit 'Collider' layer=Obstacles(9) speed=13.8 shelfLayer=True
+[24.90] Cart hit 'Collider' layer=Obstacles(9) speed=12.7 shelfLayer=True
+[24.90] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[24.90] Cart hit 'Collider' layer=Obstacles(9) speed=12.7 shelfLayer=True
+[26.18] Cart hit 'Collider' layer=Obstacles(9) speed=0.6 shelfLayer=True
+[26.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.4 shelfLayer=True
+[26.30] ShelfSpill products of 'FlatFridgePlatform_Meat (1)': 5 (Food objects)
+[26.30] ShelfSpill 'Collider' unit h=3.35 cartH=2.00 → top
+[26.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.4 shelfLayer=True
+[26.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.4 shelfLayer=True
+[26.38] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[26.82] Cart hit 'Collider' layer=Obstacles(9) speed=0.6 shelfLayer=True
+[26.88] Cart hit 'Collider' layer=Obstacles(9) speed=0.0 shelfLayer=True
+[28.17] LightMood: ZoneA Warning -> Active (session ZoneLoot / Active)
+[29.26] Cart hit 'Collider' layer=Obstacles(9) speed=10.8 shelfLayer=True
+[29.26] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[29.26] Cart hit 'Collider' layer=Obstacles(9) speed=10.8 shelfLayer=True
+[29.34] Cart hit 'Collider' layer=Obstacles(9) speed=11.1 shelfLayer=True
+[29.34] ShelfSpill products of 'OpenFridgeShelf02_Dairy02 (3)': 9 (Food objects)
+[29.34] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[29.34] Cart hit 'Collider' layer=Obstacles(9) speed=11.1 shelfLayer=True
+[29.64] LootProbe COLLECTED 'GroceryLoot_Meat_Meats02(Clone)' by 'Chain of Carts P2'
+[29.64] LootProbe touch 'GroceryLoot_Meat_Meats02(Clone)' by 'FollowingCart(Clone)' ctrl='Chain of Carts P2' armed=False collected=True def=True cargoCarts=4 triggerEnabled=False
+[30.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[30.30] ShelfSpill products of 'OpenFridgeShelf02_Meat01 (2)': 5 (Food objects)
+[30.30] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[30.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[30.30] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[30.44] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[30.96] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[30.96] ShelfSpill products of 'FlatFridgePlatformMini_Seafood01': 2 (Food objects)
+[30.96] ShelfSpill 'Collider' unit h=2.59 cartH=2.01 → top
+[30.96] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[33.92] LootProbe COLLECTED 'GroceryLoot_Meat_Meats02(Clone)' by 'Chain of Carts P2'
+[33.92] LootProbe touch 'GroceryLoot_Meat_Meats02(Clone)' by 'FollowingCart(Clone)' ctrl='Chain of Carts P2' armed=False collected=True def=True cargoCarts=4 triggerEnabled=False
+[34.54] Cart hit 'Collider' layer=Obstacles(9) speed=20.4 shelfLayer=True
+[34.54] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[34.54] Cart hit 'Collider' layer=Obstacles(9) speed=20.4 shelfLayer=True
+[34.76] Cart hit 'Collider' layer=Obstacles(9) speed=4.0 shelfLayer=True
+[35.40] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[36.74] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[36.74] ShelfSpill 'Collider' unit h=2.59 cartH=2.01 → top
+[37.62] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[37.62] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[37.62] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[37.76] Cart hit 'Collider' layer=Obstacles(9) speed=4.6 shelfLayer=True
+[38.00] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[38.00] ShelfSpill products of 'OpenFridgeShelf02_Dairy01 (2)': 8 (Food objects)
+[38.00] ShelfSpill 'Collider' unit h=6.22 cartH=2.02 → front
+[38.00] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[38.14] Cart hit 'Collider' layer=Obstacles(9) speed=0.8 shelfLayer=True
+[38.14] Cart hit 'Collider' layer=Obstacles(9) speed=4.5 shelfLayer=True
+[38.52] Cart hit 'Collider' layer=Obstacles(9) speed=0.8 shelfLayer=True
+[40.12] P4 followers changed → 2 (gained -2)
+[40.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.14] P1 followers changed → 1 (gained 1)
+[40.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.24] P1 followers changed → 2 (gained 1)
+[40.24] P4 followers changed → 1 (gained -1)
+[40.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.28] P1 followers changed → 3 (gained 1)
+[40.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.42] P4 followers changed → 0 (gained -1)
+[40.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.46] P1 followers changed → 4 (gained 1)
+[40.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[40.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[40.95] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=5 leader=Leading Cart P1(Clone) ctrl=True | P2 body=5 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[41.90] Cart hit 'Collider' layer=Obstacles(9) speed=19.2 shelfLayer=True
+[41.90] ShelfSpill 'Collider' unit h=2.90 cartH=2.01 → top
+[41.90] Cart hit 'Collider' layer=Obstacles(9) speed=19.2 shelfLayer=True
+[41.90] Cart hit 'Collider' layer=Obstacles(9) speed=19.2 shelfLayer=True
+[41.90] ShelfSpill products of 'FlatFridgePlatform_Fish02 (7)': 4 (Food objects)
+[41.90] ShelfSpill 'Collider' unit h=2.90 cartH=2.01 → top
+[41.90] Cart hit 'Collider' layer=Obstacles(9) speed=19.2 shelfLayer=True
+[42.02] Cart hit 'Collider' layer=Obstacles(9) speed=1.8 shelfLayer=True
+[42.10] Cart hit 'Collider' layer=Obstacles(9) speed=1.1 shelfLayer=True
+[42.26] Cart hit 'Collider' layer=Obstacles(9) speed=20.6 shelfLayer=True
+[42.26] ShelfSpill products of 'OpenFridgeShelf02_Dairy02 (1)': 9 (Food objects)
+[42.26] ShelfSpill 'Collider' unit h=6.22 cartH=2.01 → front
+[42.26] Cart hit 'Collider' layer=Obstacles(9) speed=20.6 shelfLayer=True
+[42.40] Cart hit 'Collider' layer=Obstacles(9) speed=6.0 shelfLayer=True
+[42.40] Cart hit 'Collider' layer=Obstacles(9) speed=6.0 shelfLayer=True
+[42.40] Cart hit 'Collider' layer=Obstacles(9) speed=6.0 shelfLayer=True
+[43.12] Cart hit 'Collider' layer=Obstacles(9) speed=0.7 shelfLayer=True
+[44.72] Cart hit 'Collider' layer=Obstacles(9) speed=14.3 shelfLayer=True
+[44.72] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[44.72] Cart hit 'Collider' layer=Obstacles(9) speed=14.3 shelfLayer=True
+[44.72] Cart hit 'Collider' layer=Obstacles(9) speed=14.3 shelfLayer=True
+[45.42] Cart hit 'Collider' layer=Obstacles(9) speed=20.3 shelfLayer=True
+[45.42] ShelfSpill products of 'OpenFridgeShelf02_Dairy02': 9 (Food objects)
+[45.42] ShelfSpill 'Collider' unit h=6.22 cartH=2.02 → front
+[45.42] Cart hit 'Collider' layer=Obstacles(9) speed=20.3 shelfLayer=True
+[45.58] Cart hit 'Collider' layer=Obstacles(9) speed=3.3 shelfLayer=True
+[46.52] Cart hit 'Collider' layer=Obstacles(9) speed=0.2 shelfLayer=True
+[46.88] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[46.88] ShelfSpill products of 'OpenFridgeShelf02_Dairy01': 8 (Food objects)
+[46.88] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[46.88] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[46.88] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[49.38] Cart hit 'Collider' layer=Obstacles(9) speed=6.2 shelfLayer=True
+[49.38] ShelfSpill products of 'OpenFridgeShelf02_Dairy02 (2)': 9 (Food objects)
+[49.38] ShelfSpill 'Collider' unit h=6.22 cartH=2.01 → front
+[49.38] Cart hit 'Collider' layer=Obstacles(9) speed=6.2 shelfLayer=True
+[49.42] Cart hit 'Collider' layer=Obstacles(9) speed=12.9 shelfLayer=True
+[49.42] ShelfSpill 'Collider' unit h=6.22 cartH=2.01 → front
+[49.42] Cart hit 'Collider' layer=Obstacles(9) speed=12.9 shelfLayer=True
+[49.44] Cart hit 'Collider' layer=Obstacles(9) speed=1.6 shelfLayer=True
+[49.86] Cart hit 'Collider' layer=Obstacles(9) speed=0.2 shelfLayer=True
+[49.90] Cart hit 'Collider' layer=Obstacles(9) speed=15.3 shelfLayer=True
+[49.90] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01 (1)': 3 (Food objects)
+[49.90] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[49.90] Cart hit 'Collider' layer=Obstacles(9) speed=15.3 shelfLayer=True
+[51.02] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[51.44] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[52.28] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[52.28] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[52.28] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[52.28] Cart hit 'Collider' layer=Obstacles(9) speed=20.1 shelfLayer=True
+[52.54] Cart hit 'Collider' layer=Obstacles(9) speed=0.8 shelfLayer=True
+[52.54] Cart hit 'Collider' layer=Obstacles(9) speed=0.8 shelfLayer=True
+[53.78] P2 followers changed → 0 (gained -4)
+[54.03] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=5 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[54.74] Cart hit 'Collider' layer=Obstacles(9) speed=6.1 shelfLayer=True
+[54.74] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[54.74] Cart hit 'Collider' layer=Obstacles(9) speed=6.1 shelfLayer=True
+[54.74] Cart hit 'Collider' layer=Obstacles(9) speed=11.5 shelfLayer=True
+[54.74] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[54.74] Cart hit 'Collider' layer=Obstacles(9) speed=11.5 shelfLayer=True
+[55.14] Cart hit 'Collider' layer=Obstacles(9) speed=0.5 shelfLayer=True
+[55.34] Cart hit 'Collider' layer=Obstacles(9) speed=8.6 shelfLayer=True
+[55.34] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front
+[55.34] Cart hit 'Collider' layer=Obstacles(9) speed=8.6 shelfLayer=True
+[55.68] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[57.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.44] P4 followers changed → 1 (gained 1)
+[57.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.60] P4 followers changed → 2 (gained 1)
+[57.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.62] P4 followers changed → 3 (gained 1)
+[57.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.86] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.86] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.88] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.88] Warning: Setting angular velocity of a kinematic body is not supported.
+[57.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[57.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.02] P4 followers changed → 4 (gained 1)
+[58.04] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.04] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.07] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=5 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=4 leader=Leading Cart P4(Clone) ctrl=True
+[58.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[58.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[58.44] Cart hit 'Collider' layer=Obstacles(9) speed=20.2 shelfLayer=True
+[58.44] ShelfSpill products of 'FlatFridgePlatformMini_Dairy01': 2 (Food objects)
+[58.44] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[59.07] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=5 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=5 leader=Leading Cart P4(Clone) ctrl=True
+[59.40] ShelfSpill products of 'FlatFridgePlatform_Fish02 (9)': 4 (Food objects)
+[59.40] ShelfSpill 'Collider' unit h=2.90 cartH=2.01 → top
+[62.32] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[62.36] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[62.74] ShelfSpill products of 'FlatFridgePlatform_Fish02 (8)': 4 (Food objects)
+[62.74] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[64.20] P4 followers changed → 0 (gained -4)
+[64.36] ShelfSpill products of 'OpenFridgeShelf02_Dairy01 (1)': 8 (Food objects)
+[64.36] ShelfSpill 'Collider' unit h=6.22 cartH=2.01 → front
+[64.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.66] P2 followers changed → 1 (gained 1)
+[64.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.86] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.86] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.88] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.88] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.96] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.96] Warning: Setting angular velocity of a kinematic body is not supported.
+[64.98] Warning: Setting linear velocity of a kinematic body is not supported.
+[64.98] Warning: Setting angular velocity of a kinematic body is not supported.
+[65.00] Warning: Setting linear velocity of a kinematic body is not supported.
+[65.00] Warning: Setting angular velocity of a kinematic body is not supported.
+[65.14] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=5 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[65.90] ShelfSpill products of 'OpenFridgeShelf02_Dairy01 (3)': 8 (Food objects)
+[65.90] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[67.08] ShelfSpill 'Collider' unit h=2.90 cartH=2.01 → top
+[68.06] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[69.68] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[69.84] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[70.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.28] P1 followers changed → 5 (gained 1)
+[70.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[70.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[70.82] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[71.19] PlayerFX scan: 4 SnakeCartManager | P3 body=4 leader=Leading Cart P3(Clone) ctrl=True | P1 body=6 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[72.62] P3 followers changed → 1 (gained -2)
+[72.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.64] P1 followers changed → 7 (gained 2)
+[72.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.64] P1 followers changed → 7 (gained 0)
+[72.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.74] P3 followers changed → 0 (gained -1)
+[72.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.78] P1 followers changed → 8 (gained 1)
+[72.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.86] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.86] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.86] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.86] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.88] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.88] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.88] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.88] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.96] Warning: Setting linear velocity of a kinematic body is not supported.
+[72.96] Warning: Setting angular velocity of a kinematic body is not supported.
+[72.96] P1 followers changed → 0 (gained -8)
+[72.96] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[73.16] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[73.21] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[73.21] LightMood: ZoneA Active -> Idle (session CheckoutRestock / Warning)
+[74.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.90] P3 followers changed → 1 (gained 1)
+[74.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.96] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.96] Warning: Setting angular velocity of a kinematic body is not supported.
+[74.98] Warning: Setting linear velocity of a kinematic body is not supported.
+[74.98] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.00] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.00] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.04] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.04] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.22] PlayerFX scan: 4 SnakeCartManager | P3 body=2 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[75.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.66] P3 followers changed → 2 (gained 1)
+[75.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.86] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.86] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.88] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.88] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.90] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.90] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.92] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.92] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.94] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.94] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.96] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.96] Warning: Setting angular velocity of a kinematic body is not supported.
+[75.98] Warning: Setting linear velocity of a kinematic body is not supported.
+[75.98] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.00] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.00] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.02] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.02] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.04] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.04] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.14] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[76.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[76.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[76.22] P3 followers changed → 0 (gained -2)
+[76.23] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[76.58] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[77.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.46] P1 followers changed → 1 (gained 1)
+[77.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.48] P1 followers changed → 2 (gained 1)
+[77.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.68] P1 followers changed → 3 (gained 1)
+[77.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.72] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.72] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.74] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.74] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.76] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.76] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.78] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.78] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.80] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.80] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.82] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.82] Warning: Setting angular velocity of a kinematic body is not supported.
+[77.84] Warning: Setting linear velocity of a kinematic body is not supported.
+[77.84] Warning: Setting angular velocity of a kinematic body is not supported.
+[78.25] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=4 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[79.08] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[79.56] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[80.50] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[80.68] ShelfSpill products of 'FlatFridgePlatformMini_Seafood02': 2 (Food objects)
+[80.68] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[81.58] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[82.40] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[85.10] ShelfSpill 'Collider' unit h=2.59 cartH=2.01 → top
+[85.96] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01 (7)': 3 (Food objects)
+[85.96] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[91.74] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[92.32] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[94.78] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01 (6)': 3 (Food objects)
+[94.78] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[98.33] LightMood: ZoneB Idle -> Warning (session ZoneLoot / Warning)
+[103.04] ShelfSpill products of 'Arena Greybox': 183 (Food objects)
+[103.34] LightMood: ZoneB Warning -> Active (session ZoneLoot / Active)
+[106.74] ShelfSpill products of 'FridgeWithDoor_Frozen_Foods01 (5)': 3 (Food objects)
+[106.74] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[107.38] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[109.66] ShelfSpill 'Collider' unit h=2.59 cartH=2.02 → top
+[113.56] LootProbe touch 'GroceryLoot_Frozen01(Clone)' by 'Cart Battle Detection and Controllers' ctrl='Chain of Carts P3' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[114.62] LootProbe touch 'GroceryLoot_Frozen01(Clone)' by 'Cart Battle Detection and Controllers' ctrl='Chain of Carts P3' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[115.58] LootProbe touch 'GroceryLoot_Frozen01(Clone)' by 'Corner Sphere Collider 1' ctrl='Chain of Carts P3' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[119.94] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Base Box Collider' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[120.78] LootProbe touch 'GroceryLoot_Frozen01(Clone)' by 'Cart Battle Detection and Controllers' ctrl='Chain of Carts P3' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[121.78] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Corner Sphere Collider 2' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[122.62] ShelfSpill products of 'FlatFridgePlatform_Fish (2)': 3 (Food objects)
+[122.62] ShelfSpill 'Collider' unit h=2.90 cartH=2.01 → top
+[131.60] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Corner Sphere Collider 3' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[132.26] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Cart Battle Detection and Controllers' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[132.86] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Corner Sphere Collider 3' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[133.42] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[137.24] LootProbe touch 'GroceryLoot_Seafood_Fish(Clone)' by 'Base Box Collider' ctrl='Chain of Carts P4' armed=True collected=False def=True cargoCarts=0 triggerEnabled=True
+[141.00] ShelfSpill 'Collider' unit h=2.90 cartH=2.02 → top
+[146.60] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[148.37] LightMood: ZoneB Active -> Idle (session CheckoutRestock / Warning)
+[152.20] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[153.86] ShelfSpill products of 'FlatFridgePlatform_Meat': 5 (Food objects)
+[153.86] ShelfSpill 'Collider' unit h=3.35 cartH=2.00 → top
+[154.58] ShelfSpill 'Collider' unit h=3.35 cartH=2.00 → top
+[160.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.26] P2 followers changed → 2 (gained 1)
+[160.28] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.28] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.30] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.30] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.32] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.32] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.44] P2 followers changed → 3 (gained 1)
+[160.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[160.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[160.75] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=4 leader=Leading Cart P1(Clone) ctrl=True | P2 body=4 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[161.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.06] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.06] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.06] P2 followers changed → 4 (gained 1)
+[161.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.38] P2 followers changed → 5 (gained 1)
+[161.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[161.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[161.54] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[161.76] PlayerFX scan: 4 SnakeCartManager | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=4 leader=Leading Cart P1(Clone) ctrl=True | P2 body=6 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[168.26] ShelfSpill 'Collider' unit h=2.90 cartH=2.00 → top
+[170.84] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[173.46] LightMood: ZoneC Idle -> Warning (session ZoneLoot / Warning)
+[174.52] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
+[177.26] ShelfSpill 'Collider' unit h=8.41 cartH=2.00 → front
+[178.47] LightMood: ZoneC Warning -> Active (session ZoneLoot / Active)
+[181.04] ShelfSpill products of 'FlatFridgePlatformMini_Dairy01 (1)': 2 (Food objects)
+[181.04] ShelfSpill 'Collider' unit h=2.59 cartH=2.00 → top
+[187.66] ShelfSpill 'Collider' unit h=8.41 cartH=2.01 → front

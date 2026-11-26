@@ -93,11 +93,12 @@ Shader "MarmartFX/Art/RetroFilm"
                 half3 color = lerp(albedo * _ShadowColor.rgb, albedo, lit) * ml.color;
                 color += HS_Spec(N, V, ml.direction) * lit * _SpecularColor.rgb * 0.6h;
                 color += _ShadowColor.rgb * 0.08h * _ArtParam;
-                color += SampleSH(N) * albedo * _AmbientStrength;
+                color += SampleSH(N) * HS_AmbDim() * albedo * _AmbientStrength;
                 color += HS_AdditionalLights(i.positionWS, i.positionCS, N, albedo);
                 color += HS_Rim(N, V, ml.direction) * _RimColor.rgb;
                 color += HS_Emission(i.uv);
-                return half4(MixFog(color, i.fogFactor), 1);
+                color = HS_ApplyZoneMask(color, i.positionWS, i.positionCS);
+                return half4(MixFogColor(color, unity_FogColor.rgb * HS_AmbDim(), i.fogFactor), 1);
             }
             ENDHLSL
         }
