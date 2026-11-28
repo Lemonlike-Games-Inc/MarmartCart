@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 1721464837927437150}
   - component: {fileID: 2247272871967667016}
   - component: {fileID: 1830793791781320991}
+  - component: {fileID: 5382320639808303397}
+  - component: {fileID: 986057439150845244}
   m_Layer: 0
   m_Name: Chain of Carts Base
   m_TagString: Untagged
@@ -320,9 +322,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   cargoCapacityController: {fileID: 8337426284634087441}
-  hudSystem: {fileID: 0}
   stateSystem: {fileID: 0}
-  playerIndexOverride: 0
   resolvedPlayerIndex: 0
 --- !u!114 &1721464837927437150
 MonoBehaviour:
@@ -345,11 +345,19 @@ MonoBehaviour:
   cartBindingWarningDelay: 3
   logAcceptedUseRequests: 1
   logRejectedUseRequests: 1
+  logEquipChanges: 1
   boundPlayerObject: {fileID: 0}
-  hasStoredPowerup: 0
-  storedPowerup: 0
+  mapSlot:
+    loaded: 0
+    item: {fileID: 0}
+    loadedAtTime: 0
+  abilitySlot:
+    loaded: 0
+    item: {fileID: 0}
+    loadedAtTime: 0
+  equippedSlot: 0
   activeBlockReasons: 0
-  canUseStoredPowerup: 0
+  canUseEquippedItem: 0
   acceptedUseRequestVersion: 0
 --- !u!114 &2247272871967667016
 MonoBehaviour:
@@ -373,7 +381,7 @@ MonoBehaviour:
   currentAimState:
     PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -391,11 +399,13 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
   lastAcceptedAimSnapshot:
     PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -413,6 +423,8 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
   acceptedAimSnapshotVersion: 0
 --- !u!114 &1830793791781320991
@@ -435,6 +447,103 @@ MonoBehaviour:
   logLaunchFailures: 1
   warnWhenPatternExceedsPreview: 1
   launchedShotVersion: 0
-  lastLaunchedPowerup: 0
+  lastLaunchedItem: {fileID: 0}
   lastLaunchedActorCount: 0
   lastFailureReason: 0
+--- !u!114 &5382320639808303397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6172510833367344487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e7db12be68a8bd4babadbe9e4490729, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hand: {fileID: 1721464837927437150}
+  debugStartingSample: {fileID: 11400000, guid: 6d16ee56ac5f38c49b6cf21db2cc6cf6, type: 2}
+  logStateChanges: 1
+  sample: {fileID: 0}
+  state: 0
+  remainingChargeSeconds: 0
+  chargeDurationSeconds: 0
+--- !u!114 &986057439150845244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6172510833367344487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7dc6a54cb89ff24da665821cc15a6d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hand: {fileID: 1721464837927437150}
+  ability: {fileID: 5382320639808303397}
+  onPowerupCollected:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: CheckoutSingle
+          m_BoolArgument: 0
+        m_CallState: 2
+  onItemEquipped:
+    m_PersistentCalls:
+      m_Calls: []
+  onSwapped:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: CheckoutSingle
+          m_BoolArgument: 0
+        m_CallState: 2
+  onSwapFailed:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: CheckoutComplete
+          m_BoolArgument: 0
+        m_CallState: 2
+  onAbilityReady:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: CheckoutSingle
+          m_BoolArgument: 0
+        m_CallState: 2
+  logHooks: 0

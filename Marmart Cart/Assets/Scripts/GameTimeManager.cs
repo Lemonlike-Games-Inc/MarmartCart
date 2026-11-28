@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -65,6 +64,9 @@ public class GameTimeManager : MonoBehaviour
     [Header("Runtime - Read Only")]
     [SerializeField] private GameSessionState sessionState = GameSessionState.PreGame;
 
+    [Tooltip("True when a scene controller (MetaRoundController) starts the match instead of the auto-begin.")]
+    [SerializeField] private bool matchStartTakenOver;
+
     private Coroutine preGameRoutine;
 
     public GameSessionState SessionState => sessionState;
@@ -73,6 +75,14 @@ public class GameTimeManager : MonoBehaviour
     public bool IsPostGame => sessionState == GameSessionState.PostGame;
 
     public event Action OnPreGameEntered;
+
+    /// <summary>
+    /// Raised in BeginMatch right before the match flow starts, so Round rules
+    /// (Marmart Policies) are in place for the first session. If the flow then
+    /// fails to start, OnPreGameEntered follows.
+    /// </summary>
+    public event Action OnMatchStarting;
+
     public event Action OnMatchStarted;
     public event Action OnPostGameEntered;
 
@@ -128,18 +138,7 @@ public class GameTimeManager : MonoBehaviour
 
     private void Start()
     {
-        ConfigurePlayerHudReferences();
-        ResetCartHud();
-
         EnterPreGame();
-    }
-
-    private void Update()
-    {
-        if (sessionState != GameSessionState.Playing) return;
-
-        UpdateTimerDisplay();
-        UpdateCartHud();
     }
 
     #endregion
@@ -154,12 +153,9 @@ public class GameTimeManager : MonoBehaviour
 
         SetWorldPaused(pauseWorldDuringPreGame);
 
-
-        UpdateTimerDisplay();
-
         OnPreGameEntered?.Invoke();
 
-        if (autoBeginAfterPreGamePause)
+        if (autoBeginAfterPreGamePause && !matchStartTakenOver)
         {
             if (preGameRoutine != null) StopCoroutine(preGameRoutine);
             preGameRoutine = StartCoroutine(AutoBeginMatchAfterDelay());
@@ -178,14 +174,40 @@ public class GameTimeManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Starts the playable match.
-    ///
-    /// Current prototype:
-    /// GameTimeManager calls this automatically after preGamePauseDuration.
-    ///
-    /// Future:
-    /// Disable Auto Begin After PreGame Pause and let a camera intro/countdown
-    /// controller call BeginMatch() when its presentation is complete.
+    /// For this scene load only, a controller (MetaRoundController) will call
+    /// BeginMatch() itself, so PreGame does not start the match automatically.
+    /// The Inspector toggle is not changed; scenes without such a controller
+    /// keep auto-starting. Call it in Awake, before PreGame begins.
+    /// </summary>
+    public void TakeOverMatchStart()
+    {
+        matchStartTakenOver = true;
+
+        if (preGameRoutine != null)
+        {
+            StopCoroutine(preGameRoutine);
+            preGameRoutine = null;
+        }
+    }
+
+    /// <summary>
+    /// Restores normal time before a scene load. Use this instead of writing
+    /// Time.timeScale directly.
+    /// </summary>
+    public void PrepareForSceneLoad()
+    {
+        if (preGameRoutine != null)
+        {
+            StopCoroutine(preGameRoutine);
+            preGameRoutine = null;
+        }
+
+        Time.timeScale = 1f;
+    }
+
+    /// <summary>
+    /// Starts the playable match. Called after the PreGame pause, either by the
+    /// auto-begin or by the controller that took over the match start.
     /// </summary>
     public void BeginMatch()
     {
@@ -207,6 +229,8 @@ public class GameTimeManager : MonoBehaviour
 
         SetWorldPaused(false);
 
+        OnMatchStarting?.Invoke();
+
         matchFlowDirector.StartFlow();
 
         if (!matchFlowDirector.IsRunning)
@@ -218,7 +242,6 @@ public class GameTimeManager : MonoBehaviour
 
         musicManager?.PlayMusic("BackgroundMusic");
 
-        UpdateTimerDisplay();
         OnMatchStarted?.Invoke();
     }
 
@@ -237,8 +260,6 @@ public class GameTimeManager : MonoBehaviour
 
         SetWorldPaused(pauseWorldDuringPostGame);
 
-        UpdateTimerDisplay();
-
         OnPostGameEntered?.Invoke();
     }
 
@@ -250,22 +271,6 @@ public class GameTimeManager : MonoBehaviour
     #endregion
 
     #region Timer
-
-    private void UpdateTimerDisplay()
-    {
-        float timeRemaining = matchFlowDirector != null ? matchFlowDirector.RemainingFlowTime : 0f;
-
-        if (sessionState == GameSessionState.PreGame && matchFlowDirector != null)
-        {
-            timeRemaining = matchFlowDirector.PlannedProfileDuration;
-        }
-
-        int totalSeconds = Mathf.CeilToInt(Mathf.Max(0f, timeRemaining));
-        int minutes = totalSeconds / 60;
-        int seconds = totalSeconds % 60;
-
-        string formatted = $"{minutes:D2}:{seconds:D2}";
-    }
 
     public float GetCurrentGameTime()
     {
@@ -283,28 +288,4 @@ public class GameTimeManager : MonoBehaviour
     }
 
     #endregion
-
-    #region Cart HUD
-
-    private void ConfigurePlayerHudReferences()
-    {
-        int playerCount = GMode.Instance != null ? GMode.Instance.PlayerCount() : 2;
-    }
-
-    private void ResetCartHud()
-    {
-    }
-
-    private void UpdateCartHud()
-    {
-      
-    }
-
-    private void SetTextIfAssigned(TextMeshProUGUI text, string value)
-    {
-        if (text != null) text.text = value;
-    }
-
-    #endregion
-
 }

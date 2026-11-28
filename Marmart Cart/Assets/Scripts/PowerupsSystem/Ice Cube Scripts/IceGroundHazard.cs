@@ -43,7 +43,9 @@ public class IceGroundHazard : MonoBehaviour
     private IceGroundHazardPool owningPool;
     private IceFreezeEffectSystem freezeEffectSystem;
     private IceVisualFadeController visualFadeController;
-    private PlayerPowerupController ownerController;
+    private PlayerItemHand ownerController;
+    private ItemDefinition sourceItem;
+    private IceCubeEffect iceEffect;
     private LayerMask cartTargetMask;
     private Vector3 authoredLocalScale = Vector3.one;
     private bool authoredScaleCaptured;
@@ -67,7 +69,9 @@ public class IceGroundHazard : MonoBehaviour
     public uint EffectVersion => effectVersion;
     public int SourcePatternEntryIndex => sourcePatternEntryIndex;
     public int OwnerPlayerIndex => ownerPlayerIndex;
-    public PlayerPowerupController OwnerController => ownerController;
+    public PlayerItemHand OwnerController => ownerController;
+    public ItemDefinition SourceItem => sourceItem;
+    public IceCubeEffect Effect => iceEffect;
     public float DurationSeconds => durationSeconds;
     public float StartedAtTime => startedAtTime;
     public float EndsAtTime => endsAtTime;
@@ -121,7 +125,9 @@ public class IceGroundHazard : MonoBehaviour
         uint hazardEffectInstanceId,
         int patternEntryIndex,
         int sourcePlayerIndex,
-        PlayerPowerupController sourceController,
+        PlayerItemHand sourceController,
+        ItemDefinition sourceItemDefinition,
+        IceCubeEffect sourceEffect,
         Vector3 position,
         Quaternion rotation,
         Vector3 scaleMultiplier,
@@ -148,6 +154,8 @@ public class IceGroundHazard : MonoBehaviour
         sourcePatternEntryIndex = patternEntryIndex;
         ownerPlayerIndex = sourcePlayerIndex;
         ownerController = sourceController;
+        sourceItem = sourceItemDefinition;
+        iceEffect = sourceEffect;
         durationSeconds = Mathf.Max(0.05f, lifetimeSeconds);
         startedAtTime = Time.time;
         endsAtTime = startedAtTime + durationSeconds;
@@ -213,6 +221,8 @@ public class IceGroundHazard : MonoBehaviour
         presentationFading = false;
         freezeEffectSystem = null;
         ownerController = null;
+        sourceItem = null;
+        iceEffect = null;
         cartTargetMask = default;
         canAffectLeadingCarts = false;
         activationVersion = 0u;
@@ -287,6 +297,8 @@ public class IceGroundHazard : MonoBehaviour
                         TargetPlayerIndex = snapshot.PlayerIndex,
                         TargetController = snapshot.OwnerController,
                         TargetCartControl = snapshot.LeadingCartControl,
+                        SourceItem = sourceItem,
+                        Effect = iceEffect,
                         FromGroundHazard = true,
                         ImpactPosition = ClosestPointOrCenter(
                             hitCollider,

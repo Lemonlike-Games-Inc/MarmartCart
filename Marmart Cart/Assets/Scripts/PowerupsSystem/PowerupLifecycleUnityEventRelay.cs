@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Optional Inspector-facing bridge for precise lifecycle timing.
@@ -16,8 +17,19 @@ public class PowerupLifecycleUnityEventRelay : MonoBehaviour
     [SerializeField] private PowerupLifecycleEventSystem lifecycleEventSystem;
 
     [Header("Filters")]
-    [SerializeField] private bool filterByPowerupId = true;
-    [SerializeField] private PowerupId powerupId = PowerupId.Tomato;
+    [FormerlySerializedAs("filterByPowerupId")]
+    [SerializeField] private bool filterByItem = true;
+
+    [Tooltip("Only events of this item and of the Also Accept Items.")]
+    [SerializeField] private ItemDefinition item;
+
+    [Tooltip(
+        "More items that use these callbacks, such as a variant that should " +
+        "sound like its base item. Give a variant its own relay instead when " +
+        "it needs different callbacks."
+    )]
+    [SerializeField] private ItemDefinition[] alsoAcceptItems = new ItemDefinition[0];
+
     [SerializeField] private bool filterEffectsByEffectId;
     [SerializeField]
     private PowerupEffectId effectId =
@@ -83,7 +95,7 @@ public class PowerupLifecycleUnityEventRelay : MonoBehaviour
 
     private void HandleActivated(PowerupActivationEvent activationEvent)
     {
-        if (!Accepts(activationEvent.PowerupId)) return;
+        if (!Accepts(activationEvent.Item)) return;
 
         lastActivation = activationEvent;
         onActivated?.Invoke();
@@ -92,7 +104,7 @@ public class PowerupLifecycleUnityEventRelay : MonoBehaviour
     private void HandleProjectileImpacted(
         PowerupProjectileEvent projectileEvent)
     {
-        if (!Accepts(projectileEvent.Completion.PowerupId)) return;
+        if (!Accepts(projectileEvent.Completion.Item)) return;
 
         lastProjectileEvent = projectileEvent;
         onProjectileImpacted?.Invoke();
@@ -101,7 +113,7 @@ public class PowerupLifecycleUnityEventRelay : MonoBehaviour
     private void HandleProjectileCancelled(
         PowerupProjectileEvent projectileEvent)
     {
-        if (!Accepts(projectileEvent.Completion.PowerupId)) return;
+        if (!Accepts(projectileEvent.Completion.Item)) return;
 
         lastProjectileEvent = projectileEvent;
         onProjectileCancelled?.Invoke();
@@ -131,14 +143,25 @@ public class PowerupLifecycleUnityEventRelay : MonoBehaviour
         onEffectEnded?.Invoke();
     }
 
-    private bool Accepts(PowerupId candidatePowerupId)
+    private bool Accepts(ItemDefinition candidateItem)
     {
-        return !filterByPowerupId || candidatePowerupId == powerupId;
+        if (!filterByItem) return true;
+        if (candidateItem == null) return false;
+        if (candidateItem == item) return true;
+
+        if (alsoAcceptItems == null) return false;
+
+        for (int i = 0; i < alsoAcceptItems.Length; i++)
+        {
+            if (alsoAcceptItems[i] == candidateItem) return true;
+        }
+
+        return false;
     }
 
     private bool Accepts(PowerupEffectEvent effectEvent)
     {
-        if (!Accepts(effectEvent.SourcePowerupId)) return false;
+        if (!Accepts(effectEvent.SourceItem)) return false;
 
         return !filterEffectsByEffectId || effectEvent.EffectId == effectId;
     }

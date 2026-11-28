@@ -14,7 +14,7 @@ public enum ColaMentosActivationFailureReason
 /// <summary>
 /// Scene-level executor and authoritative duration owner for Cola Mentos.
 ///
-/// It subscribes to every registered PlayerPowerupController, validates the
+/// It subscribes to every registered PlayerItemHand, validates the
 /// immediate-use request, consumes inventory only after all required runtime
 /// references exist, then applies one refreshable fixed-speed state.
 /// </summary>
@@ -25,7 +25,6 @@ public class ColaMentosEffectSystem : MonoBehaviour
     [Header("References")]
     [SerializeField] private PowerupRuntimeSystem runtimeSystem;
     [SerializeField] private PowerupLifecycleEventSystem lifecycleEventSystem;
-    [SerializeField] private ColaMentosPowerupProfile colaProfile;
 
     [Header("Diagnostics")]
     [SerializeField] private bool logStateChanges = true;
@@ -40,13 +39,12 @@ public class ColaMentosEffectSystem : MonoBehaviour
         lastFailureReason;
     [SerializeField] private int lastFailurePlayerIndex;
 
-    private readonly PlayerPowerupController[] subscribedPlayers =
-        new PlayerPowerupController[PowerupRuntimeSystem.MaxPlayerSlots];
+    private readonly PlayerItemHand[] subscribedPlayers =
+        new PlayerItemHand[PowerupRuntimeSystem.MaxPlayerSlots];
 
     private PowerupRuntimeSystem subscribedRuntimeSystem;
     private uint fallbackEffectInstanceId;
 
-    public ColaMentosPowerupProfile ColaProfile => colaProfile;
     public ColaMentosActivationFailureReason LastFailureReason =>
         lastFailureReason;
 
@@ -173,18 +171,13 @@ public class ColaMentosEffectSystem : MonoBehaviour
     }
 
     private bool ValidatePowerupUse(
-        PlayerPowerupController controller,
-        PowerupId requestedPowerup)
+        PlayerItemHand controller,
+        ItemDefinition requestedItem)
     {
-        if (requestedPowerup != PowerupId.ColaMentos) return true;
-
-        if (colaProfile == null)
+        if (requestedItem == null ||
+            !requestedItem.HasEffect<ColaBoostEffect>())
         {
-            RecordFailure(
-                controller,
-                ColaMentosActivationFailureReason.MissingProfile
-            );
-            return false;
+            return true;
         }
 
         if (controller == null ||
@@ -211,17 +204,24 @@ public class ColaMentosEffectSystem : MonoBehaviour
     }
 
     private void HandlePowerupUseRequested(
-        PlayerPowerupController controller,
-        PowerupId requestedPowerup)
+        PlayerItemHand controller,
+        ItemDefinition requestedItem)
     {
-        if (requestedPowerup != PowerupId.ColaMentos) return;
-        TryActivateOrRefresh(controller);
+        if (requestedItem == null ||
+            !requestedItem.TryGetEffect(out ColaBoostEffect colaEffect))
+        {
+            return;
+        }
+
+        TryActivateOrRefresh(controller, requestedItem, colaEffect);
     }
 
     private bool TryActivateOrRefresh(
-        PlayerPowerupController controller)
+        PlayerItemHand controller,
+        ItemDefinition item,
+        ColaBoostEffect colaEffect)
     {
-        if (!ValidatePowerupUse(controller, PowerupId.ColaMentos))
+        if (!ValidatePowerupUse(controller, item))
         {
             return false;
         }
@@ -229,8 +229,8 @@ public class ColaMentosEffectSystem : MonoBehaviour
         int slotIndex = controller.PlayerIndex - 1;
         CartControlScript cartControl = controller.CartControlInput;
 
-        if (!controller.HasStoredPowerup ||
-            controller.StoredPowerup != PowerupId.ColaMentos)
+        if (!controller.HasEquippedItem ||
+            controller.EquippedItem != item)
         {
             RecordFailure(
                 controller,
@@ -254,9 +254,9 @@ public class ColaMentosEffectSystem : MonoBehaviour
             previousState = playerStates[slotIndex];
         }
 
-        if (!controller.TryConsumeStoredPowerup(
-                out PowerupId consumedPowerup) ||
-            consumedPowerup != PowerupId.ColaMentos)
+        if (!controller.TryConsumeEquippedItem(
+                out ItemDefinition consumedItem) ||
+            consumedItem != item)
         {
             RecordFailure(
                 controller,
@@ -277,10 +277,10 @@ public class ColaMentosEffectSystem : MonoBehaviour
         }
 
         float now = Time.time;
-        float duration = colaProfile.DurationSeconds;
-        float fixedTargetSpeed = colaProfile.FixedTargetSpeed;
+        float duration = colaEffect.DurationSeconds;
+        float fixedTargetSpeed = colaEffect.FixedTargetSpeed;
         bool blockOtherPowerupUse =
-            colaProfile.BlockOtherPowerupUseWhileActive;
+            colaEffect.BlockOtherPowerupUseWhileActive;
 
         uint effectInstanceId = wasActive
             ? previousState.EffectInstanceId
@@ -297,6 +297,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
             ActivationVersion = controller.AcceptedUseRequestVersion,
             PlayerController = controller,
             CartControl = cartControl,
+            SourceItem = item,
             BlocksOtherPowerupUse = blockOtherPowerupUse,
             FixedTargetSpeed = fixedTargetSpeed,
             DurationSeconds = duration,
@@ -316,7 +317,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
         lifecycleEventSystem?.PublishActivated(
             new PowerupActivationEvent
             {
-                PowerupId = PowerupId.ColaMentos,
+                Item = item,
                 Mode = PowerupActivationMode.Duration,
                 ActivationVersion = nextState.ActivationVersion,
                 OwnerPlayerIndex = nextState.PlayerIndex,
@@ -420,7 +421,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
         return new PowerupEffectEvent
         {
             EffectId = PowerupEffectId.ColaMentosBoost,
-            SourcePowerupId = PowerupId.ColaMentos,
+            SourceItem = state.SourceItem,
             ActivationVersion = state.ActivationVersion,
             EffectInstanceId = state.EffectInstanceId,
             EffectVersion = state.Revision,
@@ -449,7 +450,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
 
     private void HandlePlayerRegistered(
         int playerIndex,
-        PlayerPowerupController controller)
+        PlayerItemHand controller)
     {
         SubscribePlayer(playerIndex, controller);
     }
@@ -526,7 +527,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
         {
             if (subscribedRuntimeSystem.TryGetPlayer(
                     playerIndex,
-                    out PlayerPowerupController controller))
+                    out PlayerItemHand controller))
             {
                 SubscribePlayer(playerIndex, controller);
             }
@@ -539,7 +540,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
 
     private void SubscribePlayer(
         int playerIndex,
-        PlayerPowerupController controller)
+        PlayerItemHand controller)
     {
         int slotIndex = playerIndex - 1;
 
@@ -554,20 +555,20 @@ public class ColaMentosEffectSystem : MonoBehaviour
 
         UnsubscribePlayer(slotIndex);
         subscribedPlayers[slotIndex] = controller;
-        controller.OnPowerupUseValidationRequested += ValidatePowerupUse;
-        controller.OnPowerupUseRequested += HandlePowerupUseRequested;
+        controller.OnItemUseValidationRequested += ValidatePowerupUse;
+        controller.OnItemUseRequested += HandlePowerupUseRequested;
     }
 
     private void UnsubscribePlayer(int slotIndex)
     {
         if (slotIndex < 0 || slotIndex >= subscribedPlayers.Length) return;
 
-        PlayerPowerupController controller = subscribedPlayers[slotIndex];
+        PlayerItemHand controller = subscribedPlayers[slotIndex];
 
         if (controller != null)
         {
-            controller.OnPowerupUseValidationRequested -= ValidatePowerupUse;
-            controller.OnPowerupUseRequested -= HandlePowerupUseRequested;
+            controller.OnItemUseValidationRequested -= ValidatePowerupUse;
+            controller.OnItemUseRequested -= HandlePowerupUseRequested;
         }
 
         subscribedPlayers[slotIndex] = null;
@@ -617,7 +618,7 @@ public class ColaMentosEffectSystem : MonoBehaviour
     }
 
     private void RecordFailure(
-        PlayerPowerupController controller,
+        PlayerItemHand controller,
         ColaMentosActivationFailureReason reason)
     {
         lastFailureReason = reason;

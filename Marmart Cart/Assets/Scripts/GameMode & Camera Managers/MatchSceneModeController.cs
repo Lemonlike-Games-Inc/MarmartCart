@@ -31,26 +31,8 @@ public class MatchSceneModeController : MonoBehaviour
     [SerializeField] private PlayerInputManager playerInputManager;
     [SerializeField] private CameraManager cameraManager;
 
-    [Tooltip(
-        "Optional but recommended. When assigned, inactive P3/P4 HUD slots are disabled " +
-        "and each slot is given the same physical Camera used by CameraManager."
-    )]
-    [SerializeField] private PlayerWorldHUDSystem playerWorldHUDSystem;
-
-    [Header("Adaptive Shapes Presentation")]
-    [Tooltip("Optional. Receives the 2P/4P runtime scale multiplier without changing the tuned layout asset values.")]
-    [SerializeField] private PlayerWorldHUDRenderer playerWorldHUDRenderer;
-
-    [Tooltip("Optional. Receives the 2P/4P runtime scale multiplier for the orbit pointers.")]
-    [SerializeField] private OtherPlayerPointerRenderer otherPlayerPointerRenderer;
-
-    [Tooltip("Optional. Receives the 2P/4P runtime scale multiplier for visible-player raindrop markers.")]
-    [SerializeField] private OtherPlayerVisibleMarkerRenderer otherPlayerVisibleMarkerRenderer;
-
-    [Tooltip(
-        "Optional. Selects the 2P/4P master scale and root offset authored " +
-        "inside MatchViewportOverlayProfile.")]
-    [SerializeField] private MatchViewportOverlayRenderer matchViewportOverlayRenderer;
+    [Tooltip("Receives the player count once CameraManager has applied the viewports. Auto-found if left empty.")]
+    [SerializeField] private PlayerViewService playerViewService;
 
     #endregion
 
@@ -204,8 +186,14 @@ public class MatchSceneModeController : MonoBehaviour
             Debug.LogError("[MatchSceneModeController] CameraManager is missing.", this);
         }
 
-        ConfigureWorldHUDSlots();
-        ConfigureAdaptiveShapesPresentation();
+        if (playerViewService != null)
+        {
+            playerViewService.Configure(configuredPlayerCount);
+        }
+        else
+        {
+            Debug.LogWarning("[MatchSceneModeController] PlayerViewService is missing. UI cannot find player views.", this);
+        }
 
         configured = true;
 
@@ -214,67 +202,6 @@ public class MatchSceneModeController : MonoBehaviour
             $"({configuredPlayerCount} players).",
             this
         );
-    }
-
-    private void ConfigureWorldHUDSlots()
-    {
-        if (playerWorldHUDSystem == null || cameraManager == null) return;
-
-        for (int playerIndex = 1; playerIndex <= PlayerWorldHUDSystem.MaxPlayerSlots; playerIndex++)
-        {
-            bool active = playerIndex <= configuredPlayerCount;
-
-            playerWorldHUDSystem.SetSlotEnabled(playerIndex, active);
-            playerWorldHUDSystem.SetGameplayCamera(
-                playerIndex,
-                cameraManager.GetOutputCamera(playerIndex)
-            );
-
-            if (!active)
-            {
-                playerWorldHUDSystem.UnregisterPlayer(playerIndex);
-            }
-        }
-
-        playerWorldHUDSystem.RetryAllBindingsNow();
-    }
-
-    private void ConfigureAdaptiveShapesPresentation()
-    {
-        float worldHUDScale = modeProfile != null
-            ? modeProfile.GetWorldHUDScaleMultiplier(configuredPlayerCount)
-            : 1f;
-
-        float pointerScale = modeProfile != null
-            ? modeProfile.GetOtherPlayerPointerScaleMultiplier(configuredPlayerCount)
-            : 1f;
-
-        float visibleMarkerScale = modeProfile != null
-            ? modeProfile.GetVisiblePlayerMarkerScaleMultiplier(configuredPlayerCount)
-            : 1f;
-
-        if (playerWorldHUDRenderer != null)
-        {
-            playerWorldHUDRenderer.SetModeScaleMultiplier(worldHUDScale);
-        }
-
-        if (otherPlayerPointerRenderer != null)
-        {
-            otherPlayerPointerRenderer.SetModeScaleMultiplier(pointerScale);
-        }
-
-        if (otherPlayerVisibleMarkerRenderer != null)
-        {
-            otherPlayerVisibleMarkerRenderer.SetModeScaleMultiplier(visibleMarkerScale);
-        }
-
-        if (matchViewportOverlayRenderer != null)
-        {
-            matchViewportOverlayRenderer.SetModePlayerCount(
-                configuredPlayerCount
-            );
-        }
-
     }
 
     #endregion
@@ -293,31 +220,10 @@ public class MatchSceneModeController : MonoBehaviour
             cameraManager = FindFirstObjectByType<CameraManager>();
         }
 
-        if (playerWorldHUDSystem == null)
+        if (playerViewService == null)
         {
-            playerWorldHUDSystem = FindFirstObjectByType<PlayerWorldHUDSystem>();
+            playerViewService = FindFirstObjectByType<PlayerViewService>();
         }
-
-        if (playerWorldHUDRenderer == null)
-        {
-            playerWorldHUDRenderer = FindFirstObjectByType<PlayerWorldHUDRenderer>();
-        }
-
-        if (otherPlayerPointerRenderer == null)
-        {
-            otherPlayerPointerRenderer = FindFirstObjectByType<OtherPlayerPointerRenderer>();
-        }
-
-        if (otherPlayerVisibleMarkerRenderer == null)
-        {
-            otherPlayerVisibleMarkerRenderer = FindFirstObjectByType<OtherPlayerVisibleMarkerRenderer>();
-        }
-
-        if (matchViewportOverlayRenderer == null)
-        {
-            matchViewportOverlayRenderer = FindFirstObjectByType<MatchViewportOverlayRenderer>();
-        }
-
     }
 
     #endregion

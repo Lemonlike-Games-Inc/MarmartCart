@@ -16,10 +16,11 @@ public struct IceFreezeState
     public uint SourceActivationVersion;
     public int SourcePatternEntryIndex;
     public int SourcePlayerIndex;
-    public PlayerPowerupController SourceController;
-    public PlayerPowerupController TargetController;
+    public PlayerItemHand SourceController;
+    public PlayerItemHand TargetController;
     public CartControlScript TargetCartControl;
 
+    public ItemDefinition SourceItem;
     public bool AppliedFromGroundHazard;
     public float DurationSeconds;
     public float StartedAtTime;
@@ -53,11 +54,16 @@ public struct IceFreezeRequest
     public uint ActivationVersion;
     public int SourcePatternEntryIndex;
     public int SourcePlayerIndex;
-    public PlayerPowerupController SourceController;
+    public PlayerItemHand SourceController;
 
     public int TargetPlayerIndex;
-    public PlayerPowerupController TargetController;
+    public PlayerItemHand TargetController;
     public CartControlScript TargetCartControl;
+
+    public ItemDefinition SourceItem;
+
+    [Tooltip("The Ice Cube effect whose freeze duration applies.")]
+    public IceCubeEffect Effect;
 
     public bool FromGroundHazard;
     public Vector3 ImpactPosition;

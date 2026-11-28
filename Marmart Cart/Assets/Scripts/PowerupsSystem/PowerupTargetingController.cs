@@ -15,7 +15,7 @@ public class PowerupTargetingController : MonoBehaviour
     #region References
 
     [Header("References")]
-    [SerializeField] private PlayerPowerupController playerPowerupController;
+    [SerializeField] private PlayerItemHand playerPowerupController;
     [SerializeField] private PowerupAimStateSystem aimStateSystem;
     [SerializeField] private PowerupGameplayProfile gameplayProfile;
 
@@ -39,7 +39,7 @@ public class PowerupTargetingController : MonoBehaviour
     [SerializeField] private PowerupAimState lastAcceptedAimSnapshot;
     [SerializeField] private uint acceptedAimSnapshotVersion;
 
-    private PlayerPowerupController subscribedPowerupController;
+    private PlayerItemHand subscribedPowerupController;
     private bool missingControllerLogged;
     private bool missingStateSystemLogged;
     private bool missingGameplayProfileLogged;
@@ -52,7 +52,7 @@ public class PowerupTargetingController : MonoBehaviour
     public PowerupAimState CurrentAimState => currentAimState;
     public PowerupAimState LastAcceptedAimSnapshot => lastAcceptedAimSnapshot;
     public uint AcceptedAimSnapshotVersion => acceptedAimSnapshotVersion;
-    public PlayerPowerupController PlayerPowerupController =>
+    public PlayerItemHand PlayerItemHand =>
         playerPowerupController;
     public PowerupGameplayProfile GameplayProfile => gameplayProfile;
     public PowerupProjectileProfile ProjectileProfile => projectileProfile;
@@ -150,10 +150,21 @@ public class PowerupTargetingController : MonoBehaviour
 
         missingProjectileProfileLogged = false;
 
-        if (!playerPowerupController.CanUseStoredPowerup ||
-            !PowerupIdRules.RequiresProjectileAim(
-                playerPowerupController.StoredPowerup
-            ))
+        ItemDefinition item = playerPowerupController.EquippedItem;
+
+        if (!playerPowerupController.CanUseEquippedItem || item == null)
+        {
+            ClearAimState();
+            return false;
+        }
+
+        if (item.TryGetUse(out ConeItemUse coneUse))
+        {
+            return RebuildConeAimState(item, coneUse, publish);
+        }
+
+        if (!item.TryGetUse(out ThrowItemUse throwUse) ||
+            throwUse.Pattern == null)
         {
             ClearAimState();
             return false;
@@ -220,11 +231,13 @@ public class PowerupTargetingController : MonoBehaviour
         float resolvedDistance =
             PowerupTrajectory.PlanarDistance(rangeOrigin, landingPosition);
 
-        float flightDuration = projectileProfile.EvaluateFlightTime(
-            playerPowerupController.StoredPowerup,
-            resolvedDistance,
-            gameplayProfile.MinimumThrowRange,
-            gameplayProfile.MaximumThrowRange
+        float flightDuration = Mathf.Max(
+            projectileProfile.MinimumProjectileDuration,
+            throwUse.Pattern.EvaluateFlightTime(
+                resolvedDistance,
+                gameplayProfile.MinimumThrowRange,
+                gameplayProfile.MaximumThrowRange
+            )
         );
 
         float arcHeight = gameplayProfile.EvaluateArcHeight(
@@ -246,7 +259,7 @@ public class PowerupTargetingController : MonoBehaviour
         {
             PlayerIndex = playerPowerupController.PlayerIndex,
             Visible = true,
-            PowerupId = playerPowerupController.StoredPowerup,
+            Item = item,
             RawAimInput = rawAimInput,
             RawAimMagnitude = rawMagnitude,
             AdjustedAimMagnitude = adjustedMagnitude,
@@ -263,9 +276,76 @@ public class PowerupTargetingController : MonoBehaviour
             ResolvedPlanarDistance = resolvedDistance,
             FlightDuration = flightDuration,
             ArcHeight = arcHeight,
-            ImpactPreviewRadius = gameplayProfile.GetImpactPreviewRadius(
-                playerPowerupController.StoredPowerup
-            )
+            ImpactPreviewRadius = throwUse.PreviewRadius
+        };
+
+        if (publish && aimStateSystem != null)
+        {
+            currentAimState = aimStateSystem.PublishState(
+                playerPowerupController.PlayerIndex,
+                currentAimState
+            );
+        }
+
+        return true;
+    }
+
+    // A cone item publishes a flat cone from the leading cart along the aim,
+    // using the same stick deadzone as throws. The item's effect system reads
+    // this published state, so the cone shown is the cone used.
+    private bool RebuildConeAimState(
+        ItemDefinition item,
+        ConeItemUse coneUse,
+        bool publish)
+    {
+        ResolveRuntimeCartReferences();
+
+        if (boundCartControl == null)
+        {
+            ClearAimState();
+            return false;
+        }
+
+        Vector2 rawAimInput = boundCartControl.RawAimInput;
+        float rawMagnitude = Mathf.Clamp01(rawAimInput.magnitude);
+        float adjustedMagnitude =
+            gameplayProfile.RemapAimMagnitude(rawMagnitude);
+
+        Vector3 aimDirection = boundCartControl.AimDirection;
+        aimDirection.y = 0f;
+
+        if (adjustedMagnitude <= 0f ||
+            aimDirection.sqrMagnitude <= 0.000001f)
+        {
+            ClearAimState();
+            return false;
+        }
+
+        aimDirection.Normalize();
+
+        Vector3 origin = boundCartControl.transform.position;
+        Vector3 tip = origin + aimDirection * coneUse.ConeLength;
+
+        currentAimState = new PowerupAimState
+        {
+            PlayerIndex = playerPowerupController.PlayerIndex,
+            Visible = true,
+            Item = item,
+            RawAimInput = rawAimInput,
+            RawAimMagnitude = rawMagnitude,
+            AdjustedAimMagnitude = adjustedMagnitude,
+            AimDirection = aimDirection,
+            RangeOrigin = origin,
+            StartPosition = origin,
+            LandingPosition = tip,
+            LandingNormal = Vector3.up,
+            PreviewEndNormalizedTime = 1f,
+            PreviewEndPosition = tip,
+            PreviewEndNormal = Vector3.up,
+            RequestedRange = coneUse.ConeLength,
+            ResolvedPlanarDistance = coneUse.ConeLength,
+            ConeLength = coneUse.ConeLength,
+            ConeAngleDegrees = coneUse.ConeAngleDegrees
         };
 
         if (publish && aimStateSystem != null)
@@ -445,10 +525,10 @@ public class PowerupTargetingController : MonoBehaviour
     #region Activation Validation / Snapshot
 
     private bool ValidatePowerupUse(
-        PlayerPowerupController controller,
-        PowerupId requestedPowerup)
+        PlayerItemHand controller,
+        ItemDefinition requestedItem)
     {
-        if (!PowerupIdRules.RequiresProjectileAim(requestedPowerup))
+        if (!IsThrownItem(requestedItem))
         {
             return true;
         }
@@ -459,7 +539,7 @@ public class PowerupTargetingController : MonoBehaviour
 
         if (!valid ||
             !currentAimState.Visible ||
-            currentAimState.PowerupId != requestedPowerup)
+            currentAimState.Item != requestedItem)
         {
             return false;
         }
@@ -474,13 +554,13 @@ public class PowerupTargetingController : MonoBehaviour
     }
 
     private void HandleAcceptedUse(
-        PlayerPowerupController controller,
-        PowerupId requestedPowerup)
+        PlayerItemHand controller,
+        ItemDefinition requestedItem)
     {
         if (controller != playerPowerupController ||
-            !PowerupIdRules.RequiresProjectileAim(requestedPowerup) ||
+            !IsThrownItem(requestedItem) ||
             !currentAimState.Visible ||
-            currentAimState.PowerupId != requestedPowerup)
+            currentAimState.Item != requestedItem)
         {
             return;
         }
@@ -492,7 +572,7 @@ public class PowerupTargetingController : MonoBehaviour
         {
             Debug.Log(
                 $"[PowerupTargetingController] P{controller.PlayerIndex} " +
-                $"captured {requestedPowerup} aim snapshot " +
+                $"captured {requestedItem.name} aim snapshot " +
                 $"#{acceptedAimSnapshotVersion} at " +
                 $"{lastAcceptedAimSnapshot.LandingPosition}.",
                 this
@@ -505,6 +585,11 @@ public class PowerupTargetingController : MonoBehaviour
         );
     }
 
+    private static bool IsThrownItem(ItemDefinition item)
+    {
+        return item != null && item.TryGetUse(out ThrowItemUse _);
+    }
+
     #endregion
 
     #region Binding
@@ -514,9 +599,9 @@ public class PowerupTargetingController : MonoBehaviour
         if (playerPowerupController == null)
         {
             playerPowerupController =
-                GetComponent<PlayerPowerupController>() ??
-                GetComponentInParent<PlayerPowerupController>() ??
-                GetComponentInChildren<PlayerPowerupController>(true);
+                GetComponent<PlayerItemHand>() ??
+                GetComponentInParent<PlayerItemHand>() ??
+                GetComponentInChildren<PlayerItemHand>(true);
         }
 
         if (aimStateSystem == null)
@@ -592,9 +677,9 @@ public class PowerupTargetingController : MonoBehaviour
         UnsubscribeFromController();
 
         subscribedPowerupController = playerPowerupController;
-        subscribedPowerupController.OnPowerupUseValidationRequested +=
+        subscribedPowerupController.OnItemUseValidationRequested +=
             ValidatePowerupUse;
-        subscribedPowerupController.OnPowerupUseRequested +=
+        subscribedPowerupController.OnItemUseRequested +=
             HandleAcceptedUse;
     }
 
@@ -602,9 +687,9 @@ public class PowerupTargetingController : MonoBehaviour
     {
         if (subscribedPowerupController == null) return;
 
-        subscribedPowerupController.OnPowerupUseValidationRequested -=
+        subscribedPowerupController.OnItemUseValidationRequested -=
             ValidatePowerupUse;
-        subscribedPowerupController.OnPowerupUseRequested -=
+        subscribedPowerupController.OnItemUseRequested -=
             HandleAcceptedUse;
         subscribedPowerupController = null;
     }
@@ -615,7 +700,7 @@ public class PowerupTargetingController : MonoBehaviour
 
         missingControllerLogged = true;
         Debug.LogError(
-            "[PowerupTargetingController] No PlayerPowerupController could be resolved.",
+            "[PowerupTargetingController] No PlayerItemHand could be resolved.",
             this
         );
     }

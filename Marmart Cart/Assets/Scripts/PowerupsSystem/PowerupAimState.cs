@@ -11,7 +11,7 @@ public struct PowerupAimState
 {
     public int PlayerIndex;
     public bool Visible;
-    public PowerupId PowerupId;
+    public ItemDefinition Item;
 
     public Vector2 RawAimInput;
     public float RawAimMagnitude;
@@ -37,6 +37,11 @@ public struct PowerupAimState
     public float FlightDuration;
     public float ArcHeight;
     public float ImpactPreviewRadius;
+
+    // Cone items (ConeItemUse): ConeLength > 0 means a flat cone from
+    // RangeOrigin along AimDirection instead of a throw arc and landing disc.
+    public float ConeLength;
+    public float ConeAngleDegrees;
 
     public uint Revision;
 }

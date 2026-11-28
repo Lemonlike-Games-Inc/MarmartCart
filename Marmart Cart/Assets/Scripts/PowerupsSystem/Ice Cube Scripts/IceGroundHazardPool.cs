@@ -11,7 +11,11 @@ using UnityEngine;
 public class IceGroundHazardPool : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private IcePowerupProfile iceProfile;
+    [Tooltip(
+        "Pool settings and the cube prefab. Each cube's lifetime and placement " +
+        "come from the Ice Cube effect of the item that landed."
+    )]
+    [SerializeField] private IceCubeEffect iceProfile;
     [SerializeField] private IcePresentationProfile icePresentationProfile;
     [SerializeField] private IceFreezeEffectSystem freezeEffectSystem;
     [SerializeField] private PowerupProjectilePool projectilePool;
@@ -118,28 +122,36 @@ public class IceGroundHazardPool : MonoBehaviour
         PowerupProjectileCompletion completion =
             projectileEvent.Completion;
 
-        if (completion.PowerupId != PowerupId.IceCube ||
+        if (completion.Item == null ||
+            !completion.Item.TryGetEffect(out IceCubeEffect iceEffect) ||
             completion.Reason !=
                 PowerupProjectileCompletionReason.Landed)
         {
             return;
         }
 
-        TrySpawnHazard(completion);
+        TrySpawnHazard(completion, iceEffect);
     }
 
-    private bool TrySpawnHazard(PowerupProjectileCompletion completion)
+    private bool TrySpawnHazard(
+        PowerupProjectileCompletion completion,
+        IceCubeEffect iceEffect)
     {
         ResolveReferences();
 
         if (!TryGetRuntimeSetup(
                 out PowerupProjectileProfile projectileProfile,
-                out ProjectileShotPattern icePattern,
                 out IceGroundHazard prefab))
         {
             LogInvalidSetupOnce();
             return false;
         }
+
+        // The cube freezes leading carts when the thrown item's pattern does.
+        bool affectsLeadingCarts =
+            !completion.Item.TryGetUse(out ThrowItemUse throwUse) ||
+            throwUse.Pattern == null ||
+            throwUse.Pattern.HasEffectOnLeadingCart;
 
         invalidSetupLogged = false;
 
@@ -148,13 +160,13 @@ public class IceGroundHazardPool : MonoBehaviour
             Debug.LogWarning(
                 "[IceGroundHazardPool] The Ice ground-hazard pool is " +
                 "exhausted. Increase Maximum Ground Hazard Instances or " +
-                "enable growth in IcePowerupProfile.",
+                "enable growth in IceCubeEffect.",
                 this
             );
             return false;
         }
 
-        PlayerPowerupController ownerController = null;
+        PlayerItemHand ownerController = null;
 
         if (runtimeSystem != null)
         {
@@ -168,35 +180,41 @@ public class IceGroundHazardPool : MonoBehaviour
             ? completion.SurfaceNormal.normalized
             : Vector3.up;
 
-        Quaternion surfaceRotation = iceProfile.AlignHazardToSurfaceNormal
+        Quaternion surfaceRotation = iceEffect.AlignHazardToSurfaceNormal
             ? Quaternion.FromToRotation(Vector3.up, surfaceNormal)
             : Quaternion.identity;
 
         Quaternion finalRotation =
             surfaceRotation *
-            Quaternion.Euler(iceProfile.GroundHazardEulerOffset);
+            Quaternion.Euler(iceEffect.GroundHazardEulerOffset);
 
         Vector3 finalPosition =
             completion.Position +
-            surfaceNormal * iceProfile.GroundHazardSurfaceOffset;
+            surfaceNormal * iceEffect.GroundHazardSurfaceOffset;
 
         uint effectInstanceId = lifecycleEventSystem != null
             ? lifecycleEventSystem.ReserveEffectInstanceId()
             : NextFallbackEffectInstanceId();
 
+        float lifetimeSeconds = iceEffect.StaysUntilTriggered
+            ? float.PositiveInfinity
+            : iceEffect.GroundHazardLifetimeSeconds;
+
         bool activated = hazard.Activate(
             freezeEffectSystem,
             projectileProfile.CartTargetMask,
-            icePattern.HasEffectOnLeadingCart,
+            affectsLeadingCarts,
             completion.ShotVersion,
             effectInstanceId,
             completion.PatternEntryIndex,
             completion.OwnerPlayerIndex,
             ownerController,
+            completion.Item,
+            iceEffect,
             finalPosition,
             finalRotation,
-            iceProfile.GroundHazardScaleMultiplier,
-            iceProfile.GroundHazardLifetimeSeconds,
+            iceEffect.GroundHazardScaleMultiplier,
+            lifetimeSeconds,
             GetVisualStartAlphaByte()
         );
 
@@ -207,6 +225,7 @@ public class IceGroundHazardPool : MonoBehaviour
             return false;
         }
 
+        MeltOldestOverCap(completion.OwnerPlayerIndex, iceEffect);
         active.Add(hazard);
         activeHazardCount = active.Count;
 
@@ -223,10 +242,14 @@ public class IceGroundHazardPool : MonoBehaviour
 
         if (logHazardLifecycle)
         {
+            string untilText = iceEffect.StaysUntilTriggered
+                ? "until triggered"
+                : $"until {hazard.EndsAtTime:0.###}";
+
             Debug.Log(
                 $"[IceGroundHazardPool] Ice hazard " +
                 $"#{hazard.EffectInstanceId} started at " +
-                $"{finalPosition} until {hazard.EndsAtTime:0.###}.",
+                $"{finalPosition} {untilText}.",
                 this
             );
         }
@@ -234,16 +257,53 @@ public class IceGroundHazardPool : MonoBehaviour
         return true;
     }
 
+    // Called before the new cube joins the active set: melts the owner's oldest
+    // cubes of this effect until there is room for one more.
+    private void MeltOldestOverCap(int ownerPlayerIndex, IceCubeEffect effect)
+    {
+        int cap = effect.MaximumCubesPerPlayer;
+        if (cap <= 0) return;
+
+        while (true)
+        {
+            int count = 0;
+            IceGroundHazard oldest = null;
+
+            foreach (IceGroundHazard hazard in active)
+            {
+                if (hazard == null ||
+                    hazard.OwnerPlayerIndex != ownerPlayerIndex ||
+                    hazard.Effect != effect)
+                {
+                    continue;
+                }
+
+                count++;
+
+                if (oldest == null || hazard.StartedAtTime < oldest.StartedAtTime)
+                {
+                    oldest = hazard;
+                }
+            }
+
+            if (count < cap || oldest == null) return;
+
+            ReturnHazard(
+                oldest,
+                PowerupEffectEndReason.Replaced,
+                default,
+                null,
+                oldest.transform.position
+            );
+        }
+    }
+
     private bool TryGetRuntimeSetup(
         out PowerupProjectileProfile projectileProfile,
-        out ProjectileShotPattern icePattern,
         out IceGroundHazard prefab)
     {
         projectileProfile = projectilePool != null
             ? projectilePool.ProjectileProfile
-            : null;
-        icePattern = projectileProfile != null
-            ? projectileProfile.GetPattern(PowerupId.IceCube)
             : null;
         prefab = iceProfile != null
             ? iceProfile.GetGroundHazardPrefab()
@@ -253,7 +313,6 @@ public class IceGroundHazardPool : MonoBehaviour
                freezeEffectSystem != null &&
                projectileProfile != null &&
                projectileProfile.HasCartTargetMask &&
-               icePattern != null &&
                prefab != null &&
                prefab.HasValidAuthoredHitbox;
     }
@@ -261,7 +320,6 @@ public class IceGroundHazardPool : MonoBehaviour
     private void Prewarm()
     {
         if (!TryGetRuntimeSetup(
-                out _,
                 out _,
                 out IceGroundHazard prefab))
         {
@@ -434,13 +492,13 @@ public class IceGroundHazardPool : MonoBehaviour
     private PowerupEffectEvent BuildHazardEffectEvent(
         IceGroundHazard hazard,
         int targetPlayerIndex,
-        PlayerPowerupController targetController,
+        PlayerItemHand targetController,
         Vector3 position)
     {
         return new PowerupEffectEvent
         {
             EffectId = PowerupEffectId.IceGroundHazard,
-            SourcePowerupId = PowerupId.IceCube,
+            SourceItem = hazard.SourceItem,
             ActivationVersion = hazard.ActivationVersion,
             EffectInstanceId = hazard.EffectInstanceId,
             EffectVersion = hazard.EffectVersion,
@@ -662,7 +720,7 @@ public class IceGroundHazardPool : MonoBehaviour
         invalidSetupLogged = true;
         Debug.LogError(
             "[IceGroundHazardPool] Ice hazard setup is incomplete. Assign " +
-            "IcePowerupProfile, IceFreezeEffectSystem, PowerupProjectilePool, " +
+            "IceCubeEffect, IceFreezeEffectSystem, PowerupProjectilePool, " +
             "a Cart target mask, and a hazard prefab with IceGroundHazard plus " +
             "a BoxCollider.",
             this

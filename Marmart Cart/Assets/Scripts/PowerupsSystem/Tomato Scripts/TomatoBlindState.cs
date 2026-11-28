@@ -17,8 +17,9 @@ public struct TomatoBlindState
     public uint SourceActivationVersion;
     public int SourcePatternEntryIndex;
     public int SourcePlayerIndex;
-    public PlayerPowerupController SourceController;
-    public PlayerPowerupController TargetController;
+    public PlayerItemHand SourceController;
+    public PlayerItemHand TargetController;
+    public ItemDefinition SourceItem;
 
     public int SplashCount;
     public float DurationSeconds;
