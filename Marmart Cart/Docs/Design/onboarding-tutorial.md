@@ -67,7 +67,7 @@ The tutorial scene has no `MatchFlowDirector` and no `GameTimeManager`; they run
 Changes in shared code (each additive):
 
 1. `PlayerHudVisibility` and the HUD drawers: single HUD parts can be hidden per player (`PlayerHudPart`: Hype meter, cargo meter, cart prompts, timer, leaderboard, rival pointers, session guide, action bar, view dividers). **Written 2026-11-28, compiles, not yet run.** The old whole-HUD hide behaves as before.
-2. `CartControlScript`: control locks (`CartControlPart`: Drift, Speedup; `AddControlLock`, `SetControlLock`, `RemoveControlLock`). A lock is separate from the Allow/Disallow permissions, because Stall and Checkout switch those back on by themselves. Written 2026-11-30 and run: the lock holds through a stall.
+2. `CartControlScript`: control locks (`CartControlPart`: Drift, Speedup; `AddControlLock`, `SetControlLock`, `RemoveControlLock`). A lock is separate from the Allow/Disallow permissions, because Stall and Checkout switch those back on by themselves. Written 2026-11-30 and run: the lock holds through a stall. A third part, Drive, holds the cart for the guidebook: input reads as none, and `LeadingCartBehaviour` sets the target speed to zero the way it does for checkout.
 3. `LeadingCartBattleController`: a cut on a vulnerable cart looks for a chain owner through a small interface, which `SnakeCartManager` and the dummy both implement. Today it requires a `SnakeCartManager`. Made together with the dummy, in section 6.
 
 ## How we build it (agreed 2026-11-28)
@@ -110,7 +110,13 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - Shared code: `CartControlScript.PairedDevice` (the player's input device).
 - Wired in `VGX Tutorial 2P`: `Game UIs/Tutorial UI` holds the presenter; section 1 turns on the Steer and Move Backward rows. Seen in Play Mode.
 
-Still to build: the guidebook, with the freeze that holds the cart while it is open.
+**Guidebook (2026-11-30).** `Tutorial Guidebook` prefab, one copy per player in the Banner layer, run by `TutorialGuidebookPresenter` (on `Game UIs/Tutorial UI`).
+
+- Each page is a child object of `Content/Pages` in the prefab, laid out by hand. The child order is the page order; the object name is how a section refers to the page (`TutorialSection`, Guidebook Pages). Two sample pages exist: `Welcome` and `Drive`.
+- When a section with pages starts, the book opens on its first page and those pages count as unlocked. D-pad left and right turn through the unlocked pages (the existing TutorialPrev and TutorialNext actions, so the stick does not turn pages). A goes to the next page, and closes the book on the last one. The Menu button reopens the latest page.
+- While a book is open, that player's course is reading (`TutorialCourse.SetReading`): the cart gets a Drive lock, its speed is cleared once, and its stall check is suppressed. A restart (hold Y) is ignored while reading. The other players are not affected.
+- Welcome is `Section_0_Welcome`: it starts at once, opens the `Welcome` page, and its mission (`TutorialReadGuidebookMission`) is done when the book closes. It has no start spot, so the player spawns at section 1's.
+- Run in Play Mode by raising the player's A and D-pad events from a script; not yet tried with a pad.
 
 ## Starting ground (2026-11-29)
 

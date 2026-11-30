@@ -205,6 +205,7 @@ public class LeadingCartBehaviour : MonoBehaviour
         if (cartControlInput == null) return;
 
         if (cartControlInput.GetIsInPit() ||
+            cartControlInput.IsDriveLocked ||
             isStopping ||
             powerupFreezeSuppressed)
         {

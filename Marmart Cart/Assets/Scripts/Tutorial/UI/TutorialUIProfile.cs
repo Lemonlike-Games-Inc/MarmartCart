@@ -66,6 +66,17 @@ public sealed class TutorialUIProfile : ScriptableObject
     [Tooltip("For our testing only: course and section time.")]
     [SerializeField] private TutorialTestTimerView testTimerPrefab;
 
+    [Header("Guidebook (one copy per player, Banner layer)")]
+    [SerializeField] private TutorialGuidebookView guidebookPrefab;
+
+    [Tooltip("Scale of the guidebook as authored in the prefab, with 2 players.")]
+    [Min(0.1f)]
+    [SerializeField] private float twoPlayerGuidebookScale = 1f;
+
+    [Tooltip("Scale of the guidebook as authored in the prefab, with 4 players.")]
+    [Min(0.1f)]
+    [SerializeField] private float fourPlayerGuidebookScale = 0.6f;
+
     [Header("Control Hints (rows show in this order)")]
     [SerializeField] private TutorialControlHintEntry[] controlHints;
 
@@ -82,6 +93,12 @@ public sealed class TutorialUIProfile : ScriptableObject
     public TutorialControlHintsView ControlHintsPrefab => controlHintsPrefab;
     public TutorialMissionListView MissionListPrefab => missionListPrefab;
     public TutorialTestTimerView TestTimerPrefab => testTimerPrefab;
+    public TutorialGuidebookView GuidebookPrefab => guidebookPrefab;
+
+    public float GetGuidebookScale(int activePlayerCount)
+    {
+        return activePlayerCount > 2 ? fourPlayerGuidebookScale : twoPlayerGuidebookScale;
+    }
 
     public int HintCount => controlHints != null ? controlHints.Length : 0;
 

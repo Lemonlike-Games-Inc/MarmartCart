@@ -14,6 +14,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class TutorialCourse : MonoBehaviour
 {
+    // The controls a section can turn on.
+    private const CartControlPart SectionControls = CartControlPart.Drift | CartControlPart.Speedup;
+
     [Range(1, PlayerHudVisibility.MaxPlayers)]
     [SerializeField] private int playerIndex = 1;
 
@@ -85,6 +88,12 @@ public sealed class TutorialCourse : MonoBehaviour
     /// <summary>The player was put back at a start spot. The section is null before the first one starts.</summary>
     public event Action<TutorialCourse, TutorialSection> SectionRestarted;
 
+    /// <summary>The player opened (true) or closed (false) the guidebook.</summary>
+    public event Action<TutorialCourse, bool> ReadingChanged;
+
+    /// <summary>True while the player's guidebook is open: their cart is held still.</summary>
+    public bool IsReading { get; private set; }
+
     public event Action<TutorialCourse> CourseCompleted;
 
     /// <summary>
@@ -153,13 +162,41 @@ public sealed class TutorialCourse : MonoBehaviour
     }
 
     /// <summary>
+    /// Called by the guidebook when it opens or closes. While reading, the
+    /// cart stops where it is, ignores input and is not treated as stalled.
+    /// The other players keep playing.
+    /// </summary>
+    public void SetReading(bool reading)
+    {
+        if (IsReading == reading) return;
+
+        IsReading = reading;
+
+        if (leadingCartRoot != null || (chain != null && TryFindLeadingCart()))
+        {
+            RefreshControlLock();
+            if (reading) ClearLeaderVelocity();
+
+            for (int i = 0; i < leaderStalls.Length; i++)
+            {
+                if (leaderStalls[i] != null) leaderStalls[i].SetStallDetectionSuppressed(reading);
+            }
+        }
+
+        if (logProgress)
+            Debug.Log($"[Tutorial] P{playerIndex} guidebook {(reading ? "opened" : "closed")} at {Seconds:F1} s.", this);
+
+        ReadingChanged?.Invoke(this, reading);
+    }
+
+    /// <summary>
     /// Puts the player's leading cart back at the start spot of the section
     /// they are in (the last one that started), and starts that section's
     /// missions again if it is still running.
     /// </summary>
     public bool RestartSection()
     {
-        if (chain == null || !(IsRunning || IsComplete)) return false;
+        if (chain == null || IsReading || !(IsRunning || IsComplete)) return false;
         if (leadingCartRoot == null && !TryFindLeadingCart()) return false;
 
         TutorialSection section = lastStartedIndex >= 0 ? sections[lastStartedIndex] : null;
@@ -339,11 +376,13 @@ public sealed class TutorialCourse : MonoBehaviour
     }
 
     // Drift and Speedup stay locked on the cart until a section turns them on.
+    // Drive is locked only while the player reads the guidebook.
     private void RefreshControlLock()
     {
         if (cartControl == null) return;
 
-        CartControlPart locked = CartControlPart.All & ~unlockedControls;
+        CartControlPart locked = SectionControls & ~unlockedControls;
+        if (IsReading) locked |= CartControlPart.Drive;
 
         if (controlLockHandle == 0)
         {

@@ -24,7 +24,7 @@ public sealed class TutorialControlHintsView : MonoBehaviour
     [SerializeField] private float rowHeight = 56f;
 
     [Min(0f)]
-    [SerializeField] private float rowGap = 8f;
+    [SerializeField] private float rowGap = 4f;
 
     [Header("Motion (real-time seconds)")]
     [Min(0.01f)]

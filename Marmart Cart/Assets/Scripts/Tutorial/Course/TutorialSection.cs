@@ -42,11 +42,18 @@ public sealed class TutorialSection : MonoBehaviour
     [Tooltip("HUD parts that appear when this section starts and stay on for the rest of the course.")]
     [SerializeField] private PlayerHudPart hudPartsOn = PlayerHudPart.None;
 
-    [Tooltip("Cart controls that unlock when this section starts and stay unlocked for the rest of the course.")]
+    [Tooltip(
+        "Cart controls that unlock when this section starts and stay unlocked for the rest of the course. " +
+        "Only Drift and Speedup count; Drive is locked only while the guidebook is open.")]
     [SerializeField] private CartControlPart controlsOn = CartControlPart.None;
 
     [Tooltip("Control hint rows that appear when this section starts and stay for the rest of the course.")]
     [SerializeField] private TutorialControlHint hintsOn = TutorialControlHint.None;
+
+    [Tooltip(
+        "Guidebook pages this section opens when it starts, by the page object's name in the Tutorial Guidebook prefab. " +
+        "The book opens on the first one. Empty: no book.")]
+    [SerializeField] private string[] guidebookPages;
 
     [Tooltip(
         "Where a restart puts the player: position and facing (blue arrow). Empty: a child named StartSpot. " +
@@ -64,6 +71,12 @@ public sealed class TutorialSection : MonoBehaviour
     public PlayerHudPart HudPartsOn => hudPartsOn;
     public CartControlPart ControlsOn => controlsOn;
     public TutorialControlHint HintsOn => hintsOn;
+    public int GuidebookPageCount => guidebookPages != null ? guidebookPages.Length : 0;
+
+    public string GetGuidebookPage(int index)
+    {
+        return guidebookPages != null && index >= 0 && index < guidebookPages.Length ? guidebookPages[index] : null;
+    }
 
     /// <summary>True once the player has entered this section (running or complete).</summary>
     public bool HasStarted => State == SectionState.Active || State == SectionState.Complete;
