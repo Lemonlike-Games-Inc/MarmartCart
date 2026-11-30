@@ -113,7 +113,7 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - `TutorialOwnCartsMission` and `TutorialCarryGroceriesMission` (own X carts, carry X groceries at the same time). Written for sections 3 and 4; not yet run.
 - Section start state: a section can set the player's Hype when it starts and on a restart (`TutorialSection`, Set Hype On Start). Section 2 starts at 0%, so the player has to drift before they can speed up: at 5 Hype per second of drift and 10 per second of speedup, 2 s of speedup takes 4 s of drifting.
 - Missions report progress (0 to 1); the mission row shows it as a bar that fills behind the text.
-- Section 2 turns on Drift and Speedup, their two hint rows and the Hype meter. Its guidebook page is named `Hype`; the page itself is still to be made in the prefab.
+- Section 2 turns on Drift and Speedup, their two hint rows and the Hype meter. Its guidebook page is `Hype` ("Chapter2. HYPE"), a copy of the `Drive` page with draft text.
 
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (top left) and the test timer (top right), one copy per player in the HUD layer. Liang moved the missions and the timer to the corners and set the sizes (2P: missions 0.75, hints 0.9). The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
