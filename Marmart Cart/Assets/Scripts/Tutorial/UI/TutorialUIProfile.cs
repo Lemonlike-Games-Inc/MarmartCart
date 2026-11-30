@@ -34,7 +34,7 @@ public struct TutorialPanelLayout
 {
     [Tooltip(
         "Gap from the panel's anchor. Hints (left middle): X from the left, Y shifts up. " +
-        "Missions (top left): X from the left, Y from the top. Timer (top right): X from the right, Y from the top.")]
+        "Missions (right middle): X from the right, Y shifts up. Timer (top right): X from the right, Y from the top.")]
     public Vector2 offset;
 
     [Tooltip("Scale of the panel as authored in the prefab.")]
@@ -82,12 +82,12 @@ public sealed class TutorialUIProfile : ScriptableObject
 
     [Header("2 Players")]
     [SerializeField] private TutorialPanelLayout twoPlayerHints = new TutorialPanelLayout(8f, 0f, 0.72f);
-    [SerializeField] private TutorialPanelLayout twoPlayerMissions = new TutorialPanelLayout(16f, 16f, 0.75f);
+    [SerializeField] private TutorialPanelLayout twoPlayerMissions = new TutorialPanelLayout(8f, 0f, 0.75f);
     [SerializeField] private TutorialPanelLayout twoPlayerTimer = new TutorialPanelLayout(16f, 16f, 1f);
 
     [Header("4 Players")]
     [SerializeField] private TutorialPanelLayout fourPlayerHints = new TutorialPanelLayout(6f, 0f, 0.43f);
-    [SerializeField] private TutorialPanelLayout fourPlayerMissions = new TutorialPanelLayout(10f, 10f, 0.45f);
+    [SerializeField] private TutorialPanelLayout fourPlayerMissions = new TutorialPanelLayout(6f, 0f, 0.45f);
     [SerializeField] private TutorialPanelLayout fourPlayerTimer = new TutorialPanelLayout(10f, 10f, 0.6f);
 
     public TutorialControlHintsView ControlHintsPrefab => controlHintsPrefab;

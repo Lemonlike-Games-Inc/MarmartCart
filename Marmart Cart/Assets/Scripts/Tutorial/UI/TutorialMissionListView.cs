@@ -3,7 +3,7 @@ using LightSide;
 using UnityEngine;
 
 /// <summary>
-/// One player's mission list, in the top left corner of their view: a header and
+/// One player's mission list, at the right middle of their view: a header and
 /// one row per mission of the section they are in. A new section replaces the
 /// list. Lives on the root of the Tutorial Mission List prefab; it only
 /// displays what TutorialUIPresenter gives it.
@@ -13,7 +13,7 @@ using UnityEngine;
 public sealed class TutorialMissionListView : MonoBehaviour
 {
     [Header("Parts")]
-    [Tooltip("Top-left anchored; holds the header and the rows. The layout moves and scales it; its height follows the row count.")]
+    [Tooltip("Holds the header and the rows. The layout anchors it to the right middle, moves and scales it; its height follows the row count.")]
     [SerializeField] private RectTransform content;
 
     [SerializeField] private UniText headerLabel;
@@ -51,10 +51,11 @@ public sealed class TutorialMissionListView : MonoBehaviour
     {
         if (content == null) return;
 
-        content.anchorMin = content.anchorMax = new Vector2(0f, 1f);
-        content.pivot = new Vector2(0f, 1f);
+        // Right middle: the list stays centred on that point as rows are added.
+        content.anchorMin = content.anchorMax = new Vector2(1f, 0.5f);
+        content.pivot = new Vector2(1f, 0.5f);
         content.localScale = new Vector3(layout.scale, layout.scale, 1f);
-        content.anchoredPosition = new Vector2(layout.offset.x, -layout.offset.y);
+        content.anchoredPosition = new Vector2(-layout.offset.x, layout.offset.y);
     }
 
     /// <summary>Shows this section's missions. Null, or a section without missions, hides the list.</summary>

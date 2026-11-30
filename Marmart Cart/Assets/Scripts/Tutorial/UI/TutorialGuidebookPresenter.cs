@@ -44,6 +44,7 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
 
     // Element 0 = P1. Null where no course exists for that player.
     private readonly PlayerBook[] books = new PlayerBook[MaxViews];
+    private readonly System.Collections.Generic.List<string> pageNameBuffer = new System.Collections.Generic.List<string>(4);
 
     #region Unity
 
@@ -76,7 +77,10 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
     {
         for (int i = 0; i < MaxViews; i++)
         {
-            if (books[i] != null) books[i].Course.SectionStarted += HandleSectionStarted;
+            if (books[i] == null) continue;
+
+            books[i].Course.SectionStarted += HandleSectionStarted;
+            books[i].Course.GuidebookRequested += HandleGuidebookRequested;
         }
 
         if (viewportCanvas != null) viewportCanvas.LayoutChanged += HandleLayoutChanged;
@@ -94,6 +98,7 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
             if (book.Course != null)
             {
                 book.Course.SectionStarted -= HandleSectionStarted;
+                book.Course.GuidebookRequested -= HandleGuidebookRequested;
                 if (book.Course.IsReading) book.Course.SetReading(false);
             }
 
@@ -136,28 +141,45 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
 
     private void HandleSectionStarted(TutorialCourse course, TutorialSection section)
     {
+        if (section == null || section.GuidebookPageCount == 0) return;
+
+        pageNameBuffer.Clear();
+        for (int i = 0; i < section.GuidebookPageCount; i++) pageNameBuffer.Add(section.GetGuidebookPage(i));
+
+        OpenPages(course, $"section '{section.DisplayName}'");
+    }
+
+    private void HandleGuidebookRequested(TutorialCourse course, string[] pageNames)
+    {
+        pageNameBuffer.Clear();
+        pageNameBuffer.AddRange(pageNames);
+
+        OpenPages(course, "a guidebook zone");
+    }
+
+    // Opens the player's book on the first page named in the buffer and
+    // unlocks every page up to the last one named.
+    private void OpenPages(TutorialCourse course, string askedBy)
+    {
         PlayerBook book = FindBook(course);
-        if (book == null || section == null || section.GuidebookPageCount == 0) return;
+        if (book == null) return;
 
         if (!EnsureView(book))
         {
-            Debug.LogWarning(
-                $"[UI] P{course.PlayerIndex} guidebook could not open for section '{section.DisplayName}': the view is not ready.",
-                this);
+            Debug.LogWarning($"[UI] P{course.PlayerIndex} guidebook could not open for {askedBy}: the view is not ready.", this);
             return;
         }
 
         int firstPage = -1;
         int lastPage = -1;
 
-        for (int i = 0; i < section.GuidebookPageCount; i++)
+        for (int i = 0; i < pageNameBuffer.Count; i++)
         {
-            string pageName = section.GetGuidebookPage(i);
-            int page = book.View.FindPage(pageName);
+            int page = book.View.FindPage(pageNameBuffer[i]);
 
             if (page < 0)
             {
-                Debug.LogWarning($"[UI] Guidebook has no page named '{pageName}' (section '{section.DisplayName}').", this);
+                Debug.LogWarning($"[UI] Guidebook has no page named '{pageNameBuffer[i]}' ({askedBy}).", this);
                 continue;
             }
 

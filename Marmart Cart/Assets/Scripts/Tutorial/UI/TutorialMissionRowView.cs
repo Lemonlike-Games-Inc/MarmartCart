@@ -17,7 +17,7 @@ public sealed class TutorialMissionRowView : MonoBehaviour
     [Tooltip("Shown only when the mission is done.")]
     [SerializeField] private Graphic checkMark;
 
-    [Tooltip("Left-middle anchored at the start of the text. Its width grows across the text when the mission is done.")]
+    [Tooltip("Anchored at one end of the text (the right end for right-aligned text, pivot on that side). Its width grows across the text when the mission is done.")]
     [SerializeField] private RectTransform strikeLine;
 
     [Tooltip("Optional. A bar behind the row that fills from the left as the mission progresses. Anchored to the row; its right anchor moves.")]

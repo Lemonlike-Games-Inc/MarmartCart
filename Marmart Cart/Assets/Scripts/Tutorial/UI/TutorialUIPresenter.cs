@@ -127,6 +127,10 @@ public sealed class TutorialUIPresenter : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        ApplyProfileEditsLive();
+#endif
+
         for (int i = 0; i < MaxViews; i++)
         {
             PlayerUi ui = players[i];
@@ -251,6 +255,45 @@ public sealed class TutorialUIPresenter : MonoBehaviour
 
         return true;
     }
+
+#if UNITY_EDITOR
+    private TutorialPanelLayout liveHints;
+    private TutorialPanelLayout liveMissions;
+    private TutorialPanelLayout liveTimer;
+
+    // Editor only: offsets and scales changed in the profile during Play Mode
+    // show at once. In a build the layouts are applied on course events only.
+    private void ApplyProfileEditsLive()
+    {
+        if (profile == null || viewportCanvas == null || !viewportCanvas.IsReady) return;
+
+        int playerCount = viewportCanvas.ActivePlayerCount;
+        TutorialPanelLayout hints = profile.GetHintsLayout(playerCount);
+        TutorialPanelLayout missions = profile.GetMissionsLayout(playerCount);
+        TutorialPanelLayout timer = profile.GetTimerLayout(playerCount);
+
+        if (SameLayout(hints, liveHints) && SameLayout(missions, liveMissions) && SameLayout(timer, liveTimer)) return;
+
+        liveHints = hints;
+        liveMissions = missions;
+        liveTimer = timer;
+
+        for (int i = 0; i < MaxViews; i++)
+        {
+            PlayerUi ui = players[i];
+            if (ui == null) continue;
+
+            if (ui.Hints != null) ui.Hints.ApplyLayout(hints);
+            if (ui.Missions != null) ui.Missions.ApplyLayout(missions);
+            if (ui.Timer != null) ui.Timer.ApplyLayout(timer);
+        }
+    }
+
+    private static bool SameLayout(in TutorialPanelLayout a, in TutorialPanelLayout b)
+    {
+        return a.offset == b.offset && Mathf.Approximately(a.scale, b.scale);
+    }
+#endif
 
     private static void SetViewsActive(PlayerUi ui, bool active)
     {

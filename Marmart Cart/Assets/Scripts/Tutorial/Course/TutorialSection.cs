@@ -70,6 +70,7 @@ public sealed class TutorialSection : MonoBehaviour
     private const string StartSpotName = "StartSpot";
 
     private TutorialCourse course;
+    private TutorialCartSupply[] cartSupplies;
     private float startTime;
     private float finalSeconds;
     private bool startingMissions;
@@ -78,6 +79,19 @@ public sealed class TutorialSection : MonoBehaviour
     public PlayerHudPart HudPartsOn => hudPartsOn;
     public CartControlPart ControlsOn => controlsOn;
     public TutorialControlHint HintsOn => hintsOn;
+    /// <summary>Cart supplies under this section. A restart puts their carts back.</summary>
+    public int CartSupplyCount => cartSupplies != null ? cartSupplies.Length : 0;
+
+    public void ResetCartSupplies()
+    {
+        if (cartSupplies == null) return;
+
+        for (int i = 0; i < cartSupplies.Length; i++)
+        {
+            if (cartSupplies[i] != null) cartSupplies[i].ResetCarts();
+        }
+    }
+
     public bool SetsHypeOnStart => setHypeOnStart;
     public float StartHypePercent => startHypePercent;
     public int GuidebookPageCount => guidebookPages != null ? guidebookPages.Length : 0;
@@ -119,6 +133,7 @@ public sealed class TutorialSection : MonoBehaviour
             missions = GetComponentsInChildren<TutorialMission>(true);
 
         if (gate == null) gate = GetComponentInChildren<TutorialSectionGate>(true);
+        cartSupplies = GetComponentsInChildren<TutorialCartSupply>(true);
 
         if (enterTrigger == null && startMode == StartMode.OnEnterTrigger)
         {
@@ -260,7 +275,10 @@ public sealed class TutorialSection : MonoBehaviour
 
         for (int i = 0; i < zones.Length; i++)
         {
-            if (!zones[i].TryGetComponent(out TutorialMission _)) return zones[i];
+            if (zones[i].TryGetComponent(out TutorialMission _)) continue;
+            if (zones[i].TryGetComponent(out TutorialGuidebookZone _)) continue;
+
+            return zones[i];
         }
 
         return null;

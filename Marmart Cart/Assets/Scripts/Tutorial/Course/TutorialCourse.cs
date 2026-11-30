@@ -91,6 +91,17 @@ public sealed class TutorialCourse : MonoBehaviour
     /// <summary>The player opened (true) or closed (false) the guidebook.</summary>
     public event Action<TutorialCourse, bool> ReadingChanged;
 
+    /// <summary>Something in the level asks for these guidebook pages to open now (by page name).</summary>
+    public event Action<TutorialCourse, string[]> GuidebookRequested;
+
+    /// <summary>Asks the guidebook to open on these pages. Nothing happens if the scene has no guidebook.</summary>
+    public void RequestGuidebook(string[] pageNames)
+    {
+        if (pageNames == null || pageNames.Length == 0 || !(IsRunning || IsComplete)) return;
+
+        GuidebookRequested?.Invoke(this, pageNames);
+    }
+
     /// <summary>True while the player's guidebook is open: their cart is held still.</summary>
     public bool IsReading { get; private set; }
 
@@ -228,10 +239,16 @@ public sealed class TutorialCourse : MonoBehaviour
             return false;
         }
 
+        // A section that offers carts starts without any: the followers go
+        // back to being loose carts, and the section's supplies put them back.
+        bool resetCarts = section != null && section.CartSupplyCount > 0;
+        if (resetCarts) chain.DetachAllFollowers();
+
         TeleportLeadingCart(spot);
 
         if (section != null)
         {
+            if (resetCarts) section.ResetCartSupplies();
             ApplyStartState(section);
             section.RestartMissions();
         }
