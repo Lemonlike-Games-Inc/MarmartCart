@@ -101,6 +101,20 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 
 **Controls per section (2026-11-30).** A course keeps Drift and Speedup locked on its player's cart until a section turns them on (`TutorialSection` Controls On, kept for the rest of the course, like HUD parts). Section 1 turns on none; section 2 turns on both. Moving, steering and move backward are never locked. The control hint rows will follow the same per-section list once the hints UI exists.
 
+**Gates and test start (2026-11-30).**
+
+- `Assets/Prefabs/Tutorial/Tutorial Section Gate.prefab`: a red, see-through block with a solid collider on the Obstacles layer (a cart that drives into it stalls, as on a shelf) and a `TutorialSectionGate`. Place one as a child of a section, at its way out, and scale it to fit; the section finds it by itself. When the section's missions are done it is passable at once, turns green, fades and disappears. Where the mission is "reach the exit", put the `Exit` trigger a few units before the gate.
+- `TutorialSceneDirector`, Debug Start Section: the section every course starts at, counted from 0 in course order (0 = Welcome = the normal start). Players spawn at that section's `StartSpot`; the sections before it count as done, so their HUD parts, controls and hint rows are on and their gates are open. Back to 0 before a build; the Console warns while it is not.
+
+**Section 2 and more missions (2026-11-30).**
+
+- An `Exit` trigger is only needed where the mission is "reach the exit" (section 1). Elsewhere the gate alone closes the section; missions that have no place in the level sit on child objects of a `Missions` object in the section.
+- `TutorialHoldActionMission`: drift or speed up for a number of seconds. Drift counts while the cart really drifts, Speedup while it burns Hype. The seconds add up unless One Hold is on. Section 2 uses two of them, 2 s each.
+- `TutorialOwnCartsMission` and `TutorialCarryGroceriesMission` (own X carts, carry X groceries at the same time). Written for sections 3 and 4; not yet run.
+- Section start state: a section can set the player's Hype when it starts and on a restart (`TutorialSection`, Set Hype On Start). Section 2 starts at 0%, so the player has to drift before they can speed up: at 5 Hype per second of drift and 10 per second of speedup, 2 s of speedup takes 4 s of drifting.
+- Missions report progress (0 to 1); the mission row shows it as a bar that fills behind the text.
+- Section 2 turns on Drift and Speedup, their two hint rows and the Hype meter. Its guidebook page is named `Hype`; the page itself is still to be made in the prefab.
+
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (top left) and the test timer (top right), one copy per player in the HUD layer. Liang moved the missions and the timer to the corners and set the sizes (2P: missions 0.75, hints 0.9). The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
 - Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.

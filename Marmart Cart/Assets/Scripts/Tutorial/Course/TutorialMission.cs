@@ -15,6 +15,9 @@ public abstract class TutorialMission : MonoBehaviour
     public bool IsActive { get; private set; }
     public bool IsDone { get; private set; }
 
+    /// <summary>How far along the mission is, 0 to 1, for missions that fill up (seconds held, carts owned).</summary>
+    public virtual float Progress01 => IsDone ? 1f : 0f;
+
     /// <summary>The course this mission runs for. Set while the mission is active.</summary>
     protected TutorialCourse Course { get; private set; }
 

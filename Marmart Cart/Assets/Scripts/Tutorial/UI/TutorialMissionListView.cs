@@ -103,6 +103,24 @@ public sealed class TutorialMissionListView : MonoBehaviour
             if (mission == null) continue;
 
             rows[shown].SetDone(mission.IsDone, animate);
+            rows[shown].SetProgress(mission.Progress01);
+            shown++;
+        }
+    }
+
+    /// <summary>Moves each row's progress bar to its mission's progress. Cheap enough to call every frame.</summary>
+    public void RefreshProgress()
+    {
+        if (section == null) return;
+
+        int shown = 0;
+
+        for (int i = 0; i < section.MissionCount && shown < rows.Count; i++)
+        {
+            TutorialMission mission = section.GetMission(i);
+            if (mission == null) continue;
+
+            rows[shown].SetProgress(mission.Progress01);
             shown++;
         }
     }

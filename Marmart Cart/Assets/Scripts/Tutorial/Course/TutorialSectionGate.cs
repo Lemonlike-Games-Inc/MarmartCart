@@ -1,30 +1,35 @@
 using UnityEngine;
 
 /// <summary>
-/// The box that closes a tutorial section's way out. Closed: solid and in the
-/// closed colour. Opened: passable at once, shows the open colour for a moment,
-/// then disappears. Optional per section.
+/// The block that closes a tutorial section's way out. Closed: solid and in
+/// the closed colour. Opened (the section's missions are done): passable at
+/// once, shows the open colour for a moment, fades and disappears. A section
+/// finds the gate among its children. Optional per section.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class TutorialSectionGate : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-    [Tooltip("Auto-found on this object if left empty.")]
+    [Tooltip("Auto-found on this object if left empty. Its material needs a _BaseColor (URP Lit or Unlit, transparent).")]
     [SerializeField] private Renderer gateRenderer;
 
     [Tooltip("The solid collider that blocks the cart. Auto-found on this object if left empty.")]
     [SerializeField] private Collider gateCollider;
 
-    [SerializeField] private Color closedColor = new Color(0.9f, 0.15f, 0.15f, 0.6f);
-    [SerializeField] private Color openColor = new Color(0.2f, 0.85f, 0.3f, 0.6f);
+    [SerializeField] private Color closedColor = new Color(0.9f, 0.15f, 0.15f, 0.55f);
+    [SerializeField] private Color openColor = new Color(0.2f, 0.85f, 0.3f, 0.55f);
 
-    [Tooltip("How long the open colour shows before the gate disappears.")]
+    [Tooltip("Seconds the open colour shows before the gate starts to fade.")]
     [Min(0f)]
-    [SerializeField] private float openShowSeconds = 0.8f;
+    [SerializeField] private float openShowSeconds = 0.5f;
+
+    [Tooltip("Seconds the gate takes to fade out after that.")]
+    [Min(0f)]
+    [SerializeField] private float fadeSeconds = 0.4f;
 
     private MaterialPropertyBlock block;
-    private float hideTimer;
+    private float openTimer;
 
     public bool IsOpen { get; private set; }
 
@@ -36,8 +41,19 @@ public sealed class TutorialSectionGate : MonoBehaviour
 
     private void Update()
     {
-        hideTimer -= Time.deltaTime;
-        if (hideTimer > 0f) return;
+        openTimer += Time.deltaTime;
+
+        if (openTimer < openShowSeconds) return;
+
+        float fade01 = fadeSeconds > 0f ? Mathf.Clamp01((openTimer - openShowSeconds) / fadeSeconds) : 1f;
+
+        if (fade01 < 1f)
+        {
+            Color color = openColor;
+            color.a *= 1f - fade01;
+            SetColor(color);
+            return;
+        }
 
         if (gateRenderer != null) gateRenderer.enabled = false;
         enabled = false;
@@ -67,7 +83,7 @@ public sealed class TutorialSectionGate : MonoBehaviour
         if (gateCollider != null) gateCollider.enabled = false;
 
         SetColor(openColor);
-        hideTimer = openShowSeconds;
+        openTimer = 0f;
         enabled = true;
     }
 

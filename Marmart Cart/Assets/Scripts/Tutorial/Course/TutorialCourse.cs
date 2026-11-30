@@ -101,14 +101,17 @@ public sealed class TutorialCourse : MonoBehaviour
     /// first start spot. Call it in Awake: the chain spawns its leading cart
     /// at its root in Start.
     /// </summary>
-    public void Bind(SnakeCartManager playerChain)
+    public void Bind(SnakeCartManager playerChain, int startSection = 0)
     {
         chain = playerChain;
         if (chain == null) return;
 
         CollectSections();
 
-        Transform spawn = FindStartSpot(0, 1);
+        // A test run that starts at a later section spawns at that section's spot.
+        startSection = ClampSectionIndex(startSection);
+        Transform spawn = startSection > 0 ? FindStartSpot(startSection, -1) : null;
+        if (spawn == null) spawn = FindStartSpot(0, 1);
 
         if (spawn == null)
         {
@@ -121,33 +124,49 @@ public sealed class TutorialCourse : MonoBehaviour
         chain.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
     }
 
-    /// <summary>Starts the course. Call it once the player's leading cart exists.</summary>
-    public void Begin()
+    /// <summary>
+    /// Starts the course. Call it once the player's leading cart exists.
+    /// A start section above 0 is for testing: the sections before it count
+    /// as done (their HUD parts and controls are on, their gates open).
+    /// </summary>
+    public void Begin(int startSection = 0)
     {
         if (chain == null || IsRunning || IsComplete) return;
 
         CollectSections();
+        startSection = ClampSectionIndex(startSection);
+
+        unlockedControls = alwaysOnControls;
+        shownHud = alwaysShownHud;
 
         for (int i = 0; i < sections.Length; i++)
         {
-            if (sections[i] != null) sections[i].Initialize(this);
+            TutorialSection section = sections[i];
+            if (section == null) continue;
+
+            section.Initialize(this);
+            if (i >= startSection) continue;
+
+            section.Skip();
+            unlockedControls |= section.ControlsOn;
+            shownHud |= section.HudPartsOn;
         }
 
-        unlockedControls = alwaysOnControls;
         TryFindLeadingCart();
         RefreshControlLock();
         EmptyHands();
-
-        shownHud = alwaysShownHud;
         RefreshHud();
 
         IsRunning = true;
         startTime = Time.time;
-        currentIndex = -1;
+        currentIndex = startSection - 1;
         lastStartedIndex = -1;
 
         if (logProgress)
-            Debug.Log($"[Tutorial] P{playerIndex} course started: {sections.Length} section(s).", this);
+        {
+            string from = startSection > 0 ? $", starting at section {startSection} (test run)" : string.Empty;
+            Debug.Log($"[Tutorial] P{playerIndex} course started: {sections.Length} section(s){from}.", this);
+        }
 
         ArmNextSection();
     }
@@ -210,7 +229,12 @@ public sealed class TutorialCourse : MonoBehaviour
         }
 
         TeleportLeadingCart(spot);
-        if (section != null) section.RestartMissions();
+
+        if (section != null)
+        {
+            ApplyStartState(section);
+            section.RestartMissions();
+        }
 
         if (logProgress)
         {
@@ -233,6 +257,7 @@ public sealed class TutorialCourse : MonoBehaviour
 
         unlockedControls |= section.ControlsOn;
         RefreshControlLock();
+        ApplyStartState(section);
 
         if (logProgress)
         {
@@ -299,6 +324,25 @@ public sealed class TutorialCourse : MonoBehaviour
     {
         if (sections == null || sections.Length == 0)
             sections = GetComponentsInChildren<TutorialSection>(true);
+    }
+
+    // Puts the player into the state a section wants them to start in.
+    // Carts and cargo are not handled yet; that comes with section 3.
+    private void ApplyStartState(TutorialSection section)
+    {
+        if (!section.SetsHypeOnStart) return;
+        if (cartControl == null && !TryFindLeadingCart()) return;
+
+        float target = cartControl.MaxHype * section.StartHypePercent / 100f;
+        float change = target - cartControl.CurrentHype;
+
+        if (change > 0f) cartControl.AddHype(change);
+        else cartControl.RemoveHype(-change);
+    }
+
+    private int ClampSectionIndex(int index)
+    {
+        return Mathf.Clamp(index, 0, Mathf.Max(0, SectionCount - 1));
     }
 
     private void ArmNextSection()

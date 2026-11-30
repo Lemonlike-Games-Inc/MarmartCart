@@ -27,7 +27,7 @@ MonoBehaviour:
     label: Back up when stuck
   - control: 4
     glyph: {fileID: 2800000, guid: 1ed41186a6fe7e648b5d556652b5ef4f, type: 3}
-    label: Drift
+    label: Drift (generates Hype)
   - control: 8
     glyph: {fileID: 2800000, guid: ccbe283d1eb1524499911b7fe662ff69, type: 3}
     label: Speed up (burns Hype)
@@ -44,8 +44,8 @@ MonoBehaviour:
     glyph: {fileID: 2800000, guid: 1b502877e81f6e84eae7a0d7aca9bc96, type: 3}
     label: Swap item
   twoPlayerHints:
-    offset: {x: 24, y: 0}
-    scale: 0.9
+    offset: {x: 8, y: 0}
+    scale: 0.71999997
   twoPlayerMissions:
     offset: {x: 16, y: 16}
     scale: 0.75
@@ -53,8 +53,8 @@ MonoBehaviour:
     offset: {x: 16, y: 16}
     scale: 1
   fourPlayerHints:
-    offset: {x: 14, y: 0}
-    scale: 0.54
+    offset: {x: 6, y: 0}
+    scale: 0.432
   fourPlayerMissions:
     offset: {x: 10, y: 10}
     scale: 0.45

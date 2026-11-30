@@ -13,6 +13,13 @@ public sealed class TutorialSceneDirector : MonoBehaviour
     [Tooltip("Empty: every active TutorialCourse in the scene.")]
     [SerializeField] private TutorialCourse[] courses;
 
+    [Header("Testing")]
+    [Tooltip(
+        "Section every course starts at, counted from 0 in course order (0 = Welcome = the normal start). " +
+        "Players spawn at that section's StartSpot; earlier sections count as done. Set it back to 0 before a build.")]
+    [Min(0)]
+    [SerializeField] private int debugStartSection;
+
     private void Awake()
     {
         if (courses == null || courses.Length == 0)
@@ -34,10 +41,13 @@ public sealed class TutorialSceneDirector : MonoBehaviour
                 continue;
             }
 
-            course.Bind(chain);
+            course.Bind(chain, debugStartSection);
         }
 
         Debug.Log($"[Tutorial] Director ready: {courses.Length} course(s), {chains.Length} active chain(s).", this);
+
+        if (debugStartSection > 0)
+            Debug.LogWarning($"[Tutorial] Test run: every course starts at section {debugStartSection}. Set Debug Start Section to 0 before a build.", this);
     }
 
     // The leading carts spawn in the chains' Start, and Debug Starting Samples
@@ -48,7 +58,7 @@ public sealed class TutorialSceneDirector : MonoBehaviour
 
         for (int i = 0; i < courses.Length; i++)
         {
-            if (courses[i] != null) courses[i].Begin();
+            if (courses[i] != null) courses[i].Begin(debugStartSection);
         }
     }
 

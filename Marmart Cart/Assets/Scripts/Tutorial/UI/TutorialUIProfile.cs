@@ -81,12 +81,12 @@ public sealed class TutorialUIProfile : ScriptableObject
     [SerializeField] private TutorialControlHintEntry[] controlHints;
 
     [Header("2 Players")]
-    [SerializeField] private TutorialPanelLayout twoPlayerHints = new TutorialPanelLayout(24f, 0f, 0.9f);
+    [SerializeField] private TutorialPanelLayout twoPlayerHints = new TutorialPanelLayout(8f, 0f, 0.72f);
     [SerializeField] private TutorialPanelLayout twoPlayerMissions = new TutorialPanelLayout(16f, 16f, 0.75f);
     [SerializeField] private TutorialPanelLayout twoPlayerTimer = new TutorialPanelLayout(16f, 16f, 1f);
 
     [Header("4 Players")]
-    [SerializeField] private TutorialPanelLayout fourPlayerHints = new TutorialPanelLayout(14f, 0f, 0.54f);
+    [SerializeField] private TutorialPanelLayout fourPlayerHints = new TutorialPanelLayout(6f, 0f, 0.43f);
     [SerializeField] private TutorialPanelLayout fourPlayerMissions = new TutorialPanelLayout(10f, 10f, 0.45f);
     [SerializeField] private TutorialPanelLayout fourPlayerTimer = new TutorialPanelLayout(10f, 10f, 0.6f);
 

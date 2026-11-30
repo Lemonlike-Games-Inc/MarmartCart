@@ -20,6 +20,9 @@ public sealed class TutorialMissionRowView : MonoBehaviour
     [Tooltip("Left-middle anchored at the start of the text. Its width grows across the text when the mission is done.")]
     [SerializeField] private RectTransform strikeLine;
 
+    [Tooltip("Optional. A bar behind the row that fills from the left as the mission progresses. Anchored to the row; its right anchor moves.")]
+    [SerializeField] private RectTransform progressFill;
+
     [Header("Done Look")]
     [Range(0f, 1f)]
     [SerializeField] private float doneLabelAlpha = 0.55f;
@@ -36,6 +39,7 @@ public sealed class TutorialMissionRowView : MonoBehaviour
     private bool labelColorRead;
     private float labelWidth;
     private float strike01;
+    private float progress01 = -1f;
 
     public bool IsDone { get; private set; }
 
@@ -72,6 +76,27 @@ public sealed class TutorialMissionRowView : MonoBehaviour
         }
 
         SetDone(isDone, false);
+        SetProgress(0f);
+    }
+
+    /// <summary>Fills the progress bar, 0 to 1. Hidden at 0 and once the mission is done.</summary>
+    public void SetProgress(float value01)
+    {
+        if (progressFill == null) return;
+
+        value01 = IsDone ? 0f : Mathf.Clamp01(value01);
+        if (Mathf.Approximately(value01, progress01)) return;
+
+        progress01 = value01;
+
+        bool visible = value01 > 0f;
+        if (progressFill.gameObject.activeSelf != visible) progressFill.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        progressFill.anchorMin = Vector2.zero;
+        progressFill.anchorMax = new Vector2(value01, 1f);
+        progressFill.offsetMin = Vector2.zero;
+        progressFill.offsetMax = Vector2.zero;
     }
 
     public void SetDone(bool isDone, bool animate)

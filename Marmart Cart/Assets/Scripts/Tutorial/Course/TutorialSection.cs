@@ -60,6 +60,13 @@ public sealed class TutorialSection : MonoBehaviour
         "The first section's spot is also where the player spawns.")]
     [SerializeField] private Transform startSpot;
 
+    [Header("Start State")]
+    [Tooltip("On: the player's Hype is set to Start Hype Percent when this section starts, and again on a restart.")]
+    [SerializeField] private bool setHypeOnStart;
+
+    [Range(0f, 100f)]
+    [SerializeField] private float startHypePercent;
+
     private const string StartSpotName = "StartSpot";
 
     private TutorialCourse course;
@@ -71,6 +78,8 @@ public sealed class TutorialSection : MonoBehaviour
     public PlayerHudPart HudPartsOn => hudPartsOn;
     public CartControlPart ControlsOn => controlsOn;
     public TutorialControlHint HintsOn => hintsOn;
+    public bool SetsHypeOnStart => setHypeOnStart;
+    public float StartHypePercent => startHypePercent;
     public int GuidebookPageCount => guidebookPages != null ? guidebookPages.Length : 0;
 
     public string GetGuidebookPage(int index)
@@ -128,6 +137,19 @@ public sealed class TutorialSection : MonoBehaviour
 
         finalSeconds = 0f;
         State = SectionState.Waiting;
+    }
+
+    /// <summary>
+    /// Called by the course when a test run starts at a later section: this
+    /// one counts as done and its gate is open. Its missions never start.
+    /// </summary>
+    public void Skip()
+    {
+        if (State != SectionState.Waiting) return;
+
+        State = SectionState.Complete;
+        finalSeconds = 0f;
+        if (gate != null) gate.Open();
     }
 
     /// <summary>Called by the course when this section is the next one.</summary>

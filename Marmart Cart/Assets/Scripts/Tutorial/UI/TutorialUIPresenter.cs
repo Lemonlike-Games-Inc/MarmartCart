@@ -135,6 +135,12 @@ public sealed class TutorialUIPresenter : MonoBehaviour
             if (ui.Hints != null && ui.ShownHints != TutorialControlHint.None)
                 ui.Hints.SetPressed(ReadPressed(ui.Course.CartControl) & ui.ShownHints);
 
+            if (ui.Missions != null && ui.MissionSection != null &&
+                ui.MissionSection.State == TutorialSection.SectionState.Active)
+            {
+                ui.Missions.RefreshProgress();
+            }
+
             if (ui.Timer != null) UpdateTimer(ui);
         }
     }
