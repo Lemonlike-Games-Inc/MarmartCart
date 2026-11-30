@@ -13510,6 +13510,7 @@ GameObject:
   m_Component:
   - component: {fileID: 793213917}
   - component: {fileID: 793213918}
+  - component: {fileID: 793213919}
   m_Layer: 0
   m_Name: Tutorial UI
   m_TagString: Untagged
@@ -13549,6 +13550,22 @@ MonoBehaviour:
   courses: []
   showTestTimer: 1
   analogPressThreshold: 0.35
+--- !u!114 &793213919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 793213916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 725313fb8b30d7f44946d926876e1966, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 92b451168365c8743b86a838eed5a31a, type: 2}
+  viewportCanvas: {fileID: 0}
+  courses: []
+  submitGuardSeconds: 0.35
 --- !u!1 &797538514
 GameObject:
   m_ObjectHideFlags: 0
@@ -21199,6 +21216,8 @@ MonoBehaviour:
   hudPartsOn: 4
   controlsOn: 0
   hintsOn: 3
+  guidebookPages:
+  - Drive
   startSpot: {fileID: 0}
 --- !u!1 &1414886627
 GameObject:
@@ -27707,6 +27726,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1919743858}
   - {fileID: 1892822228}
   - {fileID: 1412863566}
   m_Father: {fileID: 363363160}
@@ -29274,6 +29294,75 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 346573128646535860, guid: 570b3483b13783c4a88dd3649af88f77, type: 3}
   m_PrefabInstance: {fileID: 1918928274}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1919743857
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1919743858}
+  - component: {fileID: 1919743859}
+  - component: {fileID: 1919743860}
+  m_Layer: 0
+  m_Name: Section_0_Welcome
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1919743858
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919743857}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -5.63, y: -11.8, z: 515.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1779327653}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1919743859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919743857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcbff5d63afa3344a8f75b35d71a2d12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayName: Welcome
+  startMode: 1
+  enterTrigger: {fileID: 0}
+  missions: []
+  gate: {fileID: 0}
+  hudPartsOn: 0
+  controlsOn: 0
+  hintsOn: 0
+  guidebookPages:
+  - Welcome
+  startSpot: {fileID: 0}
+--- !u!114 &1919743860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919743857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b4edcddc3f61ca41afb1b588149334d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  missionText: Read the guidebook
 --- !u!1001 &1919762290
 PrefabInstance:
   m_ObjectHideFlags: 0
