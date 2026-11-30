@@ -35,7 +35,7 @@ The old tutorial (`Gameplay Scene Tutorial 2P/4P`, `MatchFlowProfile_Tutorial`, 
 
 - **Guidebook.** A simple uGUI panel per player. D-pad left and right turn pages, A continues. The Menu button reopens the latest section's page; players are not told. Every pop-up is a page of the same book; a new section jumps to its page. Pages are laid out by hand in a prefab, because some need an image.
 - **Control hints.** Left middle of the view. Always present; rows appear as they become relevant, and keep the pressed and held feedback.
-- **Mission list.** Right middle of the view. Each mission has a checkbox and is crossed out when done. A new section replaces the old list.
+- **Mission list.** Top left of the view (first planned at the right middle). Each mission has a checkbox and is crossed out when done. A new section replaces the old list.
 - **Gates.** A red collision box between sections. It turns green, then disappears, when the section's missions are done.
 
 ## Pacing and staff controls
@@ -52,11 +52,12 @@ Liang builds the level. Claude builds a kit of components that Liang places insi
 | Part | What it does |
 |---|---|
 | `TutorialCourse` | Root of one course. Holds the player number, the ordered sections and the start spot. Binds to that player's runtime cart. |
-| `TutorialSection` | One section: its start spot and start state (carts, cargo), guidebook page, missions, HUD parts and hint rows to turn on, the gate to open. |
-| `TutorialGate` | Red box, green, gone. |
+| `TutorialSection` | One section: its start spot and start state (carts, cargo), guidebook page, missions, HUD parts and hint rows to turn on, the gate to open. It starts when the leading cart drives into its enter trigger, and only after the section before it is complete. A section without a trigger (Welcome) starts at once. |
+| `TutorialTriggerZone` | A trigger box that reports the course's leading cart once. Used as a section's enter trigger and as the goal of a "reach" mission (the `Exit` box). Its renderer is hidden in Play Mode. |
+| `TutorialSectionGate` | Red box, green, gone. Optional per section. (The name `TutorialGate` belongs to an old tutorial script.) |
 | Missions | Small components, one per kind: reach a zone, drift seconds, speedup seconds, own X carts, carry X groceries, bank points, cut a chain, block once, hit the dummy. Each reports done once. |
 | `TutorialSceneDirector` | Scene-level. Gives each course a player, puts the players at their start spots, runs the wait, the cap, the staff keys and the load into Round 1. |
-| Guidebook, mission list, control hints | Per-player canvas UI through `ViewportCanvasSystem`. The hints reuse `ControlsOverlayUI`. |
+| Guidebook, mission list, control hints | Per-player canvas UI through `ViewportCanvasSystem`, with UniText. The hints are new rows; the old TMP `Control Hints` prefab and `ControlsOverlayUI` are not used. |
 | Supply helpers | Spawn spots for groceries, loose carts and fixed Powerup pickups that do not despawn, and refill on a section restart. |
 | `TutorialDummyRival` | A scripted chain that belongs to no player: parked and stalled (cuttable), or crossing on a straight line (blockable). Not a real player and no `SnakeCartManager`. |
 | Freeze helper | Stops a player while their guidebook is open, without pausing the others and without tripping the stall rule. |
@@ -66,7 +67,8 @@ The tutorial scene has no `MatchFlowDirector` and no `GameTimeManager`; they run
 Changes in shared code (each additive):
 
 1. `PlayerHudVisibility` and the HUD drawers: single HUD parts can be hidden per player (`PlayerHudPart`: Hype meter, cargo meter, cart prompts, timer, leaderboard, rival pointers, session guide, action bar, view dividers). **Written 2026-11-28, compiles, not yet run.** The old whole-HUD hide behaves as before.
-2. `LeadingCartBattleController`: a cut on a vulnerable cart looks for a chain owner through a small interface, which `SnakeCartManager` and the dummy both implement. Today it requires a `SnakeCartManager`. Made together with the dummy, in section 6.
+2. `CartControlScript`: control locks (`CartControlPart`: Drift, Speedup; `AddControlLock`, `SetControlLock`, `RemoveControlLock`). A lock is separate from the Allow/Disallow permissions, because Stall and Checkout switch those back on by themselves. Written 2026-11-30 and run: the lock holds through a stall.
+3. `LeadingCartBattleController`: a cut on a vulnerable cart looks for a chain owner through a small interface, which `SnakeCartManager` and the dummy both implement. Today it requires a `SnakeCartManager`. Made together with the dummy, in section 6.
 
 ## How we build it (agreed 2026-11-28)
 
@@ -83,11 +85,32 @@ Section by section. Liang builds a section's space; Claude then adds what that s
 | 2 | Drift and speedup missions |
 | 3-4 | Supply spots, the "bumped a grocery without a cart" trigger, cart and grocery missions |
 | 5 | Checkout station set-up, bank mission |
-| 6 | Dummy rival, cut and block missions, shared change 2 |
+| 6 | Dummy rival, cut and block missions, shared change 3 |
 | 7 | Fixed Powerup spots, hit mission |
 | 8 | Waiting, load into Round 1, staff keys, Y restart, timeouts |
 
 Last: text pass, the 4P scene, main menu hook-up.
+
+**Skeleton (2026-11-29), in `Assets/Scripts/Tutorial/Course/`:** `TutorialCourse`, `TutorialSection`, `TutorialTriggerZone`, `TutorialMission` (base), `TutorialReachZoneMission`, `TutorialSectionGate`, `TutorialSceneDirector`. Compiles; not yet run. No UI yet: progress and the course and section times go to the Console with the `[Tutorial]` prefix. A course starts every player with empty hands (no Ability Sample, no Item) and with every HUD part hidden except the view dividers; each section lists the parts it turns on.
+
+Wired in `VGX Tutorial 2P` on 2026-11-29 and run once: the course starts and "Drive" starts when P1 crosses the enter trigger. `TutorialSceneDirector` sits on `Game Time & Score Manager/Tutorial Director`. Carts always drive forward by themselves (the stick only steers), so a player rolls into section 1 about 2 s after spawning; the Welcome page needs the freeze helper.
+
+Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) holds one `Section_N_Name` object per section, each with `StartSpot`, `EnterSection_Trigger`, its mission objects (`Exit`), `Obstacles` and, where wanted, a gate.
+
+**Start spots and restart (2026-11-29).** Every section has a `StartSpot` child: position and facing. The player spawns at the first section's spot; there is no course-level start. Holding Reset (Y) for 1 s puts the leading cart back at the spot of the section the player is in (the last one that started; a section without a spot uses the nearest earlier one) and starts that section's missions again if it is still running. The section time keeps counting. Only the leading cart is moved so far; putting carts and cargo back to a section's start state comes with section 3. Run once in Play Mode through a direct call; the Y hold itself is not yet tested.
+
+**Controls per section (2026-11-30).** A course keeps Drift and Speedup locked on its player's cart until a section turns them on (`TutorialSection` Controls On, kept for the rest of the course, like HUD parts). Section 1 turns on none; section 2 turns on both. Moving, steering and move backward are never locked. The control hint rows will follow the same per-section list once the hints UI exists.
+
+**Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (top left) and the test timer (top right), one copy per player in the HUD layer. Liang moved the missions and the timer to the corners and set the sizes (2P: missions 0.75, hints 0.9). The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
+
+- Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.
+- Prefabs in `Assets/Prefabs/UI/Tutorial/`; the profile is `Assets/SO_Variables/Player HUD/TutorialUIProfile.asset`. It holds the view prefabs, the hint rows (control, button picture, text) and the 2P and 4P position and scale of each panel.
+- A section lists the hint rows it turns on (`TutorialSection`, Hints On); they stay for the rest of the course. A row lights up while its control is pressed, read from the pad itself, so it also reacts while that control is still locked.
+- The button pictures are the Kenney Xbox prompts. They are plain textures, not sprites, so the rows use `RawImage`.
+- Shared code: `CartControlScript.PairedDevice` (the player's input device).
+- Wired in `VGX Tutorial 2P`: `Game UIs/Tutorial UI` holds the presenter; section 1 turns on the Steer and Move Backward rows. Seen in Play Mode.
+
+Still to build: the guidebook, with the freeze that holds the cart while it is open.
 
 ## Starting ground (2026-11-29)
 
@@ -96,7 +119,7 @@ Last: text pass, the 4P scene, main menu hook-up.
 - **Kept:** `GameMode`, `Match Load`, `PlayerInput Manager`, `InputEventSystem`, `Cameras` (player cameras, follow cameras, 8 + 16 checkout cameras), `Game UIs`, `Game Time & Score Manager` (now `CashScoreManager` and `Debuggers` only), `Powerup Runtime System`, `AudioManager`, the four `Chain of Carts`, the ground plane.
 - **Kept for reuse:** `Game Level/Arena Greybox` (meshes and colliders of the four zones, ground tiles, the four checkout stations and `CheckoutStation_Base`), and the empty `Game Level/TutorialLevel_Base`, which becomes the base level prefab.
 - **Gone:** `MatchFlowDirector`, `GameTimeManager`, the old tutorial objects (`TutorialSceneManager`, `tutorialGatesController`, `HintsOverlay`), the arena zones, all spawners, the results kit and results cameras.
-- **Still to add:** a `PlayerHudVisibility` component (on `Game UIs`); the scene has none.
+- **Added 2026-11-29:** a `PlayerHudVisibility` component on `Game UIs`, `Tutorial Director` (root) and `Section_1_Drive/StartSpot`.
 - **Quiet without a match flow:** the match timer (hidden through the HUD parts) and the session guide.
 - **Test timer (Liang, 2026-11-29):** the tutorial gets its own timer that counts up, per player, for the whole course and for the current section, so we can see how long each section takes when testing. It is built with the tutorial UI and does not use the match timer.
 - Item use works without a `GameTimeManager`: "Allow Use When Game Time Manager Is Missing" is on.
