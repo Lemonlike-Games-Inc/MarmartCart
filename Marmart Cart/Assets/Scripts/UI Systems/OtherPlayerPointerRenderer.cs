@@ -47,7 +47,7 @@ public class OtherPlayerPointerRenderer : ImmediateModeShapeDrawer
         if (cam == null || hudSystem == null || profile == null || playerIdentity == null) return;
 
         if (!HudShapes.TryGetViewPlayer(cam, out int ownerPlayerIndex)) return;
-        if (!PlayerHudVisibility.IsShown(ownerPlayerIndex)) return;
+        if (!PlayerHudVisibility.IsShown(ownerPlayerIndex, PlayerHudPart.RivalPointers)) return;
 
         // Pointers sit inside the lit circle, so Hidden fades them out with the viewer's darkness.
         DarknessHudMode darkMode = PlayerViewDarkness.GetHudMode(ownerPlayerIndex, DarknessHudElement.RivalPointers, out float darkStrength);

@@ -223,7 +223,7 @@ public class PlayerActionBarPresenter : MonoBehaviour
             profile != null &&
             viewportCanvasSystem != null &&
             viewportCanvasSystem.IsPlayerViewActive(slot + 1) &&
-            PlayerHudVisibility.IsShown(slot + 1) &&
+            PlayerHudVisibility.IsShown(slot + 1, PlayerHudPart.ActionBar) &&
             (mapItem != null || sample != null);
 
         bool wasVisible = bar.gameObject.activeSelf;

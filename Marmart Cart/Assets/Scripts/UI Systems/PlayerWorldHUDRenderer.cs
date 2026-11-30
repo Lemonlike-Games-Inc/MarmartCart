@@ -103,7 +103,11 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         if (cam == null || hudSystem == null || layoutProfile == null) return;
 
         if (!HudShapes.TryGetViewPlayer(cam, out int playerIndex)) return;
-        if (!PlayerHudVisibility.IsShown(playerIndex)) return;
+        bool showHype = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.HypeMeter);
+        bool showCargo = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.CargoMeter);
+        bool showPrompts = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.CartPrompts);
+
+        if (!showHype && !showCargo && !showPrompts) return;
         if (!HudShapes.TryGetDarknessPass(playerIndex, DarknessHudElement.PlayerRings, out drawPass)) return;
 
         // During checkout the normal meters are suppressed and only the checkout prompt draws.
@@ -135,7 +139,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
         if (checkoutPromptOnly)
         {
-            DrawCheckoutPrompt(cam, renderAnchorWorld);
+            if (showPrompts) DrawCheckoutPrompt(cam, renderAnchorWorld);
             return;
         }
 
@@ -187,35 +191,41 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
         Quaternion screenPlaneRotation = cam.transform.rotation;
 
-        using (Draw.Command(cam, drawPass))
+        if (showHype)
         {
-            HudShapes.ApplyHudDrawState();
+            using (Draw.Command(cam, drawPass))
+            {
+                HudShapes.ApplyHudDrawState();
 
-            // This command contains only the Hype arc primitives.
-            DrawHypeMeter(
-                cam,
-                hypeCenterWorld,
-                screenPlaneRotation,
-                hypeNormalized,
-                hudState,
-                playerIndex
-            );
+                // This command contains only the Hype arc primitives.
+                DrawHypeMeter(
+                    cam,
+                    hypeCenterWorld,
+                    screenPlaneRotation,
+                    hypeNormalized,
+                    hudState,
+                    playerIndex
+                );
+            }
         }
 
         // These groups own their command scopes. Do not wrap them in another
         // command: each pass isolates a primitive type and resets Shapes state.
-        DrawLoadMeter(
-            cam,
-            loadCenterWorld,
-            screenPlaneRotation,
-            safeCapacityCount,
-            currentLoadCount,
-            overloadCount
-        );
+        if (showCargo)
+        {
+            DrawLoadMeter(
+                cam,
+                loadCenterWorld,
+                screenPlaneRotation,
+                safeCapacityCount,
+                currentLoadCount,
+                overloadCount
+            );
+        }
 
-        DrawHypeBurnWarningIcon(cam, renderAnchorWorld, hudState);
-        DrawLowSpeedWarningIcon(cam, renderAnchorWorld, hudState);
-        DrawMoveBackwardPrompt(cam, renderAnchorWorld, hudState);
+        if (showHype) DrawHypeBurnWarningIcon(cam, renderAnchorWorld, hudState);
+        if (showCargo) DrawLowSpeedWarningIcon(cam, renderAnchorWorld, hudState);
+        if (showPrompts) DrawMoveBackwardPrompt(cam, renderAnchorWorld, hudState);
     }
 
     #endregion
