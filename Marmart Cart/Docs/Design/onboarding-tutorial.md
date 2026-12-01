@@ -179,6 +179,16 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - The section turns on the action bar and the Aim and Use item hint rows.
 - Run in Play Mode by script: the page opens, the cart driven over the Tomato spawner picks it up and the action bar shows it, the spawner puts out a new one, and an accepted use ticks the mission and opens the gate. The real aim-and-LT press was not simulated, and whether a thrown Item affects a dummy cart is not checked.
 
+**Section 8, Free range, and the ending (2026-12-01).**
+
+- Liang's level: an open room with 20 loose carts, 9 groceries, three Powerup spawners and a moving dummy. No gate: it is the last section.
+- The enter trigger opens `WrapUp` ("Chapter 12. NOW YOU SHOP"): the core loop once more, and "practise here until everyone is ready".
+- The mission is `TutorialWaitMission`, "Wait for the others". It never completes by itself.
+- `TutorialSceneDirector` ends the tutorial. Once every course that has a player is in its last section with the guidebook closed, it counts down Start Countdown Seconds (5) and loads Next Scene Name (`Gameplay Scene 2P`), with `Time.timeScale` set back to 1. While it counts, the wait mission's line reads "Round 1 starts in N" and its bar fills. A mission may now change its line while it runs (`TutorialMission.MissionText` is virtual; the list refreshes it each frame).
+- Staff keys (on the director, can be switched off): F3 loads the next scene at once, F4 loads `MainMenu`.
+- Run in Play Mode with the one course the scene has: page, wait, countdown 5 to 1, then `Gameplay Scene 2P` loaded. F3 and F4 were not pressed in a test.
+- Not built: the per-mission time caps and the global cap from "Pacing and staff controls". F3 is the way out if a player is stuck.
+
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (right middle) and the test timer (top right), one copy per player in the HUD layer. Liang set the sizes (2P: missions 0.75, hints 0.9). The mission list was tried in the top left (hard to see in this game) and at the bottom middle (where the action bar sits) before it went to the right middle, on the hints' opposite side: 8 px from the right edge and 350 px above the middle in 2P (Liang's tuning; 4P is 6 px and untuned), text right-aligned with the checkbox on the right. In the Editor the profile's offsets and scales apply at once during Play Mode; in a build they apply on course events. The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
 - Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.

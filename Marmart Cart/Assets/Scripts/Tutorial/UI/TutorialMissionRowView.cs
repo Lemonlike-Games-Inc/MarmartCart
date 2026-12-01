@@ -67,6 +67,15 @@ public sealed class TutorialMissionRowView : MonoBehaviour
         rectTransform.anchoredPosition = position;
     }
 
+    /// <summary>Changes the text only, for a mission whose line changes while it runs. Cheap when it is the same.</summary>
+    public void SetText(string text)
+    {
+        if (label == null || label.Text == text) return;
+
+        label.Text = text;
+        MeasureLabel();
+    }
+
     public void SetContent(string text, bool isDone)
     {
         if (label != null)

@@ -109,7 +109,7 @@ public sealed class TutorialMissionListView : MonoBehaviour
         }
     }
 
-    /// <summary>Moves each row's progress bar to its mission's progress. Cheap enough to call every frame.</summary>
+    /// <summary>Moves each row's progress bar and text to its mission's. Cheap enough to call every frame.</summary>
     public void RefreshProgress()
     {
         if (section == null) return;
@@ -121,6 +121,7 @@ public sealed class TutorialMissionListView : MonoBehaviour
             TutorialMission mission = section.GetMission(i);
             if (mission == null) continue;
 
+            rows[shown].SetText(mission.MissionText);
             rows[shown].SetProgress(mission.Progress01);
             shown++;
         }

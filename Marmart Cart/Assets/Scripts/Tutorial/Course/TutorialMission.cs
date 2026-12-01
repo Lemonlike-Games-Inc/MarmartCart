@@ -11,7 +11,11 @@ public abstract class TutorialMission : MonoBehaviour
     [Tooltip("Shown in the player's mission list.")]
     [SerializeField] private string missionText = "Mission";
 
-    public string MissionText => missionText;
+    /// <summary>The line in the mission list. A mission may change it while it runs (a countdown).</summary>
+    public virtual string MissionText => missionText;
+
+    /// <summary>The text typed in the Inspector.</summary>
+    protected string AuthoredMissionText => missionText;
     public bool IsActive { get; private set; }
     public bool IsDone { get; private set; }
 
