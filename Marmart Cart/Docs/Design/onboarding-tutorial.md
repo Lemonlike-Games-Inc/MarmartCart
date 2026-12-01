@@ -171,6 +171,14 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - Placed by Claude, Liang's to move: `Dummy Moving` crosses the open room from north to south (3 followers, speed 5), `Dummy Moving Destination` is its end point.
 - Run in Play Mode by script: the dummy crosses and starts over; the player's cart driven into its side crashes; a cart held on its path blocks it (dummy gone, mission done, no crash for the player); a restart brings it back.
 
+**Section 7, Powerups (2026-12-01).**
+
+- Liang's level: three `Powerup Spawner` prefab instances with a fixed item each (Tomato, Ice Cube, Cola with Mentos), countdown 1 s, and a one-cart parked dummy as a target. The spawners run by themselves (Activate On Enable) and put a new pickup out after each collect; the tutorial adds nothing to them.
+- The mission is `TutorialUseItemMission`, "Throw a Powerup": done when a use press is accepted (`PlayerItemHand.OnItemUseRequested`: an item in hand and a valid aim). It does not have to hit anything; aiming is left to the player (Liang, 2026-12-01).
+- The enter trigger opens one page, `Powerups` ("Chapter 11. POWERUPS"): pick up, hold the right stick to aim, LT to throw. The action bar is not explained.
+- The section turns on the action bar and the Aim and Use item hint rows.
+- Run in Play Mode by script: the page opens, the cart driven over the Tomato spawner picks it up and the action bar shows it, the spawner puts out a new one, and an accepted use ticks the mission and opens the gate. The real aim-and-LT press was not simulated, and whether a thrown Item affects a dummy cart is not checked.
+
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (right middle) and the test timer (top right), one copy per player in the HUD layer. Liang set the sizes (2P: missions 0.75, hints 0.9). The mission list was tried in the top left (hard to see in this game) and at the bottom middle (where the action bar sits) before it went to the right middle, on the hints' opposite side: 8 px from the right edge and 350 px above the middle in 2P (Liang's tuning; 4P is 6 px and untuned), text right-aligned with the checkbox on the right. In the Editor the profile's offsets and scales apply at once during Play Mode; in a build they apply on course events. The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
 - Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.
