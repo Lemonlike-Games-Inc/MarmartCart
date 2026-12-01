@@ -249,6 +249,9 @@ public sealed class TutorialCourse : MonoBehaviour
         if (chain == null || IsReading || !(IsRunning || IsComplete)) return false;
         if (leadingCartRoot == null && !TryFindLeadingCart()) return false;
 
+        // A checkout lane owns the cart until it lets go.
+        if (cartControl != null && cartControl.GetIsInPit()) return false;
+
         TutorialSection section = lastStartedIndex >= 0 ? sections[lastStartedIndex] : null;
         Transform spot = lastStartedIndex >= 0 ? FindStartSpot(lastStartedIndex, -1) : null;
         if (spot == null) spot = FindStartSpot(0, 1);

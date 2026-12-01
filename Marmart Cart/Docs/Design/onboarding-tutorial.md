@@ -136,6 +136,17 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - **Restart, all sections.** A restart never moves a chain. The followers go loose; carts placed in the section return to their spots (`TutorialCartSupply`), and every other cart the player has collected during the course is lined up in front of the start spot, so the player rolls straight back into them (`TutorialCourse`: Restart Cart Row Start 4, Restart Cart Row Spacing 2.5). A section with a grocery supply also empties those carts and refills the groceries. Run in Play Mode: after a restart the cart picked up all nine carts of the row by itself.
 - Loose carts of the course never disappear: nothing ends the hold the supply puts on them.
 
+**Section 5, Checkout (2026-12-01).**
+
+- Liang's level: `CheckoutStation_South` moved into the section (the scene's own station, so its score manager, camera managers and lane 3 cameras are still wired), two loose carts and two groceries on the way to it, floor arrows, a gate.
+- The enter trigger opens two pages: `Checkout` (how to check out) and `Points` (carried against banked points). A goes from the first to the second.
+- `TutorialCheckoutStation` (on the station root) stands in for the match flow: the station is closed from the start, and opens 0.5 s after the player has closed the section's guidebook (Open Delay), so they see it open. It stays open for the rest of the course. Entry follows the normal rule: one direction, with cargo.
+- The mission is `TutorialCheckoutMission`: done when a checkout of this player banks points (`CashScoreManager.OnCheckoutSessionCommitted`). The gate opens as the cart leaves the lane.
+- The section turns on the leaderboard (not the timer) and the Check out (X) hint row.
+- A restart is ignored while the cart is inside a checkout lane.
+- Run in Play Mode by script: station closed while reading, open 0.5 s after; a loaded chain from the wrong side is not taken; from the entrance side it is driven in, X checks a cart out, 2 points banked, mission done, gate open.
+- **Open for 2P and 4P:** this works for one course because the scene has one South station. Each further course needs its own station with its own lane (the scene has four: North, East, South, West, one lane and one camera set each), and a station inside a level prefab loses its scene references. To solve when the level is copied per player.
+
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (right middle) and the test timer (top right), one copy per player in the HUD layer. Liang set the sizes (2P: missions 0.75, hints 0.9). The mission list was tried in the top left (hard to see in this game) and at the bottom middle (where the action bar sits) before it went to the right middle, on the hints' opposite side: 8 px from the right edge and 350 px above the middle in 2P (Liang's tuning; 4P is 6 px and untuned), text right-aligned with the checkbox on the right. In the Editor the profile's offsets and scales apply at once during Play Mode; in a build they apply on course events. The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
 - Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.
