@@ -205,17 +205,18 @@ public class LeadingCartBattleController : MonoBehaviour
         if (vulnerableCart == null || !vulnerableCart.IsVulnerable) return;
         if (Time.time < nextVulnerableHitTime) return;
 
-        SnakeCartManager defenderSnake = vulnerableCart.GetComponentInParent<SnakeCartManager>();
+        // A player's SnakeCartManager, or a scripted chain (the tutorial dummy).
+        ICartChainOwner defender = vulnerableCart.GetComponentInParent<ICartChainOwner>();
 
-        if (defenderSnake == null)
+        if (defender == null)
         {
-            Debug.LogError("[LeadingCartBattleController] Vulnerable cart has no owning SnakeCartManager.", vulnerableCart);
+            Debug.LogError("[LeadingCartBattleController] Vulnerable cart has no owning chain (ICartChainOwner).", vulnerableCart);
             return;
         }
 
         nextVulnerableHitTime = Time.time + vulnerableHitCooldown;
 
-        int detachedCount = defenderSnake.DetachFromVulnerableCart(vulnerableCart);
+        int detachedCount = defender.DetachFromVulnerableCart(vulnerableCart);
 
         OnVulnerableCartHit?.Invoke(vulnerableCart, detachedCount);
     }

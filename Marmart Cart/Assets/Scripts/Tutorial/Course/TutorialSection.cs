@@ -72,6 +72,7 @@ public sealed class TutorialSection : MonoBehaviour
     private TutorialCourse course;
     private TutorialCartSupply[] cartSupplies;
     private TutorialGrocerySupply[] grocerySupplies;
+    private TutorialDummyChain[] dummies;
     private float startTime;
     private float finalSeconds;
     private bool startingMissions;
@@ -106,8 +107,32 @@ public sealed class TutorialSection : MonoBehaviour
         return false;
     }
 
-    /// <summary>Grocery supplies under this section. A restart refills them and empties the player's carts.</summary>
-    public int GrocerySupplyCount => grocerySupplies != null ? grocerySupplies.Length : 0;
+    /// <summary>True when this section has placed groceries. A restart refills them and empties the player's carts.</summary>
+    public bool OffersGroceries
+    {
+        get
+        {
+            if (grocerySupplies == null) return false;
+
+            for (int i = 0; i < grocerySupplies.Length; i++)
+            {
+                if (grocerySupplies[i] != null && grocerySupplies[i].GroceryCount > 0) return true;
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Puts every dummy chain of this section back to its full line.</summary>
+    public void ResetDummies()
+    {
+        if (dummies == null) return;
+
+        for (int i = 0; i < dummies.Length; i++)
+        {
+            if (dummies[i] != null) dummies[i].ResetChain();
+        }
+    }
 
     public void RefillGrocerySupplies()
     {
@@ -162,6 +187,7 @@ public sealed class TutorialSection : MonoBehaviour
         if (gate == null) gate = GetComponentInChildren<TutorialSectionGate>(true);
         cartSupplies = GetComponentsInChildren<TutorialCartSupply>(true);
         grocerySupplies = GetComponentsInChildren<TutorialGrocerySupply>(true);
+        dummies = GetComponentsInChildren<TutorialDummyChain>(true);
 
         if (enterTrigger == null && startMode == StartMode.OnEnterTrigger)
         {

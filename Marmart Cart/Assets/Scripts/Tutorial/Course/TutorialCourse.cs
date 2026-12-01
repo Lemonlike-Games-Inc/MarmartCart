@@ -266,7 +266,7 @@ public sealed class TutorialCourse : MonoBehaviour
         // carts. Carts placed in this section return to their spots; the carts
         // the player brought along are lined up in front of the start spot.
         // A section that offers groceries starts with empty carts and a full set.
-        bool refillGroceries = section != null && section.GrocerySupplyCount > 0;
+        bool refillGroceries = section != null && section.OffersGroceries;
         if (refillGroceries) EmptyCourseCarts();
 
         RememberOwnedCarts();
@@ -278,6 +278,7 @@ public sealed class TutorialCourse : MonoBehaviour
         {
             section.ResetCartSupplies();
             if (refillGroceries) section.RefillGrocerySupplies();
+            section.ResetDummies();
             ApplyStartState(section);
             section.RestartMissions();
         }
