@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>
 /// The loose carts a tutorial section offers, on their parent object. Keeps
 /// them from despawning, and puts them back where they were placed when the
-/// player restarts the section. A section with a supply restarts without
-/// carts: the course detaches the player's followers first.
+/// player restarts the section (the course detaches the player's followers
+/// first).
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class TutorialCartSupply : MonoBehaviour
@@ -23,6 +23,19 @@ public sealed class TutorialCartSupply : MonoBehaviour
     private readonly WaitForFixedUpdate waitForPhysics = new WaitForFixedUpdate();
 
     public int CartCount => entries != null ? entries.Length : 0;
+
+    /// <summary>True when the cart is one of this supply's placed carts.</summary>
+    public bool Contains(ChainedCartManager cart)
+    {
+        if (entries == null || cart == null) return false;
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (entries[i].Cart == cart) return true;
+        }
+
+        return false;
+    }
 
     private void Awake()
     {

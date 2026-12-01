@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -33,6 +34,16 @@ public sealed class TutorialCourse : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float restartHoldSeconds = 1f;
 
+    [Tooltip(
+        "A restart lines the player's carts up in front of the start spot, so they drive straight back into them. " +
+        "This is the distance from the spot to the first cart.")]
+    [Min(0f)]
+    [SerializeField] private float restartCartRowStart = 4f;
+
+    [Tooltip("Distance between the carts of that row.")]
+    [Min(0.5f)]
+    [SerializeField] private float restartCartRowSpacing = 2.5f;
+
     [SerializeField] private bool logProgress = true;
 
     private SnakeCartManager chain;
@@ -55,6 +66,12 @@ public sealed class TutorialCourse : MonoBehaviour
 
     private Coroutine restartRoutine;
     private WaitForSeconds restartWait;
+
+    // Every cart this player has collected during the course. A restart gives them back.
+    private readonly List<ChainedCartManager> courseCarts = new List<ChainedCartManager>(16);
+    private readonly List<GameObject> ownedBuffer = new List<GameObject>(16);
+    private readonly WaitForFixedUpdate waitForPhysics = new WaitForFixedUpdate();
+    private Coroutine cartRowRoutine;
 
     public int PlayerIndex => playerIndex;
     public SnakeCartManager Chain => chain;
@@ -168,6 +185,9 @@ public sealed class TutorialCourse : MonoBehaviour
         EmptyHands();
         RefreshHud();
 
+        chain.OnOwnedFollowersChanged -= RememberOwnedCarts;
+        chain.OnOwnedFollowersChanged += RememberOwnedCarts;
+
         IsRunning = true;
         startTime = Time.time;
         currentIndex = startSection - 1;
@@ -239,19 +259,28 @@ public sealed class TutorialCourse : MonoBehaviour
             return false;
         }
 
-        // A section that offers carts starts without any: the followers go
-        // back to being loose carts, and the section's supplies put them back.
-        bool resetCarts = section != null && section.CartSupplyCount > 0;
-        if (resetCarts) chain.DetachAllFollowers();
+        // A restart never moves a chain: the followers go back to being loose
+        // carts. Carts placed in this section return to their spots; the carts
+        // the player brought along are lined up in front of the start spot.
+        // A section that offers groceries starts with empty carts and a full set.
+        bool refillGroceries = section != null && section.GrocerySupplyCount > 0;
+        if (refillGroceries) EmptyCourseCarts();
+
+        RememberOwnedCarts();
+        chain.DetachAllFollowers();
 
         TeleportLeadingCart(spot);
 
         if (section != null)
         {
-            if (resetCarts) section.ResetCartSupplies();
+            section.ResetCartSupplies();
+            if (refillGroceries) section.RefillGrocerySupplies();
             ApplyStartState(section);
             section.RestartMissions();
         }
+
+        if (cartRowRoutine != null) StopCoroutine(cartRowRoutine);
+        cartRowRoutine = StartCoroutine(LineUpCourseCarts(section, spot));
 
         if (logProgress)
         {
@@ -319,10 +348,13 @@ public sealed class TutorialCourse : MonoBehaviour
     private void OnDisable()
     {
         restartRoutine = null;
+        cartRowRoutine = null;
     }
 
     private void OnDestroy()
     {
+        if (chain != null) chain.OnOwnedFollowersChanged -= RememberOwnedCarts;
+
         if (cartControl != null)
         {
             cartControl.OnResetHeld -= HandleResetHeld;
@@ -344,7 +376,7 @@ public sealed class TutorialCourse : MonoBehaviour
     }
 
     // Puts the player into the state a section wants them to start in.
-    // Carts and cargo are not handled yet; that comes with section 3.
+    // Carts and cargo are handled by the restart itself.
     private void ApplyStartState(TutorialSection section)
     {
         if (!section.SetsHypeOnStart) return;
@@ -460,8 +492,7 @@ public sealed class TutorialCourse : MonoBehaviour
         }
     }
 
-    // Moves only the leading cart. Follower carts are not handled yet
-    // (sections 1 and 2 have none); that comes with section 3.
+    // Moves only the leading cart. A restart detaches the followers first.
     private void TeleportLeadingCart(Transform spot)
     {
         ClearLeaderVelocity();
@@ -499,6 +530,80 @@ public sealed class TutorialCourse : MonoBehaviour
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
+    }
+
+    #endregion
+
+    #region Course carts
+
+    private void RememberOwnedCarts()
+    {
+        chain.FillOwnedFollowerCarts(ownedBuffer);
+
+        for (int i = 0; i < ownedBuffer.Count; i++)
+        {
+            if (ownedBuffer[i].TryGetComponent(out ChainedCartManager cart) && !courseCarts.Contains(cart))
+                courseCarts.Add(cart);
+        }
+
+        ownedBuffer.Clear();
+    }
+
+    private void EmptyCourseCarts()
+    {
+        for (int i = courseCarts.Count - 1; i >= 0; i--)
+        {
+            if (courseCarts[i] == null) continue;
+
+            // The cargo component sits on a child of the cart.
+            ChainCartCargo cargo = courseCarts[i].GetComponentInChildren<ChainCartCargo>(true);
+            if (cargo != null) cargo.ClearCargo();
+        }
+    }
+
+    // Waits for physics first: a cart that was just detached is still being pushed away.
+    private IEnumerator LineUpCourseCarts(TutorialSection section, Transform spot)
+    {
+        yield return waitForPhysics;
+        yield return waitForPhysics;
+
+        int placed = 0;
+
+        for (int i = courseCarts.Count - 1; i >= 0; i--)
+        {
+            ChainedCartManager cart = courseCarts[i];
+
+            if (cart == null)
+            {
+                courseCarts.RemoveAt(i);
+                continue;
+            }
+
+            if (cart.isCollectedByPlayer) continue;
+            if (section != null && section.SuppliesCart(cart)) continue;
+
+            Vector3 position = spot.position + spot.forward * (restartCartRowStart + placed * restartCartRowSpacing);
+            cart.transform.SetPositionAndRotation(position, spot.rotation);
+
+            if (cart.TryGetComponent(out Rigidbody body))
+            {
+                body.position = position;
+                body.rotation = spot.rotation;
+
+                if (!body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+            }
+
+            // Held: a loose cart of the course never disappears by itself.
+            cart.OnSpawnerHoldStart();
+            placed++;
+        }
+
+        if (placed > 0) Physics.SyncTransforms();
+        cartRowRoutine = null;
     }
 
     #endregion

@@ -110,7 +110,7 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 
 - An `Exit` trigger is only needed where the mission is "reach the exit" (section 1). Elsewhere the gate alone closes the section; missions that have no place in the level sit on child objects of a `Missions` object in the section.
 - `TutorialHoldActionMission`: drift or speed up for a number of seconds. Drift counts while the cart really drifts, Speedup while it burns Hype. The seconds add up unless One Hold is on. Section 2 uses two of them, 2 s each.
-- `TutorialCollectCartsMission` (collect X different carts; see section 3) and `TutorialCarryGroceriesMission` (carry X groceries at the same time; written for section 4, not yet run).
+- `TutorialCollectCartsMission` (collect X different carts; see section 3) and `TutorialCollectGroceriesMission` (see section 4).
 - Section start state: a section can set the player's Hype when it starts and on a restart (`TutorialSection`, Set Hype On Start). Section 2 starts at 0%, so the player has to drift before they can speed up: at 5 Hype per second of drift and 10 per second of speedup, 2 s of speedup takes 4 s of drifting.
 - Missions report progress (0 to 1); the mission row shows it as a bar that fills behind the text.
 - Section 2 turns on Drift and Speedup, their two hint rows and the Hype meter. Its guidebook page is `Hype` ("Chapter2. HYPE"), a copy of the `Drive` page with draft text.
@@ -124,6 +124,17 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - The mission is `TutorialCollectCartsMission` with 9 (it was `TutorialOwnCartsMission`). It counts different carts that have joined the chain since the mission began, not carts held now: a player who crashes and loses the chain keeps the count and only needs the carts not collected yet. A restart starts the count again. The cargo meter turns on here.
 - The placed groceries had Self Clean Time 15 s and would have vanished; it is 0 (never) on these five.
 - Seen in a test run: `SnakeCartManager.HoldPendingFollowersAtStoredPose` logs "Setting linear velocity of a kinematic body is not supported" every physics step while it holds carts that wait to join the chain. That is existing game code, not the tutorial.
+
+**Section 4, Groceries (2026-11-30).**
+
+- Liang's level: a walled area with 24 groceries in a 3 by 8 grid, 8 loose props that cannot be collected (`Decorations`), one extra loose cart and a gate. It began as a copy of section 3; the copied `Loot Zone` (it would have switched the groceries off) was removed.
+- The enter trigger opens the `Groceries` page ("Chapter 4. ON SALE").
+- Liang then cut the groceries to 18, set the mission to 16 ("Collect 16+ groceries") and added an `Exit` box right in front of the gate.
+- The exit is not a mission (a "Reach the exit" mission was tried and dropped; collecting is enough). It carries a `TutorialGuidebookZone` with After Section Done on: the box only works once the section's missions are done, so brushing it early does nothing. When the player then drives to the open gate it opens the `Overload` page ("Chapter 6. BE GREEDY OR NOT": too many items slow the chain; more than 10 carts burn Hype faster, the Safe Owned Follower Count on `Leading Cart Base`). This is the info page 4b. Text only so far, no icons.
+- The mission is `TutorialCollectGroceriesMission`. Like the cart mission it counts groceries loaded since the mission began, not groceries carried now, so a crash does not undo it. Carts that come back with their old cargo are not counted again. `TutorialCarryGroceriesMission` (carry X at the same time) is not used.
+- `TutorialGrocerySupply` (on the parent of the placed groceries): a restart removes what is left and places the full set again. The placed groceries need Self Clean Time 0.
+- **Restart, all sections.** A restart never moves a chain. The followers go loose; carts placed in the section return to their spots (`TutorialCartSupply`), and every other cart the player has collected during the course is lined up in front of the start spot, so the player rolls straight back into them (`TutorialCourse`: Restart Cart Row Start 4, Restart Cart Row Spacing 2.5). A section with a grocery supply also empties those carts and refills the groceries. Run in Play Mode: after a restart the cart picked up all nine carts of the row by itself.
+- Loose carts of the course never disappear: nothing ends the hold the supply puts on them.
 
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (right middle) and the test timer (top right), one copy per player in the HUD layer. Liang set the sizes (2P: missions 0.75, hints 0.9). The mission list was tried in the top left (hard to see in this game) and at the bottom middle (where the action bar sits) before it went to the right middle, on the hints' opposite side: 8 px from the right edge and 350 px above the middle in 2P (Liang's tuning; 4P is 6 px and untuned), text right-aligned with the checkbox on the right. In the Editor the profile's offsets and scales apply at once during Play Mode; in a build they apply on course events. The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 

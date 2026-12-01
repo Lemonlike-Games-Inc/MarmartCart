@@ -71,6 +71,7 @@ public sealed class TutorialSection : MonoBehaviour
 
     private TutorialCourse course;
     private TutorialCartSupply[] cartSupplies;
+    private TutorialGrocerySupply[] grocerySupplies;
     private float startTime;
     private float finalSeconds;
     private bool startingMissions;
@@ -89,6 +90,32 @@ public sealed class TutorialSection : MonoBehaviour
         for (int i = 0; i < cartSupplies.Length; i++)
         {
             if (cartSupplies[i] != null) cartSupplies[i].ResetCarts();
+        }
+    }
+
+    /// <summary>True when the cart was placed in this section (one of its cart supplies holds it).</summary>
+    public bool SuppliesCart(ChainedCartManager cart)
+    {
+        if (cartSupplies == null) return false;
+
+        for (int i = 0; i < cartSupplies.Length; i++)
+        {
+            if (cartSupplies[i] != null && cartSupplies[i].Contains(cart)) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Grocery supplies under this section. A restart refills them and empties the player's carts.</summary>
+    public int GrocerySupplyCount => grocerySupplies != null ? grocerySupplies.Length : 0;
+
+    public void RefillGrocerySupplies()
+    {
+        if (grocerySupplies == null) return;
+
+        for (int i = 0; i < grocerySupplies.Length; i++)
+        {
+            if (grocerySupplies[i] != null) grocerySupplies[i].Refill();
         }
     }
 
@@ -134,6 +161,7 @@ public sealed class TutorialSection : MonoBehaviour
 
         if (gate == null) gate = GetComponentInChildren<TutorialSectionGate>(true);
         cartSupplies = GetComponentsInChildren<TutorialCartSupply>(true);
+        grocerySupplies = GetComponentsInChildren<TutorialGrocerySupply>(true);
 
         if (enterTrigger == null && startMode == StartMode.OnEnterTrigger)
         {
