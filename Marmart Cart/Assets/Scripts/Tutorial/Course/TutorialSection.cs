@@ -209,15 +209,41 @@ public sealed class TutorialSection : MonoBehaviour
     }
 
     /// <summary>
-    /// Called by the course when a test run starts at a later section: this
-    /// one counts as done and its gate is open. Its missions never start.
+    /// Called by the course when a test run starts at a later section, or
+    /// when the player skips ahead: this section counts as done and its gate
+    /// is open. Missions that have not started never do; running ones stop.
+    /// The course is not told (no completed event from here).
     /// </summary>
     public void Skip()
     {
-        if (State != SectionState.Waiting) return;
+        if (State == SectionState.Complete) return;
+
+        // A player can also skip in the middle of the course: this section may
+        // be waiting for its enter trigger, or running its missions.
+        if (enterTrigger != null)
+        {
+            enterTrigger.Entered -= HandleEntered;
+            enterTrigger.SetArmed(false);
+        }
+
+        if (State == SectionState.Active)
+        {
+            for (int i = 0; i < missions.Length; i++)
+            {
+                if (missions[i] == null) continue;
+
+                missions[i].Completed -= HandleMissionCompleted;
+                missions[i].Cancel();
+            }
+
+            finalSeconds = Time.time - startTime;
+        }
+        else
+        {
+            finalSeconds = 0f;
+        }
 
         State = SectionState.Complete;
-        finalSeconds = 0f;
         if (gate != null) gate.Open();
     }
 

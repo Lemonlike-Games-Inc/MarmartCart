@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Root of one tutorial course: the whole tutorial level for one player. The
@@ -33,6 +34,12 @@ public sealed class TutorialCourse : MonoBehaviour
     [Tooltip("Seconds the player holds Reset (Y) to restart their current section. 0 turns the restart off.")]
     [Min(0f)]
     [SerializeField] private float restartHoldSeconds = 1f;
+
+    [Tooltip(
+        "Seconds the player holds Check Out (X on a pad) to skip to the last section, where players wait for each other. " +
+        "0 turns the skip off. It does nothing while the guidebook is open or inside a checkout lane.")]
+    [Min(0f)]
+    [SerializeField] private float skipHoldSeconds = 2f;
 
     [Tooltip(
         "A restart lines the player's carts up in front of the start spot, so they drive straight back into them. " +
@@ -72,6 +79,9 @@ public sealed class TutorialCourse : MonoBehaviour
     private readonly List<GameObject> ownedBuffer = new List<GameObject>(16);
     private readonly WaitForFixedUpdate waitForPhysics = new WaitForFixedUpdate();
     private Coroutine cartRowRoutine;
+
+    private float skipHeldSeconds;
+    private bool skipUsedThisHold;
 
     public int PlayerIndex => playerIndex;
     public SnakeCartManager Chain => chain;
@@ -294,6 +304,85 @@ public sealed class TutorialCourse : MonoBehaviour
 
         SectionRestarted?.Invoke(this, section);
         return true;
+    }
+
+    /// <summary>
+    /// Takes the player straight to the last section (where players wait for
+    /// each other): every section before it counts as done, so its HUD parts,
+    /// controls and hint rows are on and its gate is open. The cart is put at
+    /// the last section's start spot with its carts lined up in front, and
+    /// that section starts when it rolls into the enter trigger, as usual.
+    /// </summary>
+    public bool SkipToLastSection()
+    {
+        if (chain == null || !IsRunning || IsReading || sections == null) return false;
+        if (leadingCartRoot == null && !TryFindLeadingCart()) return false;
+        if (cartControl != null && cartControl.GetIsInPit()) return false;
+
+        int last = sections.Length - 1;
+        while (last >= 0 && sections[last] == null) last--;
+
+        // Already there, or already on the way to its enter trigger.
+        if (last <= 0 || currentIndex >= last) return false;
+
+        Transform spot = FindStartSpot(last, -1);
+        if (spot == null) return false;
+
+        for (int i = 0; i < last; i++)
+        {
+            TutorialSection section = sections[i];
+            if (section == null) continue;
+
+            bool wasRunning = section.State == TutorialSection.SectionState.Active;
+            section.Skip();
+
+            unlockedControls |= section.ControlsOn;
+            shownHud |= section.HudPartsOn;
+
+            // Listeners of that section (its guidebook zones, the mission list) stop.
+            if (wasRunning) SectionCompleted?.Invoke(this, section);
+        }
+
+        RefreshControlLock();
+        RefreshHud();
+
+        RememberOwnedCarts();
+        chain.DetachAllFollowers();
+        TeleportLeadingCart(spot);
+
+        if (cartRowRoutine != null) StopCoroutine(cartRowRoutine);
+        cartRowRoutine = StartCoroutine(LineUpCourseCarts(sections[last], spot));
+
+        if (logProgress)
+            Debug.Log($"[Tutorial] P{playerIndex} skipped to section '{sections[last].DisplayName}' at {Seconds:F1} s.", this);
+
+        currentIndex = last - 1;
+        ArmNextSection();
+        return true;
+    }
+
+    // The skip is a hold on the pad's own button, read here: Check Out has
+    // no held event, and a tap must stay a normal checkout press.
+    private void Update()
+    {
+        if (skipHoldSeconds <= 0f || !IsRunning || cartControl == null) return;
+
+        Gamepad pad = cartControl.PairedDevice as Gamepad;
+
+        if (pad == null || !pad.buttonWest.isPressed)
+        {
+            skipHeldSeconds = 0f;
+            skipUsedThisHold = false;
+            return;
+        }
+
+        if (skipUsedThisHold) return;
+
+        skipHeldSeconds += Time.deltaTime;
+        if (skipHeldSeconds < skipHoldSeconds) return;
+
+        skipUsedThisHold = true;
+        SkipToLastSection();
     }
 
     #region Called by TutorialSection

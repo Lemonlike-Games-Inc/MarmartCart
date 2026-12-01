@@ -189,6 +189,34 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - Run in Play Mode with the one course the scene has: page, wait, countdown 5 to 1, then `Gameplay Scene 2P` loaded. F3 and F4 were not pressed in a test.
 - Not built: the per-mission time caps and the global cap from "Pacing and staff controls". F3 is the way out if a player is stuck.
 
+**Level prefab and the second player (2026-12-01).**
+
+- The level is the prefab `Assets/Prefabs/Tutorial/TutorialLevel_Base.prefab` (made by Liang). `VGX Tutorial 2P` holds two instances under `Game Level`: `TutorialLevel_Base` for P1 and `TutorialLevel_P2`, 400 units to the +X side, so neither is in the other's view. The old `Arena Greybox` is switched off.
+- What an instance needs on top of the prefab, because a prefab cannot hold references to scene objects:
+  - `TutorialCourse`, Player Index (2 on the second instance).
+  - On its checkout station: `CartPitZone` Player Camera Managers (the four `Camera P1` to `P4`), Cash Score Manager and Player World HUD System; `CheckOutManager` Cash Score Manager.
+  - The player's own South-lane checkout cameras must follow that instance's station: `CheckoutLane South Cam P2_2p` and `P2_4p` have `TutorialLevel_P2/Section_5_Checkout/CheckoutStation_South` as Tracking Target. Both stations keep lane 3: each player only ever uses the station of their own level, so only that player's lane-3 camera has to point at it. This settles the open point from section 5 for 2P.
+- Everything else already works per course: guidebook, hints, mission list, missions, dummies, restart, score. Nothing in the scripts changed for P2.
+- Run in Play Mode: from section 0 both courses start with their own Welcome page, and P2 moved on while P1 was still reading. Started at section 5, P2's station opened for P2 only, P2 checked out with its own checkout camera and banked 2 points, P2's gate opened; P1's station, score and gate did not change.
+- For 4P: two more instances, Player Index 3 and 4, the same station references, and `CheckoutLane South Cam P3_4p` and `P4_4p` retargeted. Not done.
+- Debug Start Section is 0 since this step.
+
+**Player skip (2026-12-01).**
+
+- Holding Check Out (X on a pad) for Skip Hold Seconds (2, on `TutorialCourse`; 0 turns it off) takes that player to the last section, to wait for the others or join them (`TutorialCourse.SkipToLastSection`). A tap of X is still a normal checkout press. It does nothing while the guidebook is open, inside a checkout lane, or once the player is already heading for the last section. Keyboard players have no skip; staff has F3.
+- Every section before the last counts as done: HUD parts, controls and hint rows are on, gates open, running missions stop (`TutorialSection.Skip` now also handles a section that is armed or running).
+- The cart is put at the last section's start spot with its carts lined up in front, as on a restart, and the section starts when it rolls into the enter trigger, so the wrap-up page still opens.
+- Players are not told on screen; like the Y restart it is for staff to mention.
+- Run in Play Mode from the main menu with both players (the hold itself was called by script): P2 skipped while P1 was still on Welcome and waited; then P1 skipped, and once both books were closed the countdown ran for both and `Gameplay Scene 2P` loaded.
+
+**Main menu hook-up (2026-12-01).**
+
+- `VGX Tutorial 2P` is in the build's scene list, enabled, right after `MainMenu`. The one build profile (`New Windows Profile`) uses the global list.
+- `MainMenu`, `Canvas`, `MainMenuTutorialLauncher`: Two Player Tutorial Scene is `VGX Tutorial 2P` (it was `Gameplay Scene Tutorial 2P`). The 2P choice is pad A or key 1. The 4P choice still loads the old `Gameplay Scene Tutorial 4P`.
+- The old tutorial scenes stay in the build list, untouched.
+- Run in Play Mode: `MainMenu`, then the menu's own 2P load gave `VGX Tutorial 2P` with both courses on their Welcome page, then the director's load gave `Gameplay Scene 2P` with two chains. No errors. The pad press itself was not simulated.
+- The test timer stays on for now (Liang, 2026-12-01).
+
 **Tutorial UI, first part (2026-11-30).** Control hints (left middle), mission list (right middle) and the test timer (top right), one copy per player in the HUD layer. Liang set the sizes (2P: missions 0.75, hints 0.9). The mission list was tried in the top left (hard to see in this game) and at the bottom middle (where the action bar sits) before it went to the right middle, on the hints' opposite side: 8 px from the right edge and 350 px above the middle in 2P (Liang's tuning; 4P is 6 px and untuned), text right-aligned with the checkbox on the right. In the Editor the profile's offsets and scales apply at once during Play Mode; in a build they apply on course events. The timer is switched off for the demo (`TutorialUIPresenter`, Show Test Timer).
 
 - Scripts in `Assets/Scripts/Tutorial/UI/`: `TutorialUIPresenter` (scene; reads each `TutorialCourse` and the player's pad), `TutorialControlHintsView` and `TutorialControlHintRowView`, `TutorialMissionListView` and `TutorialMissionRowView`, `TutorialTestTimerView`, `TutorialUIProfile`.
