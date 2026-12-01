@@ -3,6 +3,86 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-01 16:08 (UTC-7): Onboarding tutorial: second player, main menu hook-up, player skip
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30 (the level name is not shown to the session)
+- Summary: The new tutorial runs for two players from the main menu to Round 1. Liang tested it with a pad in the Editor. It has not been run in a built player.
+- Changed (branch `cl_feature_OnboardingTutorial`, c24e2bd6):
+  - `VGX Tutorial 2P`: a second instance of the level prefab, `TutorialLevel_P2`, 400 units from P1's. Per instance: `TutorialCourse` Player Index, the checkout station's scene references, and that player's South-lane checkout cameras following its own station.
+  - Build scene list: `VGX Tutorial 2P` added after `MainMenu`. `MainMenuTutorialLauncher`: the 2P choice loads it.
+  - `TutorialCourse`: holding Check Out (X) for 2 s skips that player to the last section. `TutorialSection.Skip` works on a section that is armed or running.
+- Why:
+  - Liang takes a 2P build out to test tonight.
+- Decisions:
+  - No script changed for P2: everything was already per course. Both stations keep lane 3, because each player only uses their own.
+  - The skip is pad only and not shown on screen, like the Y restart. Staff has F3 and F4.
+  - The test timer stays on for now.
+- Open questions:
+  - 4P: two more level instances, their checkout cameras, and the 4P menu choice (it still loads the old tutorial).
+  - Time caps for a stuck player are not built.
+  - Not committed on purpose: `Inconsolata-SemiBold SDF.asset` (Shapes font, rewritten when the RIVAL tag drew its letters), `Oswald Bold SDF.asset`, `LevelGreyBoxScene/LightingData.asset`.
+  - `MainMenu` logs QuickOutline errors about two meshes that are not readable.
+
+## 2026-12-01 15:45 (UTC-7): Onboarding tutorial: sections 7 and 8, and the ending
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Powerups, the free range and the hand-over to Round 1 work. Liang tested each with a pad.
+- Changed:
+  - Section 7 (363f50f2): `TutorialUseItemMission`, done when a use press is accepted; it does not have to hit. The action bar and the Aim and Use item hints turn on. The level's three Powerup spawners run by themselves.
+  - Section 8 (48811638): `TutorialWaitMission` and the `WrapUp` page. `TutorialSceneDirector` counts down 5 s once every player waits in the last section with the guidebook closed, then loads `Gameplay Scene 2P`. F3 loads it at once, F4 the main menu.
+  - A mission can change its line while it runs (the countdown).
+  - The level became the prefab `Assets/Prefabs/Tutorial/TutorialLevel_Base.prefab` (Liang).
+- Decisions:
+  - Section 7's mission is "throw a Powerup", no hit needed: the goal is the input, aiming is practice (Liang).
+- Open questions:
+  - Whether a thrown Item affects a dummy cart is not checked.
+
+## 2026-12-01 05:35 (UTC-7): Onboarding tutorial: section 6, Battle, with scripted dummy rivals
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Two kinds of dummy teach the cut and the block: a parked, stalled chain and one that crosses the room again and again. Liang tested both.
+- Changed (8a1b67af):
+  - `TutorialDummyChain`: a front cart and followers built from the `FollowingCart` prefab. No player, no `SnakeCartManager`; the chain and leading cart prefabs are untouched. Its carts count as collected, so the normal crash rules apply to the player.
+  - `TutorialDummyPatrol`: drives A to B and starts over. Blocked by a player's cart, it drops its followers and the front cart fades out. It cuts a stalled player's flashing chain instead of losing.
+  - `TutorialCutChainMission`, `TutorialBlockDummyMission`, `TutorialRivalTagRenderer` (a "RIVAL" tag over each dummy), pages `Rivals` and `Stalled`.
+  - Shared code: `ICartChainOwner`, so a cut finds a scripted chain as well as a player's (`LeadingCartBattleController`, `SnakeCartManager`). `ChainedCartManager.SetCustomTeamColor` for the dummy's colour.
+- Why:
+  - A real fifth chain needs a player number, input, a camera and HUD slots, and many systems only know four players.
+- Decisions:
+  - Dummies are near black, not a player colour.
+  - The patrol moves each cart's body itself. Moving the parent left the kinematic carts far behind.
+- Open questions:
+  - The cut path in the battle controller and the cart colour code changed: one cut and one collect between two real players in a gameplay scene are worth a check.
+  - A head-on hit on a moving dummy's front cart is not tested.
+
+## 2026-12-01 02:42 (UTC-7): Onboarding tutorial: sections 3 to 5, carts, groceries, checkout
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Players collect carts, load groceries and bank them at a checkout station that opens by itself. Liang tested each section.
+- Changed:
+  - Section 3 (ef3580d8): `TutorialCollectCartsMission`, `TutorialCartSupply`, `TutorialGuidebookZone` (a trigger box that opens pages mid-section). The mission list moved to the right side, right-aligned.
+  - Section 4 (33c54b10): `TutorialCollectGroceriesMission`, `TutorialGrocerySupply`, an exit box that opens the load and Hype page once the mission is done.
+  - Section 5 (b0a17a88): `TutorialCheckoutStation` opens the station 0.5 s after the player closes the guidebook, standing in for the match flow. `TutorialCheckoutMission` is done when a checkout banks points. The leaderboard turns on.
+- Decisions:
+  - Missions count what was collected, not what is held, so a crash never undoes one (Liang).
+  - A restart (hold Y) never moves a chain: followers go loose, placed carts return to their spots, the player's other carts line up in front of the start spot, and a section with groceries refills them and empties the carts.
+- Open questions:
+  - Restart inside section 5 was not run.
+
+## 2026-11-30 12:32 (UTC-7): Onboarding tutorial: the kit, the guidebook, the tutorial UI, sections 0 to 2
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting not recorded for this part
+- Summary: A new tutorial replaces the old one for the booth build. Each player gets their own copy of one level and learns each step by doing it. Design: `Docs/Design/onboarding-tutorial.md`.
+- Changed:
+  - Shared HUD (656928fe): `PlayerHudVisibility` can hide single HUD parts per player.
+  - Scene (753bae38): `VGX Tutorial 2P`, a copy of the old tutorial scene with the old content removed. No `MatchFlowDirector`, no `GameTimeManager`.
+  - Kit (93909031) in `Assets/Scripts/Tutorial/Course/`: `TutorialCourse`, `TutorialSection`, `TutorialTriggerZone`, `TutorialMission`, `TutorialSectionGate`, `TutorialSceneDirector`. First UI in `Assets/Scripts/Tutorial/UI/`: control hints, mission list, test timer.
+  - Guidebook (d90c8f78, 1c7e62c6): one book per player, pages laid out in a prefab. While it is open that player's cart is held; the others keep playing.
+  - Sections 0 to 2 (e1eb2170, 166f22e7): Welcome, Drive, Drift and Hype. `TutorialHoldActionMission`, gates that turn green and fade, Debug Start Section for test runs.
+  - `CartControlScript`: control locks (Drift, Speedup, Drive) and `PairedDevice`.
+- Why:
+  - The old tutorial did not teach the current game, and the booth gives each group 12 to 15 minutes.
+- Decisions:
+  - Section by section: Liang builds a section's level, Claude adds what it needs to the kit and wires it, Liang tests, then it is committed.
+  - Tone: curious aliens studying human shopping. Player-facing text says "rob", not "steal".
+- Open questions:
+  - Text pass: `Carts` and `Groceries` both say "Chapter 4".
+
 ## 2026-11-25 22:41 (UTC-7): Cart feedback hooks for Mercer (crash, speedup, drift, camera)
 - Model: Claude Opus 5.5 (`claude-opus-5-5`), effort low
 - Summary: Mercer can now build the crash, speedup and drift feedbacks without touching core cart scripts, `Leading Cart Base` or scenes. A relay reports each moment once, his `Cart Feedback` prefab holds the Inspector events, anchors and coloured placeholders, and each player's camera can shake and zoom on its own. Liang tested Steps 2 and 3 in Play Mode.
