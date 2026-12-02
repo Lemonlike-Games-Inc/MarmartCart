@@ -131,6 +131,35 @@ half3 HS_AdditionalLights(float3 positionWS, float4 positionCS, half3 N, half3 a
     return c;
 }
 
+// "Special" lights (MarmartFXSpecialLight, or lights named Special*): uploaded as arrays by
+// MarmartFXLightMood and added AFTER the darkening, so they glow in their own colour in dark areas.
+#define MFX_MAX_SPECIAL 16
+float4 _MFXSpecialPos[MFX_MAX_SPECIAL];   // xyz position, w range
+float4 _MFXSpecialCol[MFX_MAX_SPECIAL];   // rgb colour * intensity
+float4 _MFXSpecialDir[MFX_MAX_SPECIAL];   // xyz spot direction, w cos(outer angle) (-2 = point light)
+float4 _MFXSpecialCone[MFX_MAX_SPECIAL];  // x cos(inner angle)
+float _MFXSpecialCount;
+
+half3 HS_SpecialLights(float3 positionWS)
+{
+    half3 acc = 0;
+    int n = (int)min(_MFXSpecialCount, MFX_MAX_SPECIAL);
+    for (int i = 0; i < n; i++)
+    {
+        float3 d = positionWS - _MFXSpecialPos[i].xyz;
+        float r = max(_MFXSpecialPos[i].w, 0.01);
+        float a = saturate(1.0 - dot(d, d) / (r * r));
+        a *= a;                                                    // smooth round falloff
+        if (_MFXSpecialDir[i].w > -1.5)
+        {
+            float c = dot(normalize(d), _MFXSpecialDir[i].xyz);
+            a *= smoothstep(_MFXSpecialDir[i].w, max(_MFXSpecialCone[i].x, _MFXSpecialDir[i].w + 0.001), c);
+        }
+        acc += _MFXSpecialCol[i].rgb * a;
+    }
+    return acc;
+}
+
 // Mask mode: the scene keeps its original (daytime) shading inside the lamp pools and fades
 // smoothly to _MarmartFXDarkLevel outside them. Pools are round (point/spot attenuation).
 half3 HS_ApplyZoneMask(half3 color, float3 positionWS, float4 positionCS)
@@ -154,7 +183,9 @@ half3 HS_ApplyZoneMask(half3 color, float3 positionWS, float4 positionCS)
     half lit = 1.0h - exp(-sum * max((half)_MarmartFXMaskGain, 0.01h));
     half3 tint = sum > 1e-4h ? tintAcc / sum : half3(1, 1, 1);
     tint = lerp(half3(1, 1, 1), tint, saturate((half)_MarmartFXMaskTint) * lit);
-    return color * lerp((half)_MarmartFXDarkLevel, 1.0h, lit) * tint;
+    half3 baseCol = color;
+    color = color * lerp((half)_MarmartFXDarkLevel, 1.0h, lit) * tint;
+    return color + baseCol * HS_SpecialLights(positionWS);
 }
 
 half3 HS_Emission(float2 uv)

@@ -95,10 +95,6 @@ public class MarmartFXLootBubble : MonoBehaviour
             if (src != null && src.HasProperty(ID_GlowColor)) e.baseColor = src.GetColor(ID_GlowColor);
             else if (src != null && src.HasProperty(ID_Color)) e.baseColor = src.GetColor(ID_Color);
 
-            var pickup = mf.GetComponentInParent<GroceryLootPickup>();
-            if (pickup != null && pickup.GetComponent<MarmartFXLootPickupProbe>() == null)
-                pickup.gameObject.AddComponent<MarmartFXLootPickupProbe>();
-
             e.copy = new GameObject("MFX_PaintBubble");
             e.copy.layer = mf.gameObject.layer;
             e.copy.transform.SetParent(mf.transform, false);
@@ -144,32 +140,4 @@ public class MarmartFXLootBubble : MonoBehaviour
     }
 
     void OnDisable() => RestoreAll();
-}
-
-/// <summary>Debug only: logs why a loot pickup does or doesn't get collected (reads game state, changes nothing).</summary>
-public class MarmartFXLootPickupProbe : MonoBehaviour
-{
-    static readonly System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
-    float m_LastLog;
-
-    void OnEnable()
-    {
-        var p = GetComponent<GroceryLootPickup>();
-        if (p != null) p.OnCollected += (pk, cc) => MarmartFXDebugLog.Write($"LootProbe COLLECTED '{name}' by '{cc.name}'");
-    }
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (Time.time - m_LastLog < 0.5f) return;
-        var cc = other.GetComponentInParent<CargoCapacityController>();
-        if (cc == null) return;
-        m_LastLog = Time.time;
-        var p = GetComponent<GroceryLootPickup>();
-        object armed = p != null ? typeof(GroceryLootPickup).GetField("collectionArmed", F)?.GetValue(p) : null;
-        object collected = p != null ? typeof(GroceryLootPickup).GetField("collected", F)?.GetValue(p) : null;
-        object def = p != null ? typeof(GroceryLootPickup).GetField("lootDefinition", F)?.GetValue(p) : null;
-        var list = typeof(CargoCapacityController).GetField("orderedCargoCarts", F)?.GetValue(cc) as System.Collections.ICollection;
-        var col = GetComponent<Collider>();
-        MarmartFXDebugLog.Write($"LootProbe touch '{name}' by '{other.name}' ctrl='{cc.name}' armed={armed} collected={collected} def={(def != null)} cargoCarts={(list != null ? list.Count.ToString() : "?")} triggerEnabled={(col != null && col.enabled)}");
-    }
 }

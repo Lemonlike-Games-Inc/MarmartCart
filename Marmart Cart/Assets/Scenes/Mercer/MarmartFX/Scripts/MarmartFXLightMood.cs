@@ -39,6 +39,49 @@ public class MarmartFXLightMood : MonoBehaviour
     ArenaZone[] m_Arenas;
     ArenaZoneState[] m_LastArenaState;
     readonly List<Light> m_OtherLights = new List<Light>();
+    readonly List<Light> m_Special = new List<Light>();
+    static readonly int k_SpecialCount = Shader.PropertyToID("_MFXSpecialCount");
+    static readonly int k_SpecialPos = Shader.PropertyToID("_MFXSpecialPos");
+    static readonly int k_SpecialCol = Shader.PropertyToID("_MFXSpecialCol");
+    static readonly int k_SpecialDir = Shader.PropertyToID("_MFXSpecialDir");
+    static readonly int k_SpecialCone = Shader.PropertyToID("_MFXSpecialCone");
+    readonly Vector4[] m_SP = new Vector4[16], m_SC = new Vector4[16], m_SD = new Vector4[16], m_SK = new Vector4[16];
+
+    /// A light the user placed as a "special" light: MarmartFXSpecialLight component, or name starting with "Special".
+    static bool IsSpecial(Light l) =>
+        l.GetComponent<MarmartFXSpecialLight>() != null || l.name.StartsWith("Special", System.StringComparison.OrdinalIgnoreCase);
+
+    void UploadSpecial()
+    {
+        int n = 0;
+        bool mask = S.lampsAsMask;
+        foreach (var l in m_Special)
+        {
+            if (l == null) continue;
+            var tag = l.GetComponent<MarmartFXSpecialLight>();
+            bool on = tag == null || tag.isActiveAndEnabled;
+            // In mask mode the shaders draw it; the real light is off so it doesn't count as a lamp pool.
+            l.enabled = !mask && on;
+            if (!mask || !on || n >= 16) continue;
+            float k = l.intensity * (tag != null ? tag.CurrentMultiplier() : 1f) * S.specialLightGain;
+            Color c = l.color.linear * k;
+            m_SP[n] = new Vector4(l.transform.position.x, l.transform.position.y, l.transform.position.z, l.range);
+            m_SC[n] = new Vector4(c.r, c.g, c.b, 0f);
+            if (l.type == LightType.Spot)
+            {
+                Vector3 f = l.transform.forward;
+                m_SD[n] = new Vector4(f.x, f.y, f.z, Mathf.Cos(l.spotAngle * 0.5f * Mathf.Deg2Rad));
+                m_SK[n] = new Vector4(Mathf.Cos(l.innerSpotAngle * 0.5f * Mathf.Deg2Rad), 0f, 0f, 0f);
+            }
+            else { m_SD[n] = new Vector4(0f, 0f, 0f, -2f); m_SK[n] = Vector4.zero; }
+            n++;
+        }
+        Shader.SetGlobalVectorArray(k_SpecialPos, m_SP);
+        Shader.SetGlobalVectorArray(k_SpecialCol, m_SC);
+        Shader.SetGlobalVectorArray(k_SpecialDir, m_SD);
+        Shader.SetGlobalVectorArray(k_SpecialCone, m_SK);
+        Shader.SetGlobalFloat(k_SpecialCount, n);
+    }
 
     MarmartFXVFXSettings.LightZone[] m_Zones;
     readonly List<Texture2D> m_Cookies = new List<Texture2D>();
@@ -144,6 +187,7 @@ public class MarmartFXLightMood : MonoBehaviour
     {
         if (settings == null) return;
         if (!S.enabled) { if (m_Applied) Restore(); return; }
+        MarmartFXSpecialLight.AllowFlicker = S.flickeringLamps;
 
         if (!m_Applied || Time.unscaledTime >= m_NextCheck)
         {
@@ -208,12 +252,19 @@ public class MarmartFXLightMood : MonoBehaviour
             {
                 if (ol == null || !ol.enabled || ol == m_Main) continue;
                 if (ol.transform.IsChildOf(root.transform) || ol.transform.IsChildOf(transform)) continue;
+                if (IsSpecial(ol)) continue;
                 ol.enabled = false;
                 m_OtherLights.Add(ol);
                 if (names.Length < 1500) names.Append($"{ol.name}({ol.type},{ColorUtility.ToHtmlStringRGB(ol.color)}) ");
             }
             MarmartFXDebugLog.Write($"LightMood: switched off {m_OtherLights.Count} other lights: {names}");
         }
+
+        // Special lights: drawn by the shaders after the darkening (glow in the dark).
+        m_Special.Clear();
+        foreach (var sl0 in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (sl0 != null && sl0.enabled && sl0.type != LightType.Directional && IsSpecial(sl0)) m_Special.Add(sl0);
+        if (m_Special.Count > 0) MarmartFXDebugLog.Write($"LightMood: {m_Special.Count} special lights");
 
         // Ceiling tubes, each taking its zone's mood.
         var tubes = new List<Light>();
@@ -353,6 +404,8 @@ public class MarmartFXLightMood : MonoBehaviour
                 // Countdown: the tubes try to start - sparse flickers that get more frequent, but they
                 // only really come on (once) when the zone goes Active.
                 lamp.warmedUp = true;
+                if (!S.flickeringLamps) // no stutter: a calm breathing glow instead
+                    return Mathf.Lerp(S.offLevel, S.warningLevel, 0.5f + 0.5f * Mathf.Sin(t * S.warningBlinkRate * Mathf.PI * 2f));
                 return Mathf.PerlinNoise(t * S.warningBlinkRate * 4f, lamp.seed) > 0.62f ? S.warningLevel : S.offLevel;
             default: return S.offLevel;
         }
@@ -382,7 +435,8 @@ public class MarmartFXLightMood : MonoBehaviour
             var l = lamp.light;
             if (l == null) continue;
             float k = 1f;
-            switch (lamp.mode)
+            var mode = S.flickeringLamps ? lamp.mode : Mode.Steady;
+            switch (mode)
             {
                 case Mode.Steady:
                     k = 1f + 0.03f * Mathf.Sin(t * 1.3f + lamp.seed);
@@ -428,7 +482,7 @@ public class MarmartFXLightMood : MonoBehaviour
             float speed = target > lamp.level ? S.fadeOnSpeed : S.fadeOffSpeed;
             lamp.level = Mathf.MoveTowards(lamp.level, target, speed * Time.deltaTime);
             float lv = lamp.level;
-            if (t < lamp.startupEnd) lv *= Mathf.PerlinNoise(t * 25f, lamp.seed) > 0.45f ? 1f : 0.05f;
+            if (S.flickeringLamps && t < lamp.startupEnd) lv *= Mathf.PerlinNoise(t * 25f, lamp.seed) > 0.45f ? 1f : 0.05f;
             k *= lv;
             l.enabled = k > 0.001f;
             l.intensity = lamp.baseIntensity * lamp.mult * k * S.lampBrightness;
@@ -450,6 +504,9 @@ public class MarmartFXLightMood : MonoBehaviour
         m_Lamps.Clear();
         foreach (var ol in m_OtherLights) if (ol != null) ol.enabled = true;
         m_OtherLights.Clear();
+        foreach (var sp in m_Special) if (sp != null) sp.enabled = true;
+        m_Special.Clear();
+        Shader.SetGlobalFloat(k_SpecialCount, 0f);
         foreach (Transform c in transform) Destroy(c.gameObject);
         foreach (var t in m_Cookies) if (t != null) Destroy(t);
         m_Cookies.Clear();
@@ -486,6 +543,7 @@ public class MarmartFXLightMood : MonoBehaviour
 
     void ApplyGlobals()
     {
+        UploadSpecial();
         bool mask = S.lampsAsMask;
         Shader.SetGlobalFloat(k_Darken, mask ? 0f : (S.ambientProbe ? S.storeDarkness : 1f));
         Shader.SetGlobalFloat(k_NoRefl, mask ? 0f : (S.reflections ? 0f : 1f));

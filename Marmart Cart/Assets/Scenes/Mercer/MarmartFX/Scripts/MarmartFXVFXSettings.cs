@@ -4,11 +4,14 @@ using UnityEngine;
 /// <summary>
 /// All gameplay-VFX settings for the MarmartFX test scene (shelf spill, boost trail, player highlight,
 /// "ate a new cart" effect). Stored as an asset so tweaks made in Play mode are kept.
-/// Edited from Tools > MarmartFX > 控制面板 > 特效.
+/// Edited from Tools > MarmartFX > 特效面板.
 /// </summary>
 [CreateAssetMenu(menuName = "MarmartFX/VFX Settings", fileName = "MarmartFX_VFX")]
 public class MarmartFXVFXSettings : ScriptableObject
 {
+    [Tooltip("把 MarmartFX 的运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，平时关掉）。")]
+    public bool debugLog = false;
+
     [Tooltip("玩家 1~4 的颜色（轨迹、高亮、吃车特效都用这个）。")]
     public Color[] playerColors =
     {
@@ -24,6 +27,7 @@ public class MarmartFXVFXSettings : ScriptableObject
     public EatSettings eat = new EatSettings();
     public BubbleSettings bubble = new BubbleSettings();
     public LightMoodSettings lights = new LightMoodSettings();
+    public JuiceSettings juice = new JuiceSettings();
 
     public Color PlayerColor(int playerId)
     {
@@ -235,6 +239,8 @@ public class MarmartFXVFXSettings : ScriptableObject
     {
         [Tooltip("Play 时按地板区域给灯光不同的颜色、强弱和闪烁（只在运行时改，场景里的灯不会被保存修改）。")]
         public bool enabled = true;
+        [Tooltip("闪烁的灯：关掉后所有灯管都稳定常亮（没有闪烁、嗡嗡抖动、坏灯和开灯时的启动闪烁，预告阶段改成平滑呼吸）。")]
+        public bool flickeringLamps = true;
         [Tooltip("随机种子，换一个数字就换一套灯光分布。")]
         public int seed = 7;
 
@@ -261,6 +267,8 @@ public class MarmartFXVFXSettings : ScriptableObject
         public bool lampsAsMask = true;
         [Tooltip("关掉场景里其他所有灯（不归灯光系统管的蓝色装饰灯等），退出 Play 自动恢复。")]
         public bool disableOtherLights = true;
+        [Tooltip("特殊灯（挂 MarmartFXSpecialLight 组件，或名字以 Special 开头的灯）在暗处的亮度倍率。它们不受遮罩压暗，自己发光。")]
+        [Range(0, 5)] public float specialLightGain = 1f;
         [Tooltip("灯照不到的地方保留多少亮度（0 = 全黑，1 = 不压暗）。")]
         [Range(0, 1)] public float darkLevel = 0.18f;
         [Tooltip("光斑多快达到全亮：越大光斑越大、中心越平。")]
@@ -395,5 +403,85 @@ public class MarmartFXVFXSettings : ScriptableObject
         public float popupHeight = 2.2f;
         [Tooltip("HDR 亮度。")]
         public float intensity = 3f;
+    }
+
+    // ------------------------------------------------------------------
+
+    [Serializable]
+    public class JuiceSettings
+    {
+        [Header("车车相撞")]
+        public bool collisionFx = true;
+        [Tooltip("两车相对速度低于这个值不触发。")]
+        public float collisionMinSpeed = 4f;
+        [Tooltip("撞击点爆出的星星数量（速度越快越多）。")]
+        [Range(0, 120)] public int collisionBurst = 56;
+        public float collisionBurstSpeed = 12f;
+        public float collisionBurstSize = 1.1f;
+        [Tooltip("撞击点的白色冲击环大小。")]
+        public float collisionRingSize = 4.5f;
+        [Tooltip("撞击瞬间的大号白色星形闪光（0 = 关）。")]
+        public float collisionFlashSize = 3.5f;
+        [Tooltip("撞击时两个玩家镜头的震动强度（0-1）。")]
+        [Range(0, 1)] public float collisionShake = 1f;
+
+        [Header("被撞掉车（身上的车掉下来）")]
+        [Tooltip("自己身上的车被撞掉时：自己车上大爆炸 + 强烈震屏 + 屏幕闪色 + 模糊冲击，掉下来的每辆车也爆一下。")]
+        public bool lossFx = true;
+        public Color lossFlashColor = new Color(1f, 0.22f, 0.18f, 1f);
+        [Tooltip("屏幕闪色强度（边缘最强）。")]
+        [Range(0, 1)] public float lossFlashStrength = 0.5f;
+        [Tooltip("闪色持续时间（秒）。")]
+        public float lossFlashTime = 0.4f;
+        [Tooltip("掉车瞬间的径向模糊冲击强度。")]
+        [Range(0, 0.5f)] public float lossBlur = 0.2f;
+
+        [Header("镜头震动")]
+        [Tooltip("最大位移（米）。")]
+        public float shakeMaxOffset = 1.8f;
+        [Tooltip("最大旋转（度）。")]
+        public float shakeMaxAngle = 6f;
+        public float shakeFrequency = 22f;
+        [Tooltip("震动衰减速度（每秒）。")]
+        public float shakeDecay = 1.5f;
+
+        [Header("加速特效")]
+        public bool boostFx = true;
+        [Tooltip("开始加速时车尾爆一圈玩家颜色的星星。")]
+        [Range(0, 60)] public int boostStartBurst = 18;
+        [Tooltip("加速中车尾持续喷出的火花（每秒）。")]
+        public float boostSparkRate = 45f;
+        public float boostSparkSize = 0.35f;
+        [Tooltip("HDR 亮度。")]
+        public float boostIntensity = 3f;
+
+        [Header("加速镜头")]
+        public bool boostCamera = true;
+        [Tooltip("加速时镜头视野张开多少（度，正交相机按比例放大）。")]
+        public float boostFovKick = 4f;
+        [Tooltip("张开 / 收回的速度。")]
+        public float boostFovIn = 6f;
+        public float boostFovOut = 3f;
+        [Tooltip("加速开始时镜头的一下冲击震动。")]
+        [Range(0, 1)] public float boostStartShake = 0.12f;
+        [Tooltip("加速中持续的轻微震动。")]
+        [Range(0, 0.5f)] public float boostHoldShake = 0.02f;
+        [Tooltip("加速时周围场景的径向模糊拉伸强度（车附近保持清晰）。")]
+        [Range(0, 0.4f)] public float boostBlur = 0.05f;
+        [Tooltip("车周围保持清晰的半径（屏幕比例）。")]
+        [Range(0, 0.8f)] public float boostBlurSharpRadius = 0.3f;
+
+        [Header("漂移火花（后轮）")]
+        public bool driftSparks = true;
+        public float driftSparkRate = 70f;
+        public float driftSparkSize = 0.22f;
+        public float driftSparkSpeed = 5f;
+        [Tooltip("漂移多久（秒）火花升级成第二、第三段颜色。")]
+        public Vector2 driftTierTimes = new Vector2(0.8f, 1.8f);
+        public Color driftTier1 = new Color(1f, 0.85f, 0.35f, 1f);
+        public Color driftTier2 = new Color(1f, 0.45f, 0.1f, 1f);
+        [Tooltip("第三段用玩家颜色。")]
+        public bool driftTier3PlayerColor = true;
+        public float driftIntensity = 3.5f;
     }
 }

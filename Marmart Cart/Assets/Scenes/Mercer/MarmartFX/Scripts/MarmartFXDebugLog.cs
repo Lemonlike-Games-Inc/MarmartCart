@@ -3,39 +3,64 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>
-/// Writes Play-mode console output (MarmartFX messages, warnings, errors) to
-/// Assets/Scenes/Mercer/MarmartFX/Logs/runtime_log.txt so problems can be diagnosed from the file.
-/// Editor only; does nothing in builds.
+/// Optional Play-mode log for MarmartFX (MarmartFX messages, warnings, errors), written to
+/// Assets/Scenes/Mercer/MarmartFX/Logs/runtime_log.txt. Off unless "Debug Log" is ticked in the
+/// 特效面板 (MarmartFXVFXSettings.debugLog). Editor only; does nothing in builds.
 /// </summary>
 public static class MarmartFXDebugLog
 {
-    static readonly string LogPath = "Assets/Scenes/Mercer/MarmartFX/Logs/runtime_log.txt";
+    const string LogPath = "Assets/Scenes/Mercer/MarmartFX/Logs/runtime_log.txt";
+
+    /// Driven by MarmartFXPlayerFX from the settings asset.
+    public static bool Enabled
+    {
+        get => s_Enabled;
+        set
+        {
+#if UNITY_EDITOR
+            if (value == s_Enabled) return;
+            s_Enabled = value;
+            if (value) Open(); else Close();
+#endif
+        }
+    }
+
+    static bool s_Enabled;
     static StringBuilder s_Buffer;
     static float s_LastFlush;
-    static bool s_Hooked;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Init()
-    {
 #if UNITY_EDITOR
-        if (s_Hooked) return;
-        s_Hooked = true;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { Close(); s_Enabled = false; }
+
+    static void Open()
+    {
+        if (s_Buffer != null) return;
         s_Buffer = new StringBuilder();
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-            File.WriteAllText(LogPath, $"=== Play started {System.DateTime.Now} scene ===\n");
+            File.WriteAllText(LogPath, $"=== Play started {System.DateTime.Now} ===\n");
         }
         catch { }
         Application.logMessageReceived += OnLog;
         Application.quitting += Flush;
-#endif
     }
+
+    static void Close()
+    {
+        if (s_Buffer == null) return;
+        Flush();
+        Application.logMessageReceived -= OnLog;
+        Application.quitting -= Flush;
+        s_Buffer = null;
+    }
+#endif
 
     public static void Write(string msg)
     {
 #if UNITY_EDITOR
-        if (s_Buffer == null) return;
+        if (!s_Enabled || s_Buffer == null) return;
         s_Buffer.Append($"[{Time.time:0.00}] {msg}\n");
         if (Time.realtimeSinceStartup - s_LastFlush > 1f) Flush();
 #endif

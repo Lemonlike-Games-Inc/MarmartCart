@@ -94,12 +94,14 @@ public class MarmartFXPlayerFX : MonoBehaviour
 
     void Start()
     {
+        if (settings != null) MarmartFXDebugLog.Enabled = settings.debugLog;
         MarmartFXDebugLog.Write($"PlayerFX start: settings={(settings != null)} additive={(additiveShader != null)} highlight={(highlightShader != null)}");
     }
 
     void Update()
     {
         if (settings == null) return;
+        MarmartFXDebugLog.Enabled = settings.debugLog;
         if (Time.unscaledTime >= m_NextScan)
         {
             m_NextScan = Time.unscaledTime + 1f;

@@ -24,6 +24,16 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
     Material m_MaskMaterial;
     MarmartFXPass m_Pass;
     OverlayPass m_Overlay;
+    Material m_SpeedBlurMaterial;
+    SpeedBlurPass m_SpeedBlur;
+
+    /// Per-camera radial speed blur, written each frame by MarmartFXCartJuice while a player boosts:
+    /// x = strength, yz = blur centre (viewport 0..1, the player's cart), w = sharp radius.
+    public static readonly System.Collections.Generic.Dictionary<Camera, Vector4> SpeedBlur =
+        new System.Collections.Generic.Dictionary<Camera, Vector4>();
+    /// Per-camera hit flash (rgb, amount), e.g. when a player loses carts.
+    public static readonly System.Collections.Generic.Dictionary<Camera, Vector4> HitFlash =
+        new System.Collections.Generic.Dictionary<Camera, Vector4>();
 
     public override void Create()
     {
@@ -36,12 +46,29 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
         var maskShader = Shader.Find("Hidden/MarmartFX/ExcludeMask");
         if (maskShader != null && m_MaskMaterial == null) m_MaskMaterial = CoreUtils.CreateEngineMaterial(maskShader);
         m_Overlay = new OverlayPass { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing };
+        var blurShader = Shader.Find("Hidden/MarmartFX/SpeedBlur");
+        if (blurShader != null && m_SpeedBlurMaterial == null) m_SpeedBlurMaterial = CoreUtils.CreateEngineMaterial(blurShader);
+        m_SpeedBlur = new SpeedBlurPass { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing };
     }
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
         var camType = renderingData.cameraData.cameraType;
         if (camType == CameraType.Preview || camType == CameraType.Reflection) return;
+        if (m_SpeedBlurMaterial == null && (SpeedBlur.Count > 0 || HitFlash.Count > 0))
+        {
+            var bs = Shader.Find("Hidden/MarmartFX/SpeedBlur");
+            if (bs != null) m_SpeedBlurMaterial = CoreUtils.CreateEngineMaterial(bs);
+        }
+        // Speed blur first so the overlay (player outline, trails, sparks) stays sharp on top of it.
+        var cam = renderingData.cameraData.camera;
+        SpeedBlur.TryGetValue(cam, out var sb);
+        HitFlash.TryGetValue(cam, out var hf);
+        if (m_SpeedBlurMaterial != null && (sb.x > 0.0005f || hf.w > 0.001f))
+        {
+            m_SpeedBlur.Setup(m_SpeedBlurMaterial, sb, hf);
+            renderer.EnqueuePass(m_SpeedBlur);
+        }
         if (drawOverlay && m_Overlay != null) renderer.EnqueuePass(m_Overlay);
         if (m_Material == null) return;
         if (!renderingData.cameraData.postProcessEnabled) return;
@@ -60,6 +87,8 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
         m_Material = null;
         CoreUtils.Destroy(m_MaskMaterial);
         m_MaskMaterial = null;
+        CoreUtils.Destroy(m_SpeedBlurMaterial);
+        m_SpeedBlurMaterial = null;
     }
 
     class MarmartFXPass : ScriptableRenderPass
@@ -186,6 +215,48 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
                 });
             }
 
+            resourceData.cameraColor = destination;
+        }
+    }
+
+    /// Radial zoom blur around the player's cart: the scene stretches outward while boosting.
+    class SpeedBlurPass : ScriptableRenderPass
+    {
+        static readonly int s_Params = Shader.PropertyToID("_SpeedBlur");
+        static readonly int s_Flash = Shader.PropertyToID("_HitFlash");
+        Material m_Mat;
+        Vector4 m_Params, m_Flash;
+        class PassData { public TextureHandle source; public Material material; public Vector4 p, f; }
+
+        public void Setup(Material m, Vector4 p, Vector4 f) { m_Mat = m; m_Params = p; m_Flash = f; }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            if (m_Mat == null) return;
+            var resourceData = frameData.Get<UniversalResourceData>();
+            if (resourceData.isActiveTargetBackBuffer || !resourceData.activeColorTexture.IsValid()) return;
+            TextureHandle source = resourceData.activeColorTexture;
+            var desc = renderGraph.GetTextureDesc(source);
+            desc.name = "_MarmartFXSpeedBlur";
+            desc.clearBuffer = false;
+            desc.depthBufferBits = DepthBits.None;
+            desc.msaaSamples = MSAASamples.None;
+            TextureHandle destination = renderGraph.CreateTexture(desc);
+            using (var builder = renderGraph.AddRasterRenderPass<PassData>("MarmartFX Speed Blur", out var data, profilingSampler))
+            {
+                data.source = source;
+                data.material = m_Mat;
+                data.p = m_Params;
+                data.f = m_Flash;
+                builder.UseTexture(source);
+                builder.SetRenderAttachment(destination, 0);
+                builder.SetRenderFunc((PassData d, RasterGraphContext ctx) =>
+                {
+                    d.material.SetVector(s_Params, d.p);
+                    d.material.SetVector(s_Flash, d.f);
+                    Blitter.BlitTexture(ctx.cmd, d.source, new Vector4(1, 1, 0, 0), d.material, 0);
+                });
+            }
             resourceData.cameraColor = destination;
         }
     }

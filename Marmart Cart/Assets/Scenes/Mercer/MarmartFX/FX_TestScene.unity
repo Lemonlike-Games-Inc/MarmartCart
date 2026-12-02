@@ -221,7 +221,7 @@ PrefabInstance:
       objectReference: {fileID: 1183937345}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -1929,6 +1929,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectileProfile: {fileID: 11400000, guid: f490e1af1b3a4e448a400215d467984d, type: 2}
   lifecycleEventSystem: {fileID: 674537954}
+  runtimeSystem: {fileID: 0}
   poolRoot: {fileID: 79608705}
   logNeutralCompletions: 1
   totalCreatedActorCount: 0
@@ -1979,6 +1980,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectileProfile: {fileID: 11400000, guid: f490e1af1b3a4e448a400215d467984d, type: 2}
   lifecycleEventSystem: {fileID: 674537954}
+  runtimeSystem: {fileID: 0}
   poolRoot: {fileID: 81323289}
   logNeutralCompletions: 1
   totalCreatedActorCount: 0
@@ -3579,7 +3581,7 @@ PrefabInstance:
       objectReference: {fileID: 1470266598}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4061
+      value: 4064
       objectReference: {fileID: 0}
     - target: {fileID: 6864739253257595582, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3956,7 +3958,7 @@ PrefabInstance:
       objectReference: {fileID: 1104362353}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -6522,33 +6524,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   slots:
-  - enabled: 1
-    gameplayCamera: {fileID: 797802259}
-    bindingStatus: 1
-    boundPlayerRoot: {fileID: 0}
+  - boundPlayerRoot: {fileID: 0}
     hudWorldAnchor: {fileID: 0}
-    wasDirectlyRegistered: 0
-  - enabled: 1
-    gameplayCamera: {fileID: 797538519}
-    bindingStatus: 1
-    boundPlayerRoot: {fileID: 0}
+  - boundPlayerRoot: {fileID: 0}
     hudWorldAnchor: {fileID: 0}
-    wasDirectlyRegistered: 0
-  - enabled: 0
-    gameplayCamera: {fileID: 1531898269}
-    bindingStatus: 1
-    boundPlayerRoot: {fileID: 0}
+  - boundPlayerRoot: {fileID: 0}
     hudWorldAnchor: {fileID: 0}
-    wasDirectlyRegistered: 0
-  - enabled: 0
-    gameplayCamera: {fileID: 300062270}
-    bindingStatus: 1
-    boundPlayerRoot: {fileID: 0}
+  - boundPlayerRoot: {fileID: 0}
     hudWorldAnchor: {fileID: 0}
-    wasDirectlyRegistered: 0
-  enableTagBindingFallback: 1
-  hudAnchorName: HUDWorldAnchor
-  bindingRetryInterval: 0.5
   logSuccessfulBindings: 0
 --- !u!224 &261547858
 RectTransform:
@@ -6616,7 +6599,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lifecycleEventSystem: {fileID: 674537954}
   runtimeSystem: {fileID: 874786258}
-  iceProfile: {fileID: 11400000, guid: 65d73a709be4b7a44a7af99035558793, type: 2}
   logStateChanges: 1
   playerStates:
   - TargetPlayerIndex: 0
@@ -6629,6 +6611,7 @@ MonoBehaviour:
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
     TargetCartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     AppliedFromGroundHazard: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -6644,6 +6627,7 @@ MonoBehaviour:
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
     TargetCartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     AppliedFromGroundHazard: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -6659,6 +6643,7 @@ MonoBehaviour:
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
     TargetCartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     AppliedFromGroundHazard: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -6674,6 +6659,7 @@ MonoBehaviour:
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
     TargetCartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     AppliedFromGroundHazard: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -7192,8 +7178,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 300062265}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
-  m_LocalPosition: {x: 4.0128784, y: -22.140759, z: 48.58844}
+  m_LocalRotation: {x: 0.0560187, y: 0.9430295, z: -0.20906459, w: 0.25268406}
+  m_LocalPosition: {x: -36.631165, y: -22.140734, z: 25.85907}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -10411,7 +10397,7 @@ PrefabInstance:
       objectReference: {fileID: 651820438}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -10738,7 +10724,7 @@ PrefabInstance:
       objectReference: {fileID: 1337788342}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -12101,7 +12087,7 @@ PrefabInstance:
       objectReference: {fileID: 1522461263}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -14143,7 +14129,7 @@ PrefabInstance:
       objectReference: {fileID: 1295486369}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -17174,7 +17160,7 @@ MonoBehaviour:
     Completion:
       ShotVersion: 0
       PatternEntryIndex: 0
-      PowerupId: 0
+      Item: {fileID: 0}
       OwnerPlayerIndex: 0
       Reason: 0
       Position: {x: 0, y: 0, z: 0}
@@ -18354,6 +18340,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   profile: {fileID: 11400000, guid: d1922b80c3c3a79428ae71472cd5f93c, type: 2}
+  roundProfiles:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   cartRestockSpawner: {fileID: 2056198977}
   zones:
   - {fileID: 1015579262}
@@ -18574,7 +18564,7 @@ MonoBehaviour:
   effectEventCount: 0
   lastReservedEffectInstanceId: 0
   lastActivation:
-    PowerupId: 0
+    Item: {fileID: 0}
     Mode: 0
     ActivationVersion: 0
     OwnerPlayerIndex: 0
@@ -18588,7 +18578,7 @@ MonoBehaviour:
     Completion:
       ShotVersion: 0
       PatternEntryIndex: 0
-      PowerupId: 0
+      Item: {fileID: 0}
       OwnerPlayerIndex: 0
       Reason: 0
       Position: {x: 0, y: 0, z: 0}
@@ -18604,7 +18594,7 @@ MonoBehaviour:
     OccurredAtUnscaledTime: 0
   lastEffectEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -19877,8 +19867,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifecycleEventSystem: {fileID: 674537954}
-  filterByPowerupId: 1
-  powerupId: 2
+  filterByItem: 1
+  item: {fileID: 0}
+  alsoAcceptItems: []
   filterEffectsByEffectId: 0
   effectId: 3
   onActivated:
@@ -19936,7 +19927,7 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   lastActivation:
-    PowerupId: 0
+    Item: {fileID: 0}
     Mode: 0
     ActivationVersion: 0
     OwnerPlayerIndex: 0
@@ -19950,7 +19941,7 @@ MonoBehaviour:
     Completion:
       ShotVersion: 0
       PatternEntryIndex: 0
-      PowerupId: 0
+      Item: {fileID: 0}
       OwnerPlayerIndex: 0
       Reason: 0
       Position: {x: 0, y: 0, z: 0}
@@ -19966,7 +19957,7 @@ MonoBehaviour:
     OccurredAtUnscaledTime: 0
   lastEffectEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -20282,7 +20273,7 @@ PrefabInstance:
       objectReference: {fileID: 821617226}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -22359,10 +22350,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: -100
-  far clip plane: 1000
+  far clip plane: 300
   field of view: 30
   orthographic: 1
-  orthographic size: 14
+  orthographic size: 12
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -22386,8 +22377,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797538514}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.39044836, y: 0.346829, z: -0.16172901, w: 0.83731925}
-  m_LocalPosition: {x: -69.86388, y: -24.769745, z: 95.26581}
+  m_LocalRotation: {x: 0.10821971, y: -0.84549725, z: 0.18744212, w: 0.48814797}
+  m_LocalPosition: {x: -59.190536, y: -23.140772, z: 65.94287}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -22485,7 +22476,7 @@ Camera:
   far clip plane: 300
   field of view: 30
   orthographic: 1
-  orthographic size: 12
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -22509,8 +22500,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797802257}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
-  m_LocalPosition: {x: 4.012863, y: -23.14075, z: 48.58844}
+  m_LocalRotation: {x: 0.20906462, y: -0.25268397, z: 0.056018688, w: 0.9430295}
+  m_LocalPosition: {x: -18.38655, y: -22.140713, z: 87.61255}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -22665,8 +22656,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifecycleEventSystem: {fileID: 674537954}
-  filterByPowerupId: 1
-  powerupId: 1
+  filterByItem: 1
+  item: {fileID: 0}
+  alsoAcceptItems: []
   filterEffectsByEffectId: 0
   effectId: 1
   onActivated:
@@ -22700,7 +22692,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   lastActivation:
-    PowerupId: 0
+    Item: {fileID: 0}
     Mode: 0
     ActivationVersion: 0
     OwnerPlayerIndex: 0
@@ -22714,7 +22706,7 @@ MonoBehaviour:
     Completion:
       ShotVersion: 0
       PatternEntryIndex: 0
-      PowerupId: 0
+      Item: {fileID: 0}
       OwnerPlayerIndex: 0
       Reason: 0
       Position: {x: 0, y: 0, z: 0}
@@ -22730,7 +22722,7 @@ MonoBehaviour:
     OccurredAtUnscaledTime: 0
   lastEffectEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -22850,7 +22842,7 @@ PrefabInstance:
       objectReference: {fileID: 1599869592}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -23778,7 +23770,6 @@ MonoBehaviour:
     gameplayCamera: {fileID: 0}
     active: 0
     normalizedRect:
-      serializedVersion: 2
       x: 0
       y: 0
       width: 0
@@ -23790,7 +23781,6 @@ MonoBehaviour:
     gameplayCamera: {fileID: 0}
     active: 0
     normalizedRect:
-      serializedVersion: 2
       x: 0
       y: 0
       width: 0
@@ -23802,7 +23792,6 @@ MonoBehaviour:
     gameplayCamera: {fileID: 0}
     active: 0
     normalizedRect:
-      serializedVersion: 2
       x: 0
       y: 0
       width: 0
@@ -23814,7 +23803,6 @@ MonoBehaviour:
     gameplayCamera: {fileID: 0}
     active: 0
     normalizedRect:
-      serializedVersion: 2
       x: 0
       y: 0
       width: 0
@@ -23822,6 +23810,9 @@ MonoBehaviour:
     viewportRoot: {fileID: 0}
     fullscreenEffectRoot: {fileID: 0}
     hudRoot: {fileID: 0}
+  generatedRoot: {fileID: 0}
+  ownedCanvas: {fileID: 0}
+  bindingWarningLogged: 0
 --- !u!1001 &841717665
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24401,6 +24392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameTimeManager: {fileID: 1773933216}
+  itemLibrary: {fileID: 0}
   allowUseWhenGameTimeManagerIsMissing: 1
   matchPlaying: 0
   registeredPlayerCount: 0
@@ -27800,10 +27792,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useCullingMasks: 0
-  hudSystem: {fileID: 261547857}
   stateSystem: {fileID: 418111801}
   profile: {fileID: 11400000, guid: 64942dae9bb297d4993c585e716e313b, type: 2}
-  configuredPlayerCount: 2
+  viewPlayerCount: 2
   drawingEnabled: 1
   resultsMode: 0
 --- !u!1001 &1102587847
@@ -138998,7 +138989,7 @@ PrefabInstance:
       objectReference: {fileID: 1151204718}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -143011,7 +143002,7 @@ PrefabInstance:
       objectReference: {fileID: 795430486}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -143847,7 +143838,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   runtimeSystem: {fileID: 874786258}
   lifecycleEventSystem: {fileID: 674537954}
-  colaProfile: {fileID: 11400000, guid: 0ddcedac9f5ec4d42bd03ffad11e7b9f, type: 2}
   logStateChanges: 1
   logActivationFailures: 1
   playerStates:
@@ -143858,6 +143848,7 @@ MonoBehaviour:
     ActivationVersion: 0
     PlayerController: {fileID: 0}
     CartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     BlocksOtherPowerupUse: 0
     FixedTargetSpeed: 0
     DurationSeconds: 0
@@ -143870,6 +143861,7 @@ MonoBehaviour:
     ActivationVersion: 0
     PlayerController: {fileID: 0}
     CartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     BlocksOtherPowerupUse: 0
     FixedTargetSpeed: 0
     DurationSeconds: 0
@@ -143882,6 +143874,7 @@ MonoBehaviour:
     ActivationVersion: 0
     PlayerController: {fileID: 0}
     CartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     BlocksOtherPowerupUse: 0
     FixedTargetSpeed: 0
     DurationSeconds: 0
@@ -143894,6 +143887,7 @@ MonoBehaviour:
     ActivationVersion: 0
     PlayerController: {fileID: 0}
     CartControl: {fileID: 0}
+    SourceItem: {fileID: 0}
     BlocksOtherPowerupUse: 0
     FixedTargetSpeed: 0
     DurationSeconds: 0
@@ -145305,7 +145299,7 @@ MonoBehaviour:
   droppedImpactCount: 0
   lastFreezeEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -146451,7 +146445,7 @@ PrefabInstance:
       objectReference: {fileID: 1767673496}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -147519,6 +147513,7 @@ MonoBehaviour:
   useCullingMasks: 0
   hudSystem: {fileID: 261547857}
   profile: {fileID: 11400000, guid: 56f0da379fee4f749ac8b0ce235e5567, type: 2}
+  playerIdentity: {fileID: 0}
   drawingEnabled: 1
   skipWhenOwnerBehindCamera: 1
 --- !u!43 &1522461263
@@ -148116,8 +148111,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1531898264}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.1082198, y: 0.8454972, z: -0.1874422, w: -0.48814803}
-  m_LocalPosition: {x: -59.190575, y: -22.140764, z: 65.94287}
+  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
+  m_LocalPosition: {x: 4.0128784, y: -22.140759, z: 48.58844}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -148597,30 +148592,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   runtimeSystem: {fileID: 874786258}
   viewportCanvasSystem: {fileID: 832333665}
-  hudProfile: {fileID: 11400000, guid: 6d7e630dfd1e0204b86e966748b3fd90, type: 2}
+  profile: {fileID: 11400000, guid: 6d7e630dfd1e0204b86e966748b3fd90, type: 2}
   bindingRetryInterval: 0.1
   logMissingIconAssignments: 1
-  slotDiagnostics:
-  - PlayerIndex: 1
-    PlayerBound: 0
-    HasStoredPowerup: 0
-    StoredPowerup: 0
-    Visible: 0
-  - PlayerIndex: 2
-    PlayerBound: 0
-    HasStoredPowerup: 0
-    StoredPowerup: 0
-    Visible: 0
-  - PlayerIndex: 3
-    PlayerBound: 0
-    HasStoredPowerup: 0
-    StoredPowerup: 0
-    Visible: 0
-  - PlayerIndex: 4
-    PlayerBound: 0
-    HasStoredPowerup: 0
-    StoredPowerup: 0
-    Visible: 0
 --- !u!1 &1563801855
 GameObject:
   m_ObjectHideFlags: 0
@@ -151508,7 +151482,7 @@ MonoBehaviour:
   states:
   - PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -151526,10 +151500,12 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
   - PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -151547,10 +151523,12 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
   - PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -151568,10 +151546,12 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
   - PlayerIndex: 0
     Visible: 0
-    PowerupId: 0
+    Item: {fileID: 0}
     RawAimInput: {x: 0, y: 0}
     RawAimMagnitude: 0
     AdjustedAimMagnitude: 0
@@ -151589,6 +151569,8 @@ MonoBehaviour:
     FlightDuration: 0
     ArcHeight: 0
     ImpactPreviewRadius: 0
+    ConeLength: 0
+    ConeAngleDegrees: 0
     Revision: 0
 --- !u!1001 &1650387363
 PrefabInstance:
@@ -152554,7 +152536,7 @@ PrefabInstance:
       objectReference: {fileID: 717485894}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -152840,7 +152822,7 @@ MonoBehaviour:
   droppedVisualCount: 0
   lastEffectEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -153202,7 +153184,7 @@ PrefabInstance:
       objectReference: {fileID: 1597534568}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -153563,7 +153545,7 @@ PrefabInstance:
       objectReference: {fileID: 831267691}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -157043,6 +157025,7 @@ MonoBehaviour:
   pauseWorldDuringPreGame: 1
   pauseWorldDuringPostGame: 0
   sessionState: 0
+  matchStartTakenOver: 0
   cameraManager: {fileID: 1653367397}
   musicManager: {fileID: 11400000, guid: 370ec8eaf8ad6fd469325ba6c5e2850f, type: 2}
 --- !u!114 &1773933217
@@ -157135,10 +157118,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d0aa7362ce3fc343b6430f774b52367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  listenForSceneReload: 1
   listenForPlayerTeleport: 1
   listenForReturnToMenu: 1
-  restoreTimeScaleBeforeSceneLoad: 1
   playerInputManager: {fileID: 447031817}
   p1TeleportPoint: {fileID: 1868063542}
   p2TeleportPoint: {fileID: 147579080}
@@ -158102,8 +158083,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useCullingMasks: 0
   hudSystem: {fileID: 261547857}
-  playerColorProfile: {fileID: 11400000, guid: 56f0da379fee4f749ac8b0ce235e5567, type: 2}
   markerProfile: {fileID: 11400000, guid: 0e61dca3ef271124da3e9c6f36615146, type: 2}
+  playerIdentity: {fileID: 0}
   drawingEnabled: 1
 --- !u!1001 &1829825946
 PrefabInstance:
@@ -158861,7 +158842,7 @@ PrefabInstance:
       objectReference: {fileID: 1615820587}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -159368,7 +159349,7 @@ PrefabInstance:
       objectReference: {fileID: 1787865074}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -161625,7 +161606,7 @@ PrefabInstance:
       objectReference: {fileID: 1717822714}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -161901,8 +161882,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifecycleEventSystem: {fileID: 674537954}
-  filterByPowerupId: 1
-  powerupId: 0
+  filterByItem: 1
+  item: {fileID: 0}
+  alsoAcceptItems: []
   filterEffectsByEffectId: 0
   effectId: 0
   onActivated:
@@ -161948,7 +161930,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   lastActivation:
-    PowerupId: 0
+    Item: {fileID: 0}
     Mode: 0
     ActivationVersion: 0
     OwnerPlayerIndex: 0
@@ -161962,7 +161944,7 @@ MonoBehaviour:
     Completion:
       ShotVersion: 0
       PatternEntryIndex: 0
-      PowerupId: 0
+      Item: {fileID: 0}
       OwnerPlayerIndex: 0
       Reason: 0
       Position: {x: 0, y: 0, z: 0}
@@ -161978,7 +161960,7 @@ MonoBehaviour:
     OccurredAtUnscaledTime: 0
   lastEffectEvent:
     EffectId: 0
-    SourcePowerupId: 0
+    SourceItem: {fileID: 0}
     Phase: 0
     EndReason: 0
     ActivationVersion: 0
@@ -162098,7 +162080,7 @@ PrefabInstance:
       objectReference: {fileID: 643917466}
     - target: {fileID: 6287979600128673227, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: m_VersionIndex
-      value: 4391
+      value: 4394
       objectReference: {fileID: 0}
     - target: {fileID: 6471618177495573124, guid: 5ab2dd6a40a9de444865b29eb43285de, type: 3}
       propertyPath: disappearTime
@@ -162700,11 +162682,7 @@ MonoBehaviour:
   modeProfile: {fileID: 11400000, guid: 793853a061774574492a47e348c94070, type: 2}
   playerInputManager: {fileID: 447031817}
   cameraManager: {fileID: 1653367397}
-  playerWorldHUDSystem: {fileID: 261547857}
-  playerWorldHUDRenderer: {fileID: 610152314}
-  otherPlayerPointerRenderer: {fileID: 1521505816}
-  otherPlayerVisibleMarkerRenderer: {fileID: 1829110474}
-  matchViewportOverlayRenderer: {fileID: 1098845340}
+  playerViewService: {fileID: 0}
   configuredMode: 0
   configuredPlayerCount: 0
   configured: 0
@@ -163499,6 +163477,7 @@ MonoBehaviour:
   spawnArea: {fileID: 2056198978}
   randomizeYaw: 1
   isSpawning: 0
+  lastAuthoredBudget: 0
   lastRequestedBudget: 0
   lastSpawnedCount: 0
   lastUnreleasedBudget: 0
@@ -164526,6 +164505,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectileProfile: {fileID: 11400000, guid: f490e1af1b3a4e448a400215d467984d, type: 2}
   lifecycleEventSystem: {fileID: 674537954}
+  runtimeSystem: {fileID: 0}
   poolRoot: {fileID: 2093745206}
   logNeutralCompletions: 1
   totalCreatedActorCount: 0
@@ -165098,7 +165078,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lifecycleEventSystem: {fileID: 674537954}
   runtimeSystem: {fileID: 874786258}
-  tomatoProfile: {fileID: 11400000, guid: 8dc036d4cf1971f4a8941e47a41dae03, type: 2}
   logStateChanges: 1
   playerStates:
   - TargetPlayerIndex: 0
@@ -165110,6 +165089,7 @@ MonoBehaviour:
     SourcePlayerIndex: 0
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
+    SourceItem: {fileID: 0}
     SplashCount: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -165124,6 +165104,7 @@ MonoBehaviour:
     SourcePlayerIndex: 0
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
+    SourceItem: {fileID: 0}
     SplashCount: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -165138,6 +165119,7 @@ MonoBehaviour:
     SourcePlayerIndex: 0
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
+    SourceItem: {fileID: 0}
     SplashCount: 0
     DurationSeconds: 0
     StartedAtTime: 0
@@ -165152,6 +165134,7 @@ MonoBehaviour:
     SourcePlayerIndex: 0
     SourceController: {fileID: 0}
     TargetController: {fileID: 0}
+    SourceItem: {fileID: 0}
     SplashCount: 0
     DurationSeconds: 0
     StartedAtTime: 0

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4ffbc15165d1c74badd4f036a8763ce, type: 3}
   m_Name: MarmartFX_VFX
   m_EditorClassIdentifier: 
+  debugLog: 0
   playerColors:
   - {r: 0.30113026, g: 0.64359224, b: 0.9528302, a: 1}
   - {r: 0.8392157, g: 0.36862743, b: 0.37747955, a: 1}
@@ -35,13 +36,17 @@ MonoBehaviour:
     spinSpeed: 10
     popInTime: 0.12
     hitBurst: 1
-    shelfShake: 1
+    spawnFromProductSpots: 1
+    lyingRatio: 0.6
+    lowUnitCartRatio: 1.8
+    shelfShake: 0
     shakeDistance: 0.12
     shakeAngle: 6
     shakeTime: 0.6
     shakeFrequency: 7
     shakeSquash: 0.18
     shakeHop: 0.15
+    shakeCooldown: 2
     itemLayer: 0
     density: 40
     massRange: {x: 0.05, y: 0.4}
@@ -132,6 +137,7 @@ MonoBehaviour:
     bubbleObjectName: Fresnel Sphere Outline
   lights:
     enabled: 1
+    flickeringLamps: 1
     seed: 7
     mainLightScale: 0.02
     ambientScale: 0.1
@@ -142,6 +148,8 @@ MonoBehaviour:
     lightSoftness: 1
     lampBrightness: 2.5
     lampsAsMask: 1
+    disableOtherLights: 1
+    specialLightGain: 1
     darkLevel: 0.18
     maskGain: 2
     maskTint: 0.55
@@ -149,6 +157,15 @@ MonoBehaviour:
     lightMaskScale: 6
     lightMaskSpeed: 0.05
     groundLayer: 6
+    followMatchFlow: 1
+    offLevel: 0
+    unzonedLevel: 0.03
+    warningLevel: 0.6
+    warningBlinkRate: 1.5
+    fadeOnSpeed: 3
+    fadeOffSpeed: 1.2
+    startupFlicker: 0.6
+    arenaPadding: 4
     flickerInterval: {x: 2, y: 9}
     flickerDuration: {x: 0.15, y: 1.1}
     tubeHeight: 5.95
@@ -160,15 +177,7 @@ MonoBehaviour:
     spotPatternScale: 4
     spotDrift: 2
     spotFlickerChance: 0.681
-    followMatchFlow: 1
-    offLevel: 0
-    unzonedLevel: 0.03
-    warningLevel: 0.6
-    warningBlinkRate: 1.5
-    fadeOnSpeed: 3
-    fadeOffSpeed: 1.2
-    startupFlicker: 0.6
-    arenaPadding: 4
+    spotsUseZoneColor: 1
     zones:
     - key: Cold Storage
       color: {r: 0.55, g: 0.78, b: 1, a: 1}
@@ -248,3 +257,43 @@ MonoBehaviour:
       spotCount: 0
       spotColors:
       - {r: 1, g: 1, b: 1, a: 1}
+  juice:
+    collisionFx: 1
+    collisionMinSpeed: 4
+    collisionBurst: 28
+    collisionBurstSpeed: 8
+    collisionBurstSize: 0.7
+    collisionRingSize: 3
+    collisionFlashSize: 3.5
+    collisionShake: 0.7
+    lossFx: 1
+    lossFlashColor: {r: 1, g: 0.22, b: 0.18, a: 1}
+    lossFlashStrength: 0.5
+    lossFlashTime: 0.4
+    lossBlur: 0.2
+    shakeMaxOffset: 0.7
+    shakeMaxAngle: 2.5
+    shakeFrequency: 22
+    shakeDecay: 2.2
+    boostFx: 1
+    boostStartBurst: 18
+    boostSparkRate: 45
+    boostSparkSize: 0.35
+    boostIntensity: 3
+    boostCamera: 1
+    boostFovKick: 9
+    boostFovIn: 6
+    boostFovOut: 3
+    boostStartShake: 0.25
+    boostHoldShake: 0.08
+    boostBlur: 0.0481
+    boostBlurSharpRadius: 0.197
+    driftSparks: 1
+    driftSparkRate: 70
+    driftSparkSize: 0.22
+    driftSparkSpeed: 5
+    driftTierTimes: {x: 0.8, y: 1.8}
+    driftTier1: {r: 1, g: 0.85, b: 0.35, a: 1}
+    driftTier2: {r: 1, g: 0.45, b: 0.1, a: 1}
+    driftTier3PlayerColor: 1
+    driftIntensity: 3.5

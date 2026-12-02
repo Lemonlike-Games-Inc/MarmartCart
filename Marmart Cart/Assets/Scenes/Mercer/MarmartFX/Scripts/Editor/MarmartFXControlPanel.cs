@@ -23,15 +23,11 @@ public class MarmartFXControlPanel : EditorWindow
     const string OpenMarker = MarmartFXSetup.Root + "/AUTO_PANEL.txt";
 
     static readonly string[] SectionNames = { "当前版本参数", "超市灯光", "特效 VFX", "工具" };
-    static readonly string[] VFXTabs = { "撞货架掉落", "加速轨迹", "玩家高亮", "吃到新车", "玩家颜色", "商品泡泡", "灯光变化" };
-    static readonly string[] VFXProps = { "spill", "trail", "highlight", "eat", "playerColors", "bubble", "lights" };
 
     int m_Section;
     Vector2 m_Scroll;
     SerializedObject m_StyleSO;
     SerializedObject m_LightSO;
-    SerializedObject m_VFXSO;
-    int m_VFXTab;
     List<Material> m_Materials;
 
     static MarmartFXControlPanel()
@@ -190,46 +186,11 @@ public class MarmartFXControlPanel : EditorWindow
         }
     }
 
-    void DrawVFX()
+    static void DrawVFX()
     {
-        var settings = MarmartFXSetup.GetOrCreateVFXSettings();
-        if (m_VFXSO == null || m_VFXSO.targetObject != settings) m_VFXSO = new SerializedObject(settings);
-        m_VFXSO.Update();
-
-        bool inScene = Object.FindObjectsByType<MarmartFXPlayerFX>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0;
-        if (!inScene)
-        {
-            EditorGUILayout.HelpBox("FX_TestScene 里还没有特效物体。", MessageType.Info);
-            if (InTestScene && GUILayout.Button("把特效加入 FX_TestScene", GUILayout.Height(26))) MarmartFXSetup.VFXMenu();
-        }
-        EditorGUILayout.HelpBox("参数保存在 MarmartFX/Settings/MarmartFX_VFX.asset，Play 模式里改也会保留。每种效果都可以单独开关、换样式。", MessageType.None);
-
-        m_VFXTab = GUILayout.SelectionGrid(m_VFXTab, VFXTabs, 3, GUILayout.Height(48));
-        EditorGUILayout.Space(4);
-        var prop = m_VFXSO.FindProperty(VFXProps[m_VFXTab]);
-        if (prop != null)
-        {
-            if (prop.isArray && prop.propertyType != SerializedPropertyType.String)
-            {
-                for (int i = 0; i < prop.arraySize; i++)
-                    EditorGUILayout.PropertyField(prop.GetArrayElementAtIndex(i), new GUIContent("玩家 " + (i + 1)));
-            }
-            else
-            {
-                var it = prop.Copy();
-                var end = prop.GetEndProperty();
-                bool enter = true;
-                while (it.NextVisible(enter) && !SerializedProperty.EqualContents(it, end))
-                {
-                    enter = false;
-                    EditorGUILayout.PropertyField(it, true);
-                }
-            }
-        }
-        if (m_VFXSO.ApplyModifiedProperties()) EditorUtility.SetDirty(settings);
-
-        if (Application.isPlaying && m_VFXTab == 0 && GUILayout.Button("清空所有掉落物", GUILayout.Height(24)))
-            foreach (var sp in Object.FindObjectsByType<MarmartFXShelfSpill>(FindObjectsSortMode.None)) sp.ClearAll();
+        EditorGUILayout.Space(6);
+        EditorGUILayout.HelpBox("所有玩法特效（掉落、轨迹、高亮、吃车、泡泡、超市灯光、撞车/加速/漂移、闪烁的灯）的开关和参数都在「特效面板」里。", MessageType.None);
+        if (GUILayout.Button("打开特效面板 (Ctrl+Shift+K)", GUILayout.Height(30))) MarmartFXEffectsPanel.Open();
     }
 
     void DrawTools(MarmartFXStylePreset style)
