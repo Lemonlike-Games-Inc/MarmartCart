@@ -613,17 +613,6 @@ public class ChainedCartManager : MonoBehaviour, ISpawnerHoldable
 
     public void SetCartTeamColor()
     {
-        if (cartRenderer == null) return;
-
-        Material[] materials = cartRenderer.materials;
-
-        if (teamColorMaterialIndex < 0 ||
-            teamColorMaterialIndex >= materials.Length ||
-            materials[teamColorMaterialIndex] == null)
-        {
-            return;
-        }
-
         Color targetColor = defaultColor;
 
         if (isCollectedByPlayer)
@@ -634,6 +623,32 @@ public class ChainedCartManager : MonoBehaviour, ISpawnerHoldable
             {
                 targetColor = playerTeamColors[playerIndex];
             }
+        }
+
+        ApplyTeamColor(targetColor);
+    }
+
+    /// <summary>
+    /// Paints the team-colour slot with a colour that belongs to no player,
+    /// for a cart owned by a scripted chain (the tutorial dummy). The next
+    /// ownership change repaints the cart by the normal rules.
+    /// </summary>
+    public void SetCustomTeamColor(Color color)
+    {
+        ApplyTeamColor(color);
+    }
+
+    private void ApplyTeamColor(Color targetColor)
+    {
+        if (cartRenderer == null) return;
+
+        Material[] materials = cartRenderer.materials;
+
+        if (teamColorMaterialIndex < 0 ||
+            teamColorMaterialIndex >= materials.Length ||
+            materials[teamColorMaterialIndex] == null)
+        {
+            return;
         }
 
         materials[teamColorMaterialIndex].color = targetColor;

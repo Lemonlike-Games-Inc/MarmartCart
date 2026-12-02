@@ -7,7 +7,7 @@ using UnityEngine.Serialization;
 /// Owns the player's cart chain, distance-path following, cart creation/removal,
 /// stall vulnerability, owned-follower topology, and MoveBackward handoff.
 /// </summary>
-public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource
+public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartChainOwner
 {
     #region Distance Path
 

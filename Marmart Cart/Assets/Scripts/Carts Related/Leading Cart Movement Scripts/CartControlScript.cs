@@ -3,6 +3,20 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 using UnityEngine.Serialization;
 
+/// <summary>Leading cart controls that another system can lock for a while (CartControlScript.AddControlLock).</summary>
+[System.Flags]
+public enum CartControlPart
+{
+    None = 0,
+    Drift = 1 << 0,
+    Speedup = 1 << 1,
+
+    /// <summary>The cart stops driving itself and ignores steering, drift and speedup.</summary>
+    Drive = 1 << 2,
+
+    All = Drift | Speedup | Drive
+}
+
 /// <summary>
 /// Central input/state gateway for the leading cart.
 /// Reads the assigned player's Input System actions and exposes movement state/events.
@@ -19,7 +33,11 @@ public class CartControlScript : MonoBehaviour
     private Vector3 _input;
 
     public Vector3 desiredDirection { get; private set; }
-    public Vector2 MoveInput => powerupFrozen ? Vector2.zero : _inputVector;
+    public Vector2 MoveInput => powerupFrozen || IsDriveLocked ? Vector2.zero : _inputVector;
+
+    /// <summary>The device this cart reads (gamepad or keyboard), or null before input is initialized.</summary>
+    public InputDevice PairedDevice =>
+        user.valid && user.pairedDevices.Count > 0 ? user.pairedDevices[0] : null;
 
     #endregion
 
@@ -54,7 +72,7 @@ public class CartControlScript : MonoBehaviour
 
     public float GetSteerInput()
     {
-        if (powerupFrozen) return 0f;
+        if (powerupFrozen || IsDriveLocked) return 0f;
         if (Mathf.Abs(_inputVector.x) < steerDeadzone) return 0f;
         return Mathf.Clamp(_inputVector.x, -1f, 1f);
     }
@@ -638,7 +656,7 @@ public class CartControlScript : MonoBehaviour
     private void GatherInput()
     {
         _input = new Vector3(_inputVector.x, 0f, _inputVector.y);
-        desiredDirection = controllable ? _input.ToIso() : Vector3.zero;
+        desiredDirection = controllable && !IsDriveLocked ? _input.ToIso() : Vector3.zero;
     }
 
     public void CleanupInput()
@@ -852,6 +870,7 @@ public class CartControlScript : MonoBehaviour
     public bool CanDrift()
     {
         return allowDrift &&
+               (lockedControls & (CartControlPart.Drift | CartControlPart.Drive)) == 0 &&
                !powerupFrozen &&
                !colaMentosBoostActive;
     }
@@ -998,6 +1017,7 @@ public class CartControlScript : MonoBehaviour
     public bool CanSpeedingUp()
     {
         return canSpeedup &&
+               (lockedControls & (CartControlPart.Speedup | CartControlPart.Drive)) == 0 &&
                !powerupFrozen &&
                !colaMentosBoostActive;
     }
@@ -1016,6 +1036,86 @@ public class CartControlScript : MonoBehaviour
     {
         canSpeedup = false;
         StopSpeedupInput();
+    }
+
+    #endregion
+
+    #region Control Locks
+
+    // Separate from the Allow/Disallow permissions above, which Stall and
+    // Checkout save and restore. A control is locked while any request holds it.
+    private struct ControlLockRequest
+    {
+        public int Handle;
+        public CartControlPart Parts;
+    }
+
+    private readonly System.Collections.Generic.List<ControlLockRequest> controlLockRequests =
+        new System.Collections.Generic.List<ControlLockRequest>(2);
+
+    private int lastControlLockHandle;
+    private CartControlPart lockedControls;
+
+    public CartControlPart LockedControls => lockedControls;
+
+    /// <summary>True while a Drive lock holds the cart: the wheels stop driving and input reads as none.</summary>
+    public bool IsDriveLocked => (lockedControls & CartControlPart.Drive) != 0;
+
+    /// <summary>Locks these controls until the request is removed. Returns a handle; 0 means nothing was added.</summary>
+    public int AddControlLock(CartControlPart parts)
+    {
+        parts &= CartControlPart.All;
+        if (parts == CartControlPart.None) return 0;
+
+        lastControlLockHandle++;
+        if (lastControlLockHandle <= 0) lastControlLockHandle = 1;
+
+        controlLockRequests.Add(new ControlLockRequest { Handle = lastControlLockHandle, Parts = parts });
+        RecalculateControlLocks();
+        return lastControlLockHandle;
+    }
+
+    /// <summary>Changes which controls an existing request locks.</summary>
+    public void SetControlLock(int handle, CartControlPart parts)
+    {
+        if (handle == 0) return;
+
+        for (int i = 0; i < controlLockRequests.Count; i++)
+        {
+            if (controlLockRequests[i].Handle != handle) continue;
+
+            ControlLockRequest request = controlLockRequests[i];
+            request.Parts = parts & CartControlPart.All;
+            controlLockRequests[i] = request;
+            RecalculateControlLocks();
+            return;
+        }
+    }
+
+    public void RemoveControlLock(int handle)
+    {
+        if (handle == 0) return;
+
+        for (int i = controlLockRequests.Count - 1; i >= 0; i--)
+        {
+            if (controlLockRequests[i].Handle != handle) continue;
+
+            controlLockRequests.RemoveAt(i);
+            RecalculateControlLocks();
+            return;
+        }
+    }
+
+    private void RecalculateControlLocks()
+    {
+        CartControlPart locked = CartControlPart.None;
+
+        for (int i = 0; i < controlLockRequests.Count; i++) locked |= controlLockRequests[i].Parts;
+
+        lockedControls = locked;
+
+        if ((locked & (CartControlPart.Drift | CartControlPart.Drive)) != 0) isDriftHeld = false;
+        if ((locked & (CartControlPart.Speedup | CartControlPart.Drive)) != 0) StopSpeedupInput();
     }
 
     #endregion

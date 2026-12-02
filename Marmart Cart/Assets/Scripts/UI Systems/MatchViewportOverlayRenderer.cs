@@ -170,7 +170,11 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
             return;
         }
 
-        if (!PlayerHudVisibility.IsShown(localPlayerIndex)) return;
+        bool showDividers = PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.ViewDividers);
+        bool showTimer = !resultsMode && PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.Timer);
+        bool showLeaderboard = PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.Leaderboard);
+
+        if (!showDividers && !showTimer && !showLeaderboard) return;
 
         viewPlayerCount = HudShapes.ViewCount();
         drawScale = profile.GetMasterScale(viewPlayerCount) * HudShapes.Scale();
@@ -189,11 +193,16 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
         UpdateCachedTimerText();
         UpdateLeaderboardPresentation();
 
-        DrawViewportDividers(
-            cam,
-            renderDepth,
-            HudShapes.OnTopPass(localPlayerIndex)
-        );
+        if (showDividers)
+        {
+            DrawViewportDividers(
+                cam,
+                renderDepth,
+                HudShapes.OnTopPass(localPlayerIndex)
+            );
+        }
+
+        if (!showTimer && !showLeaderboard) return;
 
         if (!HudShapes.TryGetDarknessPass(localPlayerIndex, DarknessHudElement.TimerAndLeaderboard, out RenderPassEvent pass))
         {
@@ -204,7 +213,7 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
         {
             HudShapes.ApplyHudDrawState();
 
-            if (!resultsMode)
+            if (showTimer)
             {
                 DrawTimer(
                     cam,
@@ -213,12 +222,15 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
                 );
             }
 
-            DrawLeaderboard(
-                cam,
-                renderDepth,
-                rootScreen,
-                localPlayerIndex
-            );
+            if (showLeaderboard)
+            {
+                DrawLeaderboard(
+                    cam,
+                    renderDepth,
+                    rootScreen,
+                    localPlayerIndex
+                );
+            }
         }
     }
 

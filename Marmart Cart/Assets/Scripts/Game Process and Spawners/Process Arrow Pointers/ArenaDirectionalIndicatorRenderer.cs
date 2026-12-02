@@ -253,7 +253,7 @@ public sealed class ArenaDirectionalIndicatorRenderer : ImmediateModeShapeDrawer
             profile == null ||
             worldCenter == null ||
             !ShouldDrawForCamera(cam) ||
-            !PlayerHudVisibility.IsShownForCamera(cam))
+            !PlayerHudVisibility.IsShownForCamera(cam, PlayerHudPart.SessionGuide))
         {
             return;
         }
