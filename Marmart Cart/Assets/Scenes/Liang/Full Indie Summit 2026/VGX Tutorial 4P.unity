@@ -8339,8 +8339,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 300062265}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0560187, y: 0.9430295, z: -0.20906459, w: 0.25268406}
-  m_LocalPosition: {x: 1025.6289, y: -22.140734, z: 445.11914}
+  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
+  m_LocalPosition: {x: 4.0128784, y: -22.140759, z: 48.58844}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -22048,10 +22048,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: -100
-  far clip plane: 300
+  far clip plane: 1000
   field of view: 30
   orthographic: 1
-  orthographic size: 12
+  orthographic size: 14
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -22075,8 +22075,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797538514}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.10821971, y: -0.84549725, z: 0.18744212, w: 0.48814797}
-  m_LocalPosition: {x: -59.190536, y: -23.140772, z: 65.94287}
+  m_LocalRotation: {x: 0.39044836, y: 0.346829, z: -0.16172901, w: 0.83731925}
+  m_LocalPosition: {x: -69.86388, y: -24.769745, z: 95.26581}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -22174,7 +22174,7 @@ Camera:
   far clip plane: 300
   field of view: 30
   orthographic: 1
-  orthographic size: 10
+  orthographic size: 12
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -22198,8 +22198,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797802257}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0560187, y: 0.9430295, z: -0.20906459, w: 0.25268406}
-  m_LocalPosition: {x: -174.3712, y: -22.140732, z: 445.1191}
+  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
+  m_LocalPosition: {x: 4.012863, y: -23.14075, z: 48.58844}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -34230,7 +34230,7 @@ MonoBehaviour:
   startCountdownSeconds: 5
   staffKeys: 1
   mainMenuSceneName: MainMenu
-  debugStartSection: 8
+  debugStartSection: 7
 --- !u!4 &1352729489 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5983438992014580501, guid: af06e66399651874db2e3774fad244bd, type: 3}
@@ -39052,8 +39052,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1531898264}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0560187, y: 0.9430295, z: -0.20906459, w: 0.25268406}
-  m_LocalPosition: {x: 625.62885, y: -22.140726, z: 445.1191}
+  m_LocalRotation: {x: -0.1082198, y: 0.8454972, z: -0.1874422, w: -0.48814803}
+  m_LocalPosition: {x: -59.190575, y: -22.140764, z: 65.94287}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
