@@ -576,6 +576,7 @@ GameObject:
   - component: {fileID: 2890827502963996808}
   - component: {fileID: 2884773232418692171}
   - component: {fileID: 4775357844572949230}
+  - component: {fileID: 3297473573060328667}
   m_Layer: 0
   m_Name: CheckoutStation_Base
   m_TagString: CheckOutStation
@@ -650,11 +651,48 @@ MonoBehaviour:
   - {fileID: 6990467814455458971}
   openMode: 1
   openColor: {r: 1, g: 0.8074879, b: 0.05098039, a: 1}
-  openWidth: 16
+  openWidth: 8
   showWhileTelegraphing: 1
   telegraphMode: 1
   telegraphColor: {r: 1, g: 0.91154885, b: 0.5251572, a: 1}
-  telegraphWidth: 8
+  telegraphWidth: 4
+--- !u!114 &3297473573060328667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1671213302088416382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc89e615440702a4e844be82504bf2b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  useCullingMasks: 0
+  station: {fileID: 2884773232418692171}
+  anchor: {fileID: 0}
+  closedText: CLOSED
+  openText: OPEN
+  countdownFormat: OPENS IN {0}
+  openingSoonText: OPENS SOON
+  showWhenClosed: 1
+  closedBackgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
+  closedTextColor: {r: 1, g: 1, b: 1, a: 0.6}
+  closedScale: 0.75
+  countdownBackgroundColor: {r: 0, g: 0, b: 0, a: 0.92}
+  countdownTextColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  openBackgroundColor: {r: 1, g: 0.72, b: 0.05, a: 1}
+  openTextColor: {r: 0.1, g: 0.07, b: 0, a: 1}
+  fontSizePixels: 260
+  letterWidthFactor: 0.052
+  paddingPixels: {x: 18, y: 10}
+  lineHeightPixels: 28
+  cornerRadiusPixels: 14
+  worldHeight: 7
+  screenOffsetPixels: {x: 0, y: 40}
+  twoPlayerScale: 1
+  fourPlayerScale: 0.7
+  drawOnTop: 0
 --- !u!1 &2497976496263619456
 GameObject:
   m_ObjectHideFlags: 0
