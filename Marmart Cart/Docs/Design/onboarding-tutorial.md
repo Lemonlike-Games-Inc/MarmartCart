@@ -198,7 +198,19 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
   - The player's own South-lane checkout cameras must follow that instance's station: `CheckoutLane South Cam P2_2p` and `P2_4p` have `TutorialLevel_P2/Section_5_Checkout/CheckoutStation_South` as Tracking Target. Both stations keep lane 3: each player only ever uses the station of their own level, so only that player's lane-3 camera has to point at it. This settles the open point from section 5 for 2P.
 - Everything else already works per course: guidebook, hints, mission list, missions, dummies, restart, score. Nothing in the scripts changed for P2.
 - Run in Play Mode: from section 0 both courses start with their own Welcome page, and P2 moved on while P1 was still reading. Started at section 5, P2's station opened for P2 only, P2 checked out with its own checkout camera and banked 2 points, P2's gate opened; P1's station, score and gate did not change.
-- For 4P: two more instances, Player Index 3 and 4, the same station references, and `CheckoutLane South Cam P3_4p` and `P4_4p` retargeted. Not done.
+- For 4P: two more instances, Player Index 3 and 4, the same station references, and `CheckoutLane South Cam P3_4p` and `P4_4p` retargeted. Done on 2026-12-03, see below.
+
+**4P scene (2026-12-03).**
+
+- `VGX Tutorial 4P` is Liang's copy of `VGX Tutorial 2P`. On top of it:
+  - `Game Level/TutorialLevel_P3` and `TutorialLevel_P4`: copies of the switched-off `TutorialLevel_Base`, at local (800, 0, 0) and (1200, 0, 0), Player Index 3 and 4. They carry the base's station references, which are the same shared scene objects for every player.
+  - `CheckoutLane South Cam P3_4p` and `P4_4p` follow the station of their own level.
+  - `GameMode`, `GMode` Current Mode: `freeForAll4P`. `Tutorial Director`, Next Scene Name: `Gameplay Scene 4P`.
+  - `Chain of Carts P3` and `Chain of Carts P4` are switched on in the scene. They must be: `TutorialSceneDirector` binds each course to an active chain in Awake, and the scene's mode set-up only switches P3 and P4 on later, in Start. With them off, the director logs "No active chain for P3" and those players drive around with no course.
+- Main menu and build list: `MainMenu`, `Canvas`, `MainMenuTutorialLauncher`, Four Player Tutorial Scene is `VGX Tutorial 4P` (pad B or key 2). The scene is in the build list after `VGX Tutorial 2P`. The old `Gameplay Scene Tutorial 2P` and `4P` are still in the list and no longer reached from the menu.
+- No script changed for 4P.
+- Run in Play Mode: all four courses start with their own Drive page in their own quarter of the screen, no errors. Sections 2 to 8 were not driven for P3 and P4.
+- Open for 4P: the field note and the controller picture labels are very small in a quarter screen. A player whose pad is missing gets their chain switched off by `PlayerInputManager`; whether the end countdown then still starts is not checked.
 - Debug Start Section is 0 since this step.
 
 **Guidebook rewrite after the first playtest (2026-12-03).**
