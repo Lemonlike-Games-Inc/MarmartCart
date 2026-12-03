@@ -126,6 +126,9 @@ public sealed class MetaRoundController : MonoBehaviour
     /// <summary>The first Pre-Round Stage began (for example the Ability pick).</summary>
     public event Action PreRoundStagesStarted;
 
+    /// <summary>A Pre-Round Stage is about to begin (each stage, in order).</summary>
+    public event Action<PreRoundStage> PreRoundStageBegan;
+
     /// <summary>The last Pre-Round Stage finished, or a load cut it short.</summary>
     public event Action PreRoundStagesEnded;
 
@@ -140,6 +143,12 @@ public sealed class MetaRoundController : MonoBehaviour
 
     /// <summary>The pre-round is over; presentation can hide.</summary>
     public event Action PreRoundFinished;
+
+    /// <summary>
+    /// A load began (next Round, F1 to F4, main menu): the fade-out starts and
+    /// the scene unloads after it. Round effects stop here.
+    /// </summary>
+    public event Action LoadStarted;
 
     /// <summary>
     /// The score reveal ended and the Round result is decided. Read it with
@@ -386,6 +395,7 @@ public sealed class MetaRoundController : MonoBehaviour
                 PreRoundStagesStarted?.Invoke();
             }
 
+            PreRoundStageBegan?.Invoke(stage);
             stage.Begin(roundNumber);
             return true;
         }
@@ -694,6 +704,7 @@ public sealed class MetaRoundController : MonoBehaviour
         phase = RoundPhase.Loading;
         pendingLoad = target;
         fadeOutElapsed = 0f;
+        LoadStarted?.Invoke();
     }
 
     private void CompletePendingLoad()

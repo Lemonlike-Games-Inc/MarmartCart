@@ -3,6 +3,238 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-03 04:34 (UTC-7): Onboarding tutorial: 4P scene and main menu hook-up
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: The tutorial now runs for four players from the main menu. Liang tested it with pads in the Editor. It has not been run in a built player.
+- Changed (branch `cl_feature_OnboardingTutorial`):
+  - `VGX Tutorial 2P` (2506e62e): P1's level instance is named `TutorialLevel_P1`. A switched-off copy stays as `TutorialLevel_Base`, the one to copy for more players.
+  - `VGX Tutorial 4P` (c9fa8c7e), Liang's copy of the 2P scene: `TutorialLevel_P3` and `TutorialLevel_P4` (copies of the base, 400 units apart, Player Index 3 and 4), `CheckoutLane South Cam P3_4p` and `P4_4p` following their own station, `GMode` set to `freeForAll4P`, next scene `Gameplay Scene 4P`, and `Chain of Carts P3` and `P4` switched on.
+  - `MainMenu`: the 4P choice (pad B, key 2) loads `VGX Tutorial 4P`. The scene is in the build list after `VGX Tutorial 2P`.
+- Why:
+  - The booth build needs both 2P and 4P.
+- Decisions:
+  - No script changed for 4P: everything was already per course.
+  - `Chain of Carts P3` and `P4` must be on in the 4P scene. `TutorialSceneDirector` binds each course to an active chain in Awake, and the scene's mode set-up only switches P3 and P4 on in Start. With them off, those players get a cart but no course.
+- Open questions:
+  - The field note and the controller picture labels are very small in a quarter screen.
+  - A player whose pad is missing gets their chain switched off; whether the end countdown still starts then is not checked.
+  - The old `Gameplay Scene Tutorial 2P` and `4P` are still enabled in the build list, though the menu no longer reaches them.
+  - Time caps for a stuck player are not built.
+
+## 2026-12-03 04:07 (UTC-7): Onboarding tutorial: guidebook rewrite after the first playtest
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: The guidebook is cut down to one short pop per section, and each gate now announces the next one. Liang tested the new flow with a pad in the Editor (2P).
+- Changed (branch `cl_feature_OnboardingTutorial`, e02c9127):
+  - `Tutorial Guidebook` prefab: ten pages of instruction only, with a small "field note" at the foot for the alien tone. Opaque panel, green Pages glyph. `TutorialGuidebookView` and `TutorialGuidebookPresenter`: A walks through one section's pages and closes; the counter counts inside that pop.
+  - `TutorialLevel_Base` prefab: section 0 removed (the first page opens at spawn), section 3's bait groceries and the two mid-section pops removed. Eight sections.
+  - Gates: `TutorialGateLabelRenderer` (new, on `Game UIs/Tutorial UI`) draws "SECTION n / 8" and the next title above the gate. `TutorialSection` has a Headline field for it. `TutorialSectionGate` shows a hand-placed floor arrow once it opens (Show When Open).
+  - Controller pictures on the `Hype` page (RB, RT) and the `Powerups` page (LT, right stick): our own drawings, next to the guidebook prefab.
+- Why:
+  - Playtest on 2026-12-01 (Liang): nobody reads more than about three lines, and pops that come without warning or back to back break the flow. Players also did not know where RB, RT and LT are.
+- Decisions:
+  - Pauses stay: a tip that does not stop the cart would not be read.
+  - One pop per section, at its entry; none in the middle or at the exit.
+  - Sections 3 to 5 are headed Step 1, Step 2 and Final Step, so the core loop reads as one sequence.
+  - The gate before section 6 says "HOW TO ROB" for a more competitive feel (Liang); a gate title need not repeat the page headline.
+- Open questions:
+  - 4P is still not built, and the field note (size 15) and the controller labels will be very small there.
+  - Not run in a built player. Time caps for a stuck player are not built.
+  - `TutorialReadGuidebookMission`, `TutorialGuidebookZone` and `TutorialCarryGroceriesMission` are no longer used by the level and are still in the project.
+  - Not committed on purpose: the three font assets the Editor rewrites, and a line-endings-only change to `EditorBuildSettings.asset`.
+
+## 2026-12-01 16:08 (UTC-7): Onboarding tutorial: second player, main menu hook-up, player skip
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30 (the level name is not shown to the session)
+- Summary: The new tutorial runs for two players from the main menu to Round 1. Liang tested it with a pad in the Editor. It has not been run in a built player.
+- Changed (branch `cl_feature_OnboardingTutorial`, c24e2bd6):
+  - `VGX Tutorial 2P`: a second instance of the level prefab, `TutorialLevel_P2`, 400 units from P1's. Per instance: `TutorialCourse` Player Index, the checkout station's scene references, and that player's South-lane checkout cameras following its own station.
+  - Build scene list: `VGX Tutorial 2P` added after `MainMenu`. `MainMenuTutorialLauncher`: the 2P choice loads it.
+  - `TutorialCourse`: holding Check Out (X) for 2 s skips that player to the last section. `TutorialSection.Skip` works on a section that is armed or running.
+- Why:
+  - Liang takes a 2P build out to test tonight.
+- Decisions:
+  - No script changed for P2: everything was already per course. Both stations keep lane 3, because each player only uses their own.
+  - The skip is pad only and not shown on screen, like the Y restart. Staff has F3 and F4.
+  - The test timer stays on for now.
+- Open questions:
+  - 4P: two more level instances, their checkout cameras, and the 4P menu choice (it still loads the old tutorial).
+  - Time caps for a stuck player are not built.
+  - Not committed on purpose: `Inconsolata-SemiBold SDF.asset` (Shapes font, rewritten when the RIVAL tag drew its letters), `Oswald Bold SDF.asset`, `LevelGreyBoxScene/LightingData.asset`.
+  - `MainMenu` logs QuickOutline errors about two meshes that are not readable.
+
+## 2026-12-01 15:45 (UTC-7): Onboarding tutorial: sections 7 and 8, and the ending
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Powerups, the free range and the hand-over to Round 1 work. Liang tested each with a pad.
+- Changed:
+  - Section 7 (363f50f2): `TutorialUseItemMission`, done when a use press is accepted; it does not have to hit. The action bar and the Aim and Use item hints turn on. The level's three Powerup spawners run by themselves.
+  - Section 8 (48811638): `TutorialWaitMission` and the `WrapUp` page. `TutorialSceneDirector` counts down 5 s once every player waits in the last section with the guidebook closed, then loads `Gameplay Scene 2P`. F3 loads it at once, F4 the main menu.
+  - A mission can change its line while it runs (the countdown).
+  - The level became the prefab `Assets/Prefabs/Tutorial/TutorialLevel_Base.prefab` (Liang).
+- Decisions:
+  - Section 7's mission is "throw a Powerup", no hit needed: the goal is the input, aiming is practice (Liang).
+- Open questions:
+  - Whether a thrown Item affects a dummy cart is not checked.
+
+## 2026-12-01 05:35 (UTC-7): Onboarding tutorial: section 6, Battle, with scripted dummy rivals
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Two kinds of dummy teach the cut and the block: a parked, stalled chain and one that crosses the room again and again. Liang tested both.
+- Changed (8a1b67af):
+  - `TutorialDummyChain`: a front cart and followers built from the `FollowingCart` prefab. No player, no `SnakeCartManager`; the chain and leading cart prefabs are untouched. Its carts count as collected, so the normal crash rules apply to the player.
+  - `TutorialDummyPatrol`: drives A to B and starts over. Blocked by a player's cart, it drops its followers and the front cart fades out. It cuts a stalled player's flashing chain instead of losing.
+  - `TutorialCutChainMission`, `TutorialBlockDummyMission`, `TutorialRivalTagRenderer` (a "RIVAL" tag over each dummy), pages `Rivals` and `Stalled`.
+  - Shared code: `ICartChainOwner`, so a cut finds a scripted chain as well as a player's (`LeadingCartBattleController`, `SnakeCartManager`). `ChainedCartManager.SetCustomTeamColor` for the dummy's colour.
+- Why:
+  - A real fifth chain needs a player number, input, a camera and HUD slots, and many systems only know four players.
+- Decisions:
+  - Dummies are near black, not a player colour.
+  - The patrol moves each cart's body itself. Moving the parent left the kinematic carts far behind.
+- Open questions:
+  - The cut path in the battle controller and the cart colour code changed: one cut and one collect between two real players in a gameplay scene are worth a check.
+  - A head-on hit on a moving dummy's front cart is not tested.
+
+## 2026-12-01 02:42 (UTC-7): Onboarding tutorial: sections 3 to 5, carts, groceries, checkout
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: Players collect carts, load groceries and bank them at a checkout station that opens by itself. Liang tested each section.
+- Changed:
+  - Section 3 (ef3580d8): `TutorialCollectCartsMission`, `TutorialCartSupply`, `TutorialGuidebookZone` (a trigger box that opens pages mid-section). The mission list moved to the right side, right-aligned.
+  - Section 4 (33c54b10): `TutorialCollectGroceriesMission`, `TutorialGrocerySupply`, an exit box that opens the load and Hype page once the mission is done.
+  - Section 5 (b0a17a88): `TutorialCheckoutStation` opens the station 0.5 s after the player closes the guidebook, standing in for the match flow. `TutorialCheckoutMission` is done when a checkout banks points. The leaderboard turns on.
+- Decisions:
+  - Missions count what was collected, not what is held, so a crash never undoes one (Liang).
+  - A restart (hold Y) never moves a chain: followers go loose, placed carts return to their spots, the player's other carts line up in front of the start spot, and a section with groceries refills them and empties the carts.
+- Open questions:
+  - Restart inside section 5 was not run.
+
+## 2026-11-30 12:32 (UTC-7): Onboarding tutorial: the kit, the guidebook, the tutorial UI, sections 0 to 2
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting not recorded for this part
+- Summary: A new tutorial replaces the old one for the booth build. Each player gets their own copy of one level and learns each step by doing it. Design: `Docs/Design/onboarding-tutorial.md`.
+- Changed:
+  - Shared HUD (656928fe): `PlayerHudVisibility` can hide single HUD parts per player.
+  - Scene (753bae38): `VGX Tutorial 2P`, a copy of the old tutorial scene with the old content removed. No `MatchFlowDirector`, no `GameTimeManager`.
+  - Kit (93909031) in `Assets/Scripts/Tutorial/Course/`: `TutorialCourse`, `TutorialSection`, `TutorialTriggerZone`, `TutorialMission`, `TutorialSectionGate`, `TutorialSceneDirector`. First UI in `Assets/Scripts/Tutorial/UI/`: control hints, mission list, test timer.
+  - Guidebook (d90c8f78, 1c7e62c6): one book per player, pages laid out in a prefab. While it is open that player's cart is held; the others keep playing.
+  - Sections 0 to 2 (e1eb2170, 166f22e7): Welcome, Drive, Drift and Hype. `TutorialHoldActionMission`, gates that turn green and fade, Debug Start Section for test runs.
+  - `CartControlScript`: control locks (Drift, Speedup, Drive) and `PairedDevice`.
+- Why:
+  - The old tutorial did not teach the current game, and the booth gives each group 12 to 15 minutes.
+- Decisions:
+  - Section by section: Liang builds a section's level, Claude adds what it needs to the kit and wires it, Liang tests, then it is committed.
+  - Tone: curious aliens studying human shopping. Player-facing text says "rob", not "steal".
+- Open questions:
+  - Text pass: `Carts` and `Groceries` both say "Chapter 4".
+
+## 2026-11-25 22:41 (UTC-7): Cart feedback hooks for Mercer (crash, speedup, drift, camera)
+- Model: Claude Opus 5.5 (`claude-opus-5-5`), effort low
+- Summary: Mercer can now build the crash, speedup and drift feedbacks without touching core cart scripts, `Leading Cart Base` or scenes. A relay reports each moment once, his `Cart Feedback` prefab holds the Inspector events, anchors and coloured placeholders, and each player's camera can shake and zoom on its own. Liang tested Steps 2 and 3 in Play Mode.
+- Changed (branch `cl_feature_CartFeedbackHooks`):
+  - Step 2 (acebeabf):
+    - `LeadingCartBattleController`: `CartCrashInfo` (cause, players, hit point and direction, speed before the hit, carts lost), new `OnCrashed` and `OnCausedCrash` events. `OnBattleLost` and `LoseBattle()` unchanged.
+    - `CartDriftController`: `OnDriftSideChanged`.
+    - `LeadingCartFeedbackRelay` on the `Leading Cart Base` root: crash, caused crash, speedup, Cola boost and drift events, once per change.
+    - New nested prefab `Prefabs/Cart Feedback/Cart Feedback` under the `Leading Cart Base` root: `CartFeedbackEvents` (Inspector events, Hit Anchor, rear tyre anchors), 8 temporary placeholders with a master Show Placeholders box and a Show box each.
+  - Step 3 (3f3aaf9d):
+    - `CameraManager`: per-player zoom offset handles (`AddZoomOffset`/`RemoveZoomOffset`) on top of the cart-count size, `ShakePlayerCamera`, scene-local `Instance`.
+    - `PlayerCameraShake`: Cinemachine extension that `CameraManager` adds at runtime; no scene edits.
+    - `PlayerScreenEffectMount` on `Cart Feedback/Screen Effects` (empty), for a UI effect in the player's Effects layer.
+    - Removed the old `VFXs/SpeedUp_Vfx` (and its trail sound) and `CartSpeedupVFXController` from `Leading Cart Base`. Drift lines kept.
+  - Step 4 (f20ac156): `Docs/Design/cart-feedback-guide-for-mercer.md` (short), `cart-feedback-guide-for-mercer-claude.md` (detailed, to copy as `CLAUDE.local.md`), `cart-feedback-hooks.md` updated, `CLAUDE.md` architecture line.
+- Why:
+  - Mercer's Claude should not edit core cart scripts. Hooks and placeholders first; he designs on top.
+- Decisions:
+  - Inspector events live in Mercer's prefab, not on `Leading Cart Base`, so his wiring never touches the base prefab.
+  - `OnCausedCrash` sits on the battle controller, so a later gameplay reward (for example Hype for a block) can use it.
+  - Drift effects go on the outer tyre: left drift shows on the rear right.
+  - Cut for now: cut-chain feedback, post-processing effects, rumble, hit-stop.
+  - Mercer's scripts go in `Assets/Scripts/CartFeedback/`.
+- Open questions:
+  - Mercer's art folder.
+  - Delete the unused `CartSpeedupVFXController.cs`?
+  - Nothing calls `CameraManager.SetPlayerCartCount`, so the cart-count zoom is not driven.
+  - Merge `cl_feature_CartFeedbackHooks` into `cl_VGX_demo` (Liang).
+
+## 2026-11-25 16:48 (UTC-7): Marmart Policies Step 6: stacking check, sound and announcer hooks
+- Model: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh
+- Summary: The last Policies step. Liang tested Round 3 with Blackout and Tomato Rain together in 2P and 4P; they work side by side. The reveal and each Policy now have empty Inspector hooks for sound, VFX and announcer lines.
+- Changed (f1c0d686):
+  - `PolicyRevealUnityEventRelay` on `Meta Game Controller/Policy Reveal`: hooks for reveal started, card revealed, collapse started and reveal finished, plus an optional Announcer Source that plays each Policy's Announcer Clip as its card flips.
+  - `PolicyUnityEventRelay` on each Policy object under `Meta Game Controller/Marmart Policies` (Cart Over-stock, Blackout, Tomato Rain): its card revealed, Round started, Round ended, and named cue hooks. Blackout cues: `lights-warning`, `lights-out`, `lights-on`. Tomato Rain cues: `rain-warning`, `rain-start`, `rain-end`.
+  - `PolicyRevealStage.WasCancelled`: "reveal finished" is not called after a skip, load or teardown.
+  - `Docs/Design/marmart-policies.md`: Hooks section.
+- Why:
+  - Liang wires sounds in the Inspector, the same way as other SFX (`SfxManager.PlaySFX`). The planned announcer system can subscribe to `MarmartPolicyDirector` and `PolicyRevealStage` in code instead.
+- Decisions:
+  - In-Round reminder: the compact banners stay through the Round and fade out at its end.
+  - The hooks fire only on a real Round end or a finished reveal, so teardown never calls sound targets that may be gone.
+  - Editor writes to `Camera P1` (and `Camera P2`) in Gameplay Scene 2P are discarded on sight.
+- Open questions:
+  - The random Policy pool is not built; "Use Fixed Schedule" stays on.
+  - More Policies (Private Checkout, Hot Potato, Golden Burger, Absolute Chaos) are held for later.
+
+## 2026-11-25 11:25 (UTC-7): Marmart Policies Steps 4-5: Blackout and Tomato Rain
+- Model: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh
+- Summary: Round 3's two Policies work. Blackout darkens each view in short windows, except a lit circle around the player's own cart, with a setting per HUD part. Tomato Rain marks a red circle near the players and rains Tomatoes into it. Liang tested both in 2P and 4P.
+- Changed:
+  - Step 4 (c4815cbf):
+    - `BlackoutPolicyEffect`: random windows with a three-blink warning. Liang's tuning: first window 15 to 25 s after "GO", windows 7 to 15 s, gaps 20 to 50 s, lit radius 7 m.
+    - `PlayerViewDarkness` on `Game UIs/Player View Darkness`: per-player handles, each with a strength, a lit radius and `DarknessHudRules`.
+    - `PlayerDarknessView`: a Shapes drawer in each player camera.
+    - `HudShapes` has three passes: normal HUD, darkness, and On Top HUD.
+    - HUD While Dark: Covered, Hidden or On Top for each part (rival pointers, timer and leaderboard, rings, action bar, Policy banners). The action bar and banners fade through `PlayerViewDarkness.CanvasAlpha`. Both scenes: pointers Hidden, everything else On Top.
+  - Step 5 (36359e42):
+    - `TomatoRainPolicyEffect` launches the normal Tomato item through the new `PowerupProjectilePool.TryLaunch`, with owner 0.
+    - Liang's tuning: 8 m radius, 3 s fill, 2.5 s rain at 10 drops per second, gaps 12 to 20 s.
+    - `TomatoRainZoneRenderer` draws the circle.
+    - Both Policies are on `Meta Game Controller/Marmart Policies` in Gameplay Scene 2P and 4P.
+- Why:
+  - HUD on top of the darkness needs the darkness drawn in the camera; a canvas overlay always draws over Shapes.
+  - Reusing the Tomato item gives the normal hit, splat and splash with no copies.
+- Decisions:
+  - The darkness moved from a canvas overlay to the camera. The first canvas version and its shader were dropped before commit.
+  - One dropdown per HUD part replaced the two toggle groups first asked for, so "hide" and "draw on top" cannot both be on.
+  - An E.M.P. Sample later adds darkness handles for everyone but its user; per HUD part the stricter setting wins.
+  - The Tomato Rain circle draws before transparent effects. The Tomato splash materials `GlowExplosion_TomatoVFX` and `Drops_TomatoVFX` write depth and cut it into squares otherwise.
+  - Editor writes to `Camera P2` in Gameplay Scene 2P are discarded on sight, with no need to ask.
+- Open questions:
+  - Next: Step 6. Check Round 3 with both Policies together, add sound and announcer hooks, and decide the in-Round reminder (compact banners stay on trial).
+  - The projectile pool and lifecycle logs write one line per landed drop (about 25 per rain).
+  - Should the two Tomato splash materials stop writing depth? That is art's call.
+
+## 2026-11-24 01:35 (UTC-7): Marmart Policies Steps 1-3, pre-round HUD hide, card polish
+- Model: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh
+- Summary: Policies have a core, a fixed schedule and their first effect (Cart Over-stock in Round 2). Each Round with Policies opens with a reveal in every view, and the Policies then stay as top-left banner cards. The player HUD is hidden until "GO". Prismatic cards got a colour-band rim. Liang tested each step in Play Mode.
+- Changed:
+  - Step 2 (5eeda4cd):
+    - `PolicyDefinition` (name, tier, description, icon and announcer slots) and `PolicyRoundSource`, with `PolicySchedule` as the fixed source.
+    - `MarmartPolicyDirector` on `Meta Game Controller/Marmart Policies`, with one `PolicyEffect` child per Policy.
+    - `CartOverstockPolicyEffect` (restocks x1.5) through a budget handle on `CartRestockSpawner`.
+    - New events `GameTimeManager.OnMatchStarting` and `MetaRoundController.LoadStarted`.
+    - Assets in `SO_Variables/Policies`.
+  - Step 3 (4366f165):
+    - `PolicyRevealStage`, the first pre-round stage: the cards flip one by one, then collapse into the banners.
+    - `PolicyRevealPresenter`/`View`, `PolicyCardView` (its own copy of the pick card's flip), `PolicyBannerPresenter`/`View`/`CardView`, `PolicyUIProfile`; prefabs in `Prefabs/UI/Policies`.
+    - Banners: compact (icon slot and a one-line scrolling name) during the pick and during the Round, full during the title and countdown.
+    - `MetaRoundController.PreRoundStageBegan`.
+    - `PlayerHudVisibility` (per-player hide handles) hides the player HUD from load until the match starts; a check in the six Shapes drawers and the Player Action Bar.
+  - Card polish (3383f7ce):
+    - `UIRimGradient` gives the Prismatic rim, glow and ready ring a pastel colour band that flows while the card is selected.
+    - `AbilityTierStyleProfile` Prismatic entry is now `PrismaticCardStyle` (Rim Colors, Body, Inner Line, Select Glow).
+    - Gold select glow is golden (`ActionBarCardStyle.selectGlow`).
+    - Shine: width 20, sweep 0.3 s.
+    - Liang's tuning: U-shape Magnet is Prismatic; Sample Pool weights R2 Silver 50 / Gold 50, R3 Silver 10 / Gold 50 / Prismatic 40.
+- Why: Policies are the next meta feature: shared rules that change where players go. The reveal comes before the pick so players choose knowing the Round. A HUD drawn through the pre-round cluttered the reveal, pick and countdown. A flat purple Prismatic read as weaker than Gold.
+- Decisions:
+  - The fixed schedule for now (Round 2 Cart Over-stock; Round 3 Blackout and Tomato Rain). A "Use Fixed Schedule" toggle leaves room for a random pool by tier, like the Sample Pool.
+  - Policies have a tier (the Sample tiers) and no kind.
+  - Policies start right before the match flow starts, so the first restock already counts.
+  - Every exit stops them: Round end, a failed start, any load (F1 to F4, next Round) and teardown.
+  - The tutorial gets no Policies.
+  - Compact banners during the pick, because full ones do not fit beside the pick header. Keeping them compact through the Round is on trial ("Keep Compact During Round").
+  - The audit session routed the card polish here, as its own commit.
+  - The Prismatic profile entry changed type at Liang's request; Body and Inner Line carried over by name.
+- Open questions:
+  - Next: Step 4 Blackout (warning before a window? the gap between windows), Step 5 Tomato Rain, Step 6 stacking check, hooks and the in-Round reminder decision.
+  - Policy icons do not exist yet.
+  - Saving Gameplay Scene 2P keeps writing Cinemachine `Camera P2` values; they were left out of the commits each time.
+
 ## 2026-11-23 05:43 (UTC-7): Sample pool rule, Item folders, Upgrade kind; Ability Samples paused
 - Model: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh
 - Summary: Housekeeping after the pick screen. The Ability Samples session pauses here; it can return for more Samples before the demo.
