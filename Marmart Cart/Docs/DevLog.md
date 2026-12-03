@@ -3,6 +3,27 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-03 04:07 (UTC-7): Onboarding tutorial: guidebook rewrite after the first playtest
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: The guidebook is cut down to one short pop per section, and each gate now announces the next one. Liang tested the new flow with a pad in the Editor (2P).
+- Changed (branch `cl_feature_OnboardingTutorial`, e02c9127):
+  - `Tutorial Guidebook` prefab: ten pages of instruction only, with a small "field note" at the foot for the alien tone. Opaque panel, green Pages glyph. `TutorialGuidebookView` and `TutorialGuidebookPresenter`: A walks through one section's pages and closes; the counter counts inside that pop.
+  - `TutorialLevel_Base` prefab: section 0 removed (the first page opens at spawn), section 3's bait groceries and the two mid-section pops removed. Eight sections.
+  - Gates: `TutorialGateLabelRenderer` (new, on `Game UIs/Tutorial UI`) draws "SECTION n / 8" and the next title above the gate. `TutorialSection` has a Headline field for it. `TutorialSectionGate` shows a hand-placed floor arrow once it opens (Show When Open).
+  - Controller pictures on the `Hype` page (RB, RT) and the `Powerups` page (LT, right stick): our own drawings, next to the guidebook prefab.
+- Why:
+  - Playtest on 2026-12-01 (Liang): nobody reads more than about three lines, and pops that come without warning or back to back break the flow. Players also did not know where RB, RT and LT are.
+- Decisions:
+  - Pauses stay: a tip that does not stop the cart would not be read.
+  - One pop per section, at its entry; none in the middle or at the exit.
+  - Sections 3 to 5 are headed Step 1, Step 2 and Final Step, so the core loop reads as one sequence.
+  - The gate before section 6 says "HOW TO ROB" for a more competitive feel (Liang); a gate title need not repeat the page headline.
+- Open questions:
+  - 4P is still not built, and the field note (size 15) and the controller labels will be very small there.
+  - Not run in a built player. Time caps for a stuck player are not built.
+  - `TutorialReadGuidebookMission`, `TutorialGuidebookZone` and `TutorialCarryGroceriesMission` are no longer used by the level and are still in the project.
+  - Not committed on purpose: the three font assets the Editor rewrites, and a line-endings-only change to `EditorBuildSettings.asset`.
+
 ## 2026-12-01 16:08 (UTC-7): Onboarding tutorial: second player, main menu hook-up, player skip
 - Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30 (the level name is not shown to the session)
 - Summary: The new tutorial runs for two players from the main menu to Round 1. Liang tested it with a pad in the Editor. It has not been run in a built player.
