@@ -52,7 +52,10 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
     #region Stall Vulnerability
 
     [Header("Stall Vulnerability")]
-    [Tooltip("Number of followers nearest the Leader that become Vulnerable when the Leader enters Stall.")]
+    [Tooltip("Ticked: every follower is Vulnerable while the Leader is stalled or reversing out of a Stall, including carts collected during it. Vulnerable Follower Count is ignored.")]
+    [SerializeField] private bool makeWholeChainVulnerable = true;
+
+    [Tooltip("Backup rule, used only when Make Whole Chain Vulnerable is unticked: the number of followers nearest the Leader that are Vulnerable.")]
     [Min(0)]
     [SerializeField] private int vulnerableFollowerCount = 2;
 
@@ -484,13 +487,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
         FinishFollowerSpawn(newCart, newCartManager);
         NotifyOwnedFollowersChanged();
-
-        if (!vulnerabilitySessionActive &&
-            leadingStallController != null &&
-            leadingStallController.IsStalled)
-        {
-            BeginVulnerabilitySession();
-        }
+        UpdateVulnerabilityForNewFollower();
     }
 
     /// <summary>
@@ -547,6 +544,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
         FinishFollowerSpawn(newCart, newCartManager);
         NotifyOwnedFollowersChanged();
+        UpdateVulnerabilityForNewFollower();
 
         if (wasEmpty) ResetPendingPromotionBaseline();
 
@@ -1029,46 +1027,93 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         RedockPendingFollowersToCurrentPath();
     }
 
+    // The session opens even with no followers, so a cart collected later
+    // in the same Stall is still covered.
     private void BeginVulnerabilitySession()
     {
         if (vulnerabilitySessionActive) return;
-        if (vulnerableFollowerCount <= 0 || snakeBody.Count <= 1) return;
 
-        ClearFollowerVulnerability();
-
-        int endIndex = Mathf.Min(snakeBody.Count - 1, vulnerableFollowerCount);
-        int markedCount = 0;
-
-        for (int i = 1; i <= endIndex; i++)
-        {
-            ChainedCartManager cartManager = GetCartManager(snakeBody[i]);
-            if (cartManager == null || !cartManager.isCollectedByPlayer) continue;
-
-            cartManager.SetVulnerable(true);
-
-            if (cartManager.IsVulnerable) markedCount++;
-        }
-
-        vulnerabilitySessionActive = markedCount > 0;
-        currentVulnerableFollowerCount = markedCount;
+        vulnerabilitySessionActive = true;
+        RefreshFollowerVulnerability();
     }
 
     private void EndVulnerabilitySession()
     {
-        ClearFollowerVulnerability();
         vulnerabilitySessionActive = false;
-        currentVulnerableFollowerCount = 0;
+        RefreshFollowerVulnerability();
     }
 
-    private void ClearFollowerVulnerability()
+    /// <summary>
+    /// Called whenever a cart becomes an owned follower. A cart collected
+    /// while the Leader is stalled, or reversing out of a Stall, must not
+    /// block rivals.
+    /// </summary>
+    private void UpdateVulnerabilityForNewFollower()
     {
-        for (int i = 1; i < snakeBody.Count; i++)
+        bool isStalled = leadingStallController != null && leadingStallController.IsStalled;
+        bool isMovingBackward = moveBackwardController != null && moveBackwardController.IsMovingBackward;
+
+        if (!isStalled && !isMovingBackward)
         {
-            ChainedCartManager cartManager = GetCartManager(snakeBody[i]);
-            if (cartManager != null) cartManager.SetVulnerable(false);
+            // A session can outlive its Stall when the chain is disabled
+            // mid-reverse (MoveBackward restores without its finished event).
+            if (vulnerabilitySessionActive) EndVulnerabilitySession();
+            return;
         }
 
-        currentVulnerableFollowerCount = 0;
+        if (vulnerabilitySessionActive) RefreshFollowerVulnerability();
+        else BeginVulnerabilitySession();
+    }
+
+    /// <summary>
+    /// Applies the current rule to every owned follower in chain order:
+    /// active followers first, then pending ones behind the tail.
+    /// </summary>
+    private void RefreshFollowerVulnerability()
+    {
+        int limit = 0;
+
+        if (vulnerabilitySessionActive)
+        {
+            limit = makeWholeChainVulnerable ? int.MaxValue : vulnerableFollowerCount;
+        }
+
+        int followerNumber = 0;
+        int markedCount = 0;
+
+        for (int i = 1; i < snakeBody.Count; i++)
+        {
+            followerNumber++;
+
+            if (ApplyFollowerVulnerability(GetCartManager(snakeBody[i]), followerNumber <= limit)) markedCount++;
+        }
+
+        for (int i = 0; i < pendingFollowers.Count; i++)
+        {
+            followerNumber++;
+
+            if (ApplyFollowerVulnerability(GetPendingCartManager(pendingFollowers[i]), followerNumber <= limit)) markedCount++;
+        }
+
+        currentVulnerableFollowerCount = markedCount;
+    }
+
+    // ChainedCartManager refuses the state on a cart that is not collected
+    // yet; that cart is refreshed again when its collection finalizes.
+    private static bool ApplyFollowerVulnerability(ChainedCartManager cartManager, bool vulnerable)
+    {
+        if (cartManager == null) return false;
+
+        cartManager.SetVulnerable(vulnerable);
+
+        return cartManager.IsVulnerable;
+    }
+
+    private ChainedCartManager GetPendingCartManager(PendingFollower pending)
+    {
+        if (pending == null || pending.cart == null) return null;
+
+        return pending.manager != null ? pending.manager : GetCartManager(pending.cart);
     }
 
     private int CountVulnerableFollowers()
@@ -1078,6 +1123,12 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         for (int i = 1; i < snakeBody.Count; i++)
         {
             ChainedCartManager cartManager = GetCartManager(snakeBody[i]);
+            if (cartManager != null && cartManager.IsVulnerable) count++;
+        }
+
+        for (int i = 0; i < pendingFollowers.Count; i++)
+        {
+            ChainedCartManager cartManager = GetPendingCartManager(pendingFollowers[i]);
             if (cartManager != null && cartManager.IsVulnerable) count++;
         }
 
@@ -1224,21 +1275,44 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
     /// <summary>
     /// Cuts the defender's chain starting AT the vulnerable follower that was hit.
     /// The hit vulnerable cart, every active cart behind it, and every pending
-    /// cart behind the active tail become loose.
+    /// cart behind the active tail become loose. A cart collected during the
+    /// Stall is still pending: the cut then starts at that pending cart.
     /// </summary>
     public int DetachFromVulnerableCart(ChainedCartManager vulnerableCart)
     {
         if (vulnerableCart == null || !vulnerableCart.isCollectedByPlayer || !vulnerableCart.IsVulnerable) return 0;
 
+        int detachedCount;
         int vulnerableIndex = FindSnakeIndex(vulnerableCart);
-        if (vulnerableIndex <= 0) return 0;
 
-        int detachedCount = snakeBody.Count - vulnerableIndex + pendingFollowers.Count;
-        DetachChainFromIndex(vulnerableIndex);
+        if (vulnerableIndex > 0)
+        {
+            detachedCount = snakeBody.Count - vulnerableIndex + pendingFollowers.Count;
+            DetachChainFromIndex(vulnerableIndex);
+        }
+        else
+        {
+            int pendingIndex = FindPendingIndex(vulnerableCart);
+            if (pendingIndex < 0) return 0;
+
+            detachedCount = DetachPendingFollowersFromIndex(pendingIndex);
+        }
 
         if (detachedCount > 0 && sfxManager != null) sfxManager.PlaySFX("Detach");
 
         return detachedCount;
+    }
+
+    private int FindPendingIndex(ChainedCartManager cartManager)
+    {
+        if (cartManager == null) return -1;
+
+        for (int i = 0; i < pendingFollowers.Count; i++)
+        {
+            if (GetPendingCartManager(pendingFollowers[i]) == cartManager) return i;
+        }
+
+        return -1;
     }
 
     private int FindSnakeIndex(ChainedCartManager cartManager)
@@ -1444,13 +1518,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
         followerScaleDirty = true;
         NotifyOwnedFollowersChanged();
-
-        if (!vulnerabilitySessionActive &&
-            leadingStallController != null &&
-            leadingStallController.IsStalled)
-        {
-            BeginVulnerabilitySession();
-        }
+        UpdateVulnerabilityForNewFollower();
 
         StartCoroutine(PlayCollectVfxDelayed(cartManager));
 
