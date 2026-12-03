@@ -7333,8 +7333,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 300062265}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.20906462, y: -0.25268397, z: 0.056018688, w: 0.9430295}
-  m_LocalPosition: {x: -18.38655, y: -22.140713, z: 87.61255}
+  m_LocalRotation: {x: 0.1874422, y: 0.48814803, z: -0.1082198, w: 0.8454972}
+  m_LocalPosition: {x: 4.0128784, y: -22.140759, z: 48.58844}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -16959,9 +16959,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   profile: {fileID: 11400000, guid: d1922b80c3c3a79428ae71472cd5f93c, type: 2}
   roundProfiles:
-  - {fileID: 11400000, guid: f8fa068387abfb04eb0d72b23e93d786, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 3ab68d8f4ef2b3a4a861888d3d030ec6, type: 2}
+  - {fileID: 11400000, guid: 1b775b6013292cf4dbcda6d7ff6cc1aa, type: 2}
+  - {fileID: 11400000, guid: 35680413a2db1114b92540b07c58952d, type: 2}
   cartRestockSpawner: {fileID: 2056198977}
   zones:
   - {fileID: 1015579262}
@@ -20153,10 +20153,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: -100
-  far clip plane: 300
+  far clip plane: 1000
   field of view: 30
   orthographic: 1
-  orthographic size: 10
+  orthographic size: 14
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -20180,8 +20180,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797538514}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0560187, y: 0.9430295, z: -0.20906459, w: 0.25268406}
-  m_LocalPosition: {x: -36.631165, y: -22.140734, z: 25.85907}
+  m_LocalRotation: {x: 0.39044836, y: 0.346829, z: -0.16172901, w: 0.83731925}
+  m_LocalPosition: {x: -69.86388, y: -24.769745, z: 95.26581}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -142740,8 +142740,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1531898264}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.20906462, y: 0.2526841, z: -0.056018714, w: -0.9430295}
-  m_LocalPosition: {x: -18.38655, y: -22.14072, z: 87.61255}
+  m_LocalRotation: {x: -0.1082198, y: 0.8454972, z: -0.1874422, w: -0.48814803}
+  m_LocalPosition: {x: -59.190575, y: -22.140764, z: 65.94287}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 1
   m_Children: []
