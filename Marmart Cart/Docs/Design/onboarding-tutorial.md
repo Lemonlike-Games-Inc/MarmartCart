@@ -191,7 +191,7 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 
 **Level prefab and the second player (2026-12-01).**
 
-- The level is the prefab `Assets/Prefabs/Tutorial/TutorialLevel_Base.prefab` (made by Liang). `VGX Tutorial 2P` holds two instances under `Game Level`: `TutorialLevel_Base` for P1 and `TutorialLevel_P2`, 400 units to the +X side, so neither is in the other's view. The old `Arena Greybox` is switched off.
+- The level is the prefab `Assets/Prefabs/Tutorial/TutorialLevel_Base.prefab` (made by Liang). `VGX Tutorial 2P` holds two live instances under `Game Level`: `TutorialLevel_P1` and `TutorialLevel_P2`, 400 units to the +X side, so neither is in the other's view. Since 2026-12-03 there is also a switched-off instance `TutorialLevel_Base` (a copy of P1's, Player Index 1, at P1's place) as the one to copy for more players; nothing finds it while it is off. The old `Arena Greybox` is switched off.
 - What an instance needs on top of the prefab, because a prefab cannot hold references to scene objects:
   - `TutorialCourse`, Player Index (2 on the second instance).
   - On its checkout station: `CartPitZone` Player Camera Managers (the four `Camera P1` to `P4`), Cash Score Manager and Player World HUD System; `CheckOutManager` Cash Score Manager.
