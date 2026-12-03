@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4ffbc15165d1c74badd4f036a8763ce, type: 3}
+  m_Name: MarmartFX_VFX
+  m_EditorClassIdentifier: 
+  debugLog: 1
+  playerColors:
+  - {r: 0.30113026, g: 0.64359224, b: 0.9528302, a: 1}
+  - {r: 0.8392157, g: 0.36862743, b: 0.37747955, a: 1}
+  - {r: 0.40143287, g: 0.9150943, b: 0.54445237, a: 1}
+  - {r: 0.8679245, g: 0.7270915, b: 0.33980063, a: 1}
+  spill:
+    enabled: 1
+    shelfLayers:
+      serializedVersion: 2
+      m_Bits: 512
+    minImpactSpeed: 2
+    shelfCooldown: 0.6
+    minItemsPerHit: 2
+    maxItemsPerHit: 7
+    fullImpactSpeed: 18
+    maxItemsInScene: 80
+    itemLifetime: 0
+    outSpeed: {x: 2, y: 5}
+    upSpeed: {x: 2.5, y: 5}
+    spreadAngle: 70
+    spinSpeed: 10
+    popInTime: 0.12
+    hitBurst: 1
+    spawnFromProductSpots: 1
+    lyingRatio: 0.6
+    lowUnitCartRatio: 1.8
+    shelfShake: 0
+    shakeDistance: 0.12
+    shakeAngle: 6
+    shakeTime: 0.6
+    shakeFrequency: 7
+    shakeSquash: 0.18
+    shakeHop: 0.15
+    shakeCooldown: 2
+    itemLayer: 0
+    density: 40
+    massRange: {x: 0.05, y: 0.4}
+    linearDamping: 0.6
+    angularDamping: 0.6
+    productNamePrefix: Food
+    excludeProducts:
+    - Food_BoneInPorkChop
+    maxProductSize: 0.9
+    minProductSize: 0.06
+    itemScale: 1
+    paintHighlight: 0
+    paintWidth: 5
+    paintBlotch: 0.6
+    paintPatchScale: 6
+    dripLength: 18
+    dripDensity: 14
+    dripSpeed: 0.4
+    paintBoilFps: 6
+    paintColors:
+    - {r: 1, g: 0.15, b: 0.35, a: 1}
+    - {r: 1, g: 0.8, b: 0.05, a: 1}
+    - {r: 0.1, g: 0.85, b: 0.35, a: 1}
+    - {r: 0.15, g: 0.55, b: 1, a: 1}
+    - {r: 0.75, g: 0.25, b: 1, a: 1}
+  trail:
+    enabled: 1
+    style: 1
+    time: 0.45
+    width: 0.35
+    intensity: 2.5
+    backOffset: 0.6
+    heightOffset: 0.15
+    sideSpacing: 0.45
+    speedLineCount: 6
+    ghostInterval: 0.05
+    ghostLifetime: 0.3
+    includeColaBoost: 1
+  highlight:
+    enabled: 0
+    style: 4
+    outlineWidth: 3.68
+    sketchWobble: 0.375
+    sketchFps: 4.99
+    sketchNoiseScale: 6.25
+    sketchOffset: 1.22
+    vividOutline: 1
+    silhouetteOnly: 1
+    gapFill: 6.94
+    smoothNormals: 1
+    glowIntensity: 2
+    glowPower: 2.5
+    fillIntensity: 0.05
+    pulseAmount: 0.25
+    pulseSpeed: 3
+    boostMultiplier: 1.8
+    ringRadius: 1.3
+    includeFollowers: 1
+    keepFollowerOwnColor: 1
+  eat:
+    enabled: 0
+    burst: 1
+    burstCount: 24
+    burstSpeed: 5
+    shockRing: 1
+    ringRadius: 2.5
+    ringTime: 0.4
+    punch: 1
+    punchScale: 0.35
+    punchTime: 0.3
+    popupText: 1
+    popupHeight: 2.2
+    intensity: 3
+  bubble:
+    enabled: 1
+    useOriginalColor: 1
+    paintColor: {r: 1, g: 0.904619, b: 0, a: 1}
+    rimDarken: 0.621
+    fillAlpha: 0.18
+    rimWidth: 0.28
+    rimJitter: 0.5
+    highlightSize: 0.012
+    wobble: 0.06
+    dripLength: 0.45
+    dripColumns: 14
+    dripSpeed: 0.35
+    boilFps: 6
+    bubbleObjectName: Fresnel Sphere Outline
+  lights:
+    enabled: 1
+    flickeringLamps: 1
+    seed: 7
+    mainLightScale: 0.02
+    ambientScale: 0.1
+    storeDarkness: 0.85
+    ambientProbe: 0
+    reflections: 0
+    fog: 0
+    lightSoftness: 1
+    lampBrightness: 2.5
+    lampsAsMask: 1
+    disableOtherLights: 1
+    specialLightGain: 1
+    darkLevel: 0.18
+    maskGain: 2
+    maskTint: 0.55
+    lightMaskStrength: 0
+    lightMaskScale: 6
+    lightMaskSpeed: 0.05
+    groundLayer: 6
+    followMatchFlow: 1
+    offLevel: 0
+    unzonedLevel: 0.03
+    warningLevel: 0.6
+    warningBlinkRate: 1.5
+    fadeOnSpeed: 3
+    fadeOffSpeed: 1.2
+    startupFlicker: 0.6
+    arenaPadding: 4
+    flickerInterval: {x: 2, y: 9}
+    flickerDuration: {x: 0.15, y: 1.1}
+    tubeHeight: 5.95
+    spotHeight: 7.22
+    spotRadius: 10.36
+    spotBrightness: {x: 2.82, y: 3.33}
+    spotSoftness: 1
+    spotIrregularity: 0
+    spotPatternScale: 4
+    spotDrift: 2
+    spotFlickerChance: 0.681
+    spotsUseZoneColor: 1
+    zones:
+    - key: Cold Storage
+      color: {r: 0.55, g: 0.78, b: 1, a: 1}
+      brightness: 1.25
+      brightnessJitter: 0.35
+      deadChance: 0.05
+      flickerChance: 0.12
+      buzzChance: 0.45
+      pulse: 0
+      pulseSpeed: 1
+      spotCount: 3
+      spotColors:
+      - {r: 0.6, g: 0.9, b: 1, a: 1}
+      - {r: 0.85, g: 0.97, b: 1, a: 1}
+    - key: Fresh
+      color: {r: 1, g: 0.76, b: 0.48, a: 1}
+      brightness: 1.15
+      brightnessJitter: 0.3
+      deadChance: 0.02
+      flickerChance: 0.05
+      buzzChance: 0.1
+      pulse: 0
+      pulseSpeed: 1
+      spotCount: 3
+      spotColors:
+      - {r: 1, g: 0.85, b: 0.55, a: 1}
+      - {r: 0.85, g: 1, b: 0.6, a: 1}
+    - key: Fun and Fizz
+      color: {r: 1, g: 0.62, b: 0.9, a: 1}
+      brightness: 1
+      brightnessJitter: 0.6
+      deadChance: 0.05
+      flickerChance: 0.3
+      buzzChance: 0.2
+      pulse: 0.35
+      pulseSpeed: 1.6
+      spotCount: 4
+      spotColors:
+      - {r: 1, g: 0.4, b: 0.75, a: 1}
+      - {r: 0.45, g: 0.85, b: 1, a: 1}
+      - {r: 1, g: 0.9, b: 0.3, a: 1}
+    - key: HomeEssentials
+      color: {r: 1, g: 0.82, b: 0.62, a: 1}
+      brightness: 0.6
+      brightnessJitter: 0.7
+      deadChance: 0.22
+      flickerChance: 0.3
+      buzzChance: 0.3
+      pulse: 0
+      pulseSpeed: 1
+      spotCount: 2
+      spotColors:
+      - {r: 1, g: 0.75, b: 0.45, a: 1}
+    - key: Center
+      color: {r: 0.97, g: 0.98, b: 1, a: 1}
+      brightness: 1.4
+      brightnessJitter: 0.25
+      deadChance: 0
+      flickerChance: 0.05
+      buzzChance: 0.1
+      pulse: 0.1
+      pulseSpeed: 0.6
+      spotCount: 0
+      spotColors:
+      - {r: 1, g: 0.97, b: 0.9, a: 1}
+      - {r: 1, g: 0.9, b: 0.7, a: 1}
+    fallback:
+      key: 
+      color: {r: 0.9, g: 0.95, b: 1, a: 1}
+      brightness: 0.8
+      brightnessJitter: 0.5
+      deadChance: 0.08
+      flickerChance: 0.15
+      buzzChance: 0.25
+      pulse: 0
+      pulseSpeed: 1
+      spotCount: 0
+      spotColors:
+      - {r: 1, g: 1, b: 1, a: 1}
+  juice:
+    collisionFx: 1
+    collisionMinSpeed: 4
+    collisionBurst: 28
+    collisionBurstSpeed: 8
+    collisionBurstSize: 0.7
+    collisionRingSize: 3
+    collisionFlashSize: 3.5
+    collisionShake: 0.7
+    lossFx: 1
+    lossFlashColor: {r: 1, g: 0.22, b: 0.18, a: 1}
+    lossFlashStrength: 0.5
+    lossFlashTime: 0.4
+    lossBlur: 0.2
+    shakeMaxOffset: 0.7
+    shakeMaxAngle: 2.5
+    shakeFrequency: 22
+    shakeDecay: 2.2
+    boostFx: 1
+    boostStartBurst: 18
+    boostSparkRate: 45
+    boostSparkSize: 0.14
+    boostIntensity: 3
+    boostCamera: 1
+    boostFovKick: 9
+    boostFovIn: 6
+    boostFovOut: 3
+    boostStartShake: 0.25
+    boostHoldShake: 0.08
+    boostBlur: 0.0481
+    boostBlurSharpRadius: 0.197
+    driftSparks: 1
+    driftSparkRate: 70
+    driftSparkSize: 0.22
+    driftSparkSpeed: 5
+    driftTierTimes: {x: 0.8, y: 1.8}
+    driftTier1: {r: 1, g: 0.85, b: 0.35, a: 1}
+    driftTier2: {r: 1, g: 0.45, b: 0.1, a: 1}
+    driftTier3PlayerColor: 1
+    driftIntensity: 3.5

@@ -1,0 +1,497 @@
+=== Play started 12/2/2026 6:19:52 PM ===
+[57.36] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.74)
+[57.36] CartJuice P2: camera Camera P2 rect=(x:0.50, y:0.50, width:0.50, height:0.50)
+[57.36] CartJuice P3: leader=Leading Cart P3(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
+[57.36] CartJuice P3: camera Camera P3 rect=(x:0.00, y:0.00, width:0.50, height:0.50)
+[57.36] CartJuice P4: leader=Leading Cart P4(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
+[57.36] CartJuice P4: camera Camera P4 rect=(x:0.50, y:0.00, width:0.50, height:0.50)
+[57.36] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[57.36] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.50, width:0.50, height:0.50)
+[57.38] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.40] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.42] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.44] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.46] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.48] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.50] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.52] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.54] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.56] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.58] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.60] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.62] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.64] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.66] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.68] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.70] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.72] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.74] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.76] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.78] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.80] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.82] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.84] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.86] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.88] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.90] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.92] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.94] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.96] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[57.98] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.00] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.02] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.04] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.06] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.08] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.10] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.12] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.14] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.16] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.18] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.20] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.22] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.24] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.26] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.28] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.30] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.32] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.34] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.36] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.38] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.40] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.42] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.44] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.46] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.48] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.50] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.52] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.54] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.56] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
+[58.58] Exception: ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <0bf5fd6723884ebdacdfd1f46b78d44f>:0)
+SnakePathHistory.AppendSegment (UnityEngine.Vector3 segmentStartPosition, UnityEngine.Vector3 segmentEndPosition, System.Single segmentLength) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:521)
+SnakePathHistory.RecordPathSourceMovement (UnityEngine.Vector3 currentSourcePosition) (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:491)
+SnakePathHistory.TickHistory () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakePathHistory.cs:455)
+SnakeCartManager.FixedUpdate () (at Assets/Scripts/Carts Related/Snake Cart Behaviors/SnakeCartManager.cs:233)
+
