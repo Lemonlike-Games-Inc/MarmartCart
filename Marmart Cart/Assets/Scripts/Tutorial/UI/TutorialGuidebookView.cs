@@ -22,8 +22,13 @@ public sealed class TutorialGuidebookView : MonoBehaviour
     [Tooltip("Each direct child is one page. The child order is the page order.")]
     [SerializeField] private RectTransform pagesRoot;
 
-    [Tooltip("Optional: shows which page is open, for example \"2 / 3\".")]
+    [Tooltip("Optional: shows which page of the open pop this is, for example \"1 / 2\".")]
     [SerializeField] private UniText pageCounter;
+
+    [Tooltip(
+        "Shown only when there is more than one page to turn: the page counter and the Pages hint. " +
+        "A pop with a single page shows none of them.")]
+    [SerializeField] private GameObject[] multiPageParts;
 
     [Header("Motion (real-time seconds)")]
     [Min(0.01f)]
@@ -41,6 +46,8 @@ public sealed class TutorialGuidebookView : MonoBehaviour
     private bool shownTarget;
     private int counterPage = -1;
     private int counterTotal = -1;
+    private int popFirstPage;
+    private int popLastPage;
 
     public bool IsOpen => shownTarget;
     public int CurrentPage { get; private set; } = -1;
@@ -82,10 +89,17 @@ public sealed class TutorialGuidebookView : MonoBehaviour
         return -1;
     }
 
-    /// <summary>Opens the book on a page. The counter shows the page out of the pages unlocked so far.</summary>
-    public void Open(int page, int unlockedPageCount)
+    /// <summary>
+    /// Opens the book on a page. First and last say which pages belong to this
+    /// pop (one section's pages): the counter counts inside that range.
+    /// </summary>
+    public void Open(int page, int unlockedPageCount, int popFirst, int popLast)
     {
         if (!gameObject.activeSelf) gameObject.SetActive(true);
+
+        popFirstPage = Mathf.Min(popFirst, popLast);
+        popLastPage = Mathf.Max(popFirst, popLast);
+        counterPage = -1;
 
         ShowPage(page, unlockedPageCount);
         shownTarget = true;
@@ -106,12 +120,28 @@ public sealed class TutorialGuidebookView : MonoBehaviour
             if (pageObject.activeSelf != show) pageObject.SetActive(show);
         }
 
-        if (pageCounter == null) return;
-        if (counterPage == CurrentPage && counterTotal == unlockedPageCount) return;
+        // Inside the pop: "1 / 2". Turned back to an older page: its place in the whole book.
+        bool inPop = CurrentPage >= popFirstPage && CurrentPage <= popLastPage;
+        int number = inPop ? CurrentPage - popFirstPage + 1 : CurrentPage + 1;
+        int total = inPop ? popLastPage - popFirstPage + 1 : Mathf.Max(unlockedPageCount, CurrentPage + 1);
 
-        counterPage = CurrentPage;
-        counterTotal = unlockedPageCount;
-        pageCounter.Text = $"{CurrentPage + 1} / {Mathf.Max(unlockedPageCount, CurrentPage + 1)}";
+        if (counterPage == number && counterTotal == total) return;
+
+        counterPage = number;
+        counterTotal = total;
+
+        bool showParts = total > 1;
+
+        if (multiPageParts != null)
+        {
+            for (int i = 0; i < multiPageParts.Length; i++)
+            {
+                GameObject part = multiPageParts[i];
+                if (part != null && part.activeSelf != showParts) part.SetActive(showParts);
+            }
+        }
+
+        if (pageCounter != null && showParts) pageCounter.Text = $"{number} / {total}";
     }
 
     public void Close(bool animate)

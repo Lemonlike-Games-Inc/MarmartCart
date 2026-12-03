@@ -35,6 +35,11 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
         public TutorialGuidebookView View;
         public CartControlScript BoundControl;
         public int UnlockedPages;
+
+        // The pages of the latest pop (one section's pages): A walks through
+        // these and then closes the book, whatever else is unlocked.
+        public int PopFirst;
+        public int PopLast;
         public float OpenedAt;
 
         public void HandlePrevious() { Owner.Step(this, -1); }
@@ -129,9 +134,9 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
             if (control == null || book.UnlockedPages <= 0) continue;
             if (book.View == null || book.View.IsOpen) continue;
 
-            // The Menu button reopens the latest page. Players are not told.
+            // The Menu button reopens the latest pop from its first page. Players are not told.
             if (control.PairedDevice is Gamepad pad && pad.startButton.wasPressedThisFrame)
-                OpenBook(book, book.UnlockedPages - 1);
+                OpenBook(book, book.PopFirst);
         }
     }
 
@@ -183,13 +188,15 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
                 continue;
             }
 
-            if (firstPage < 0) firstPage = page;
+            if (firstPage < 0 || page < firstPage) firstPage = page;
             if (page > lastPage) lastPage = page;
         }
 
         if (firstPage < 0) return;
 
         book.UnlockedPages = Mathf.Max(book.UnlockedPages, lastPage + 1);
+        book.PopFirst = firstPage;
+        book.PopLast = lastPage;
         OpenBook(book, firstPage);
     }
 
@@ -214,7 +221,7 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
         if (!EnsureView(book)) return;
 
         book.View.ApplyLayout(profile.GetGuidebookScale(viewportCanvas.ActivePlayerCount));
-        book.View.Open(page, book.UnlockedPages);
+        book.View.Open(page, book.UnlockedPages, book.PopFirst, book.PopLast);
         book.OpenedAt = Time.unscaledTime;
         book.Course.SetReading(true);
     }
@@ -233,14 +240,17 @@ public sealed class TutorialGuidebookPresenter : MonoBehaviour
         if (page != book.View.CurrentPage) book.View.ShowPage(page, book.UnlockedPages);
     }
 
-    // A goes to the next page while there is one, and closes the book on the last.
+    // A goes to the next page of the pop while there is one, and closes the
+    // book on its last page. On an older page (turned back with the D-pad) it closes.
     private void Submit(PlayerBook book)
     {
         if (book.View == null || !book.View.IsOpen) return;
         if (Time.unscaledTime - book.OpenedAt < submitGuardSeconds) return;
 
-        if (book.View.CurrentPage < book.UnlockedPages - 1)
-            book.View.ShowPage(book.View.CurrentPage + 1, book.UnlockedPages);
+        int page = book.View.CurrentPage;
+
+        if (page >= book.PopFirst && page < book.PopLast)
+            book.View.ShowPage(page + 1, book.UnlockedPages);
         else
             CloseBook(book);
     }

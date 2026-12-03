@@ -201,6 +201,28 @@ Level convention, from Liang's section 1: `TutorialLevel_Base` (course root) hol
 - For 4P: two more instances, Player Index 3 and 4, the same station references, and `CheckoutLane South Cam P3_4p` and `P4_4p` retargeted. Not done.
 - Debug Start Section is 0 since this step.
 
+**Guidebook rewrite after the first playtest (2026-12-03).**
+
+What the 2P playtest on 2026-12-01 showed (Liang): nobody reads more than about three lines, and pops that arrive without warning or one after another break the flow. The book had 13 pages, 11 stops and about 490 words, and no page fitted in three lines.
+
+Agreed rules:
+- Pauses stay: a tip that does not stop the cart would not be read at all.
+- One pop per section, at its entry. No pops in the middle of a section or at its exit. A pop may have more than one page.
+- Main text is instruction only, three lines or fewer. The alien tone moves to a small "field note" at the foot of the page (the aliens are studying human shopping), which nobody has to read and which never holds anything a player needs.
+- Sections 3 to 5 are headed Step 1, Step 2 and Final Step, so the core loop reads as one sequence.
+- Section 0 (Welcome) goes; the first page opens at spawn.
+- Each gate will carry a floating "SECTION n / 8" with the next headline, and the page repeats it, so a player sees the pause coming.
+
+Step 1, built 2026-12-03 (the page; not yet the level or the gates):
+- `Tutorial Guidebook` prefab: the panel is 840 wide and fully opaque; the book title is size 20. A page is Section Label, Headline, Body (size 30), Note Line and Note (size 15, dim, set low so the middle of the page has room). The Pages hint uses `tutorial_dpad_horizontal_green.png`, a green copy of the Kenney D-pad picture kept next to the prefab; the Kenney file is not changed. Ten pages: `Drive`, `Hype`, `Carts`, `Groceries`, `Checkout`, `Points`, `Rivals`, `Stalled`, `Powerups`, `WrapUp`. The old `Welcome`, `Shopping` and `Overload` pages stay at the end of the book until the level stops opening them (step 2).
+- A pop is the set of pages one section opens. A walks through the pop and closes on its last page; the counter counts inside the pop ("1 / 2"), and the counter and the Pages hint are hidden when a pop has one page. The Menu button reopens the latest pop from its first page.
+- Step 2, built 2026-12-03 (the level prefab): `Section_0_Welcome` is removed and `Section_1_Drive` starts at spawn (Start Mode Immediately), so the course has eight sections and Debug Start Section 0 is Drive. `Section_3_Cart` lost its `Loots` (the five bait groceries) and `Loot Zone`; `Section_4_Groceries` lost its `Exit` pop. No `TutorialGuidebookZone` is left in the level. Pages per section: Drive; Hype; Carts; Groceries; Checkout and Points; Rivals and Stalled; Powerups; WrapUp. The old `Welcome`, `Shopping` and `Overload` pages are out of the book. `TutorialReadGuidebookMission` and `TutorialGuidebookZone` are no longer used by the level.
+- Step 3, built 2026-12-03 (the gate labels): `TutorialGateLabelRenderer` (on `Game UIs/Tutorial UI`, a Shapes drawer like the RIVAL tag) draws a two-line label above the gate at the end of the section each player is in: "SECTION n / 8" and the next section's headline. It is dim while the gate is closed (Closed Strength 0.6), lit once the gate opens, and gone when the next section starts. It draws in a later pass than the cart's HUD rings so they do not cut through the text. The headline comes from the new `TutorialSection` field Headline (empty: the Display Name), set in the level prefab to the first page's headline of each section. The first section has no gate before it and no label: its page opens at spawn.
+- Gate arrows, 2026-12-03: every section with a gate has a `Gate Arrow` object, a copy of the `flair_arrow_long` floor arrow from section 1. It lies on the floor where the gate stands and is hidden until the gate opens (`TutorialSectionGate`, Show When Open); it stays on afterwards. The arrows are active in the prefab and placed and turned by hand: the gate only hides them when play starts and shows them when it opens. The arrow is a child of the section, not of the gate: the gate is stretched and would stretch it.
+- Controller pictures, 2026-12-03: players did not know where RB, RT and LT are. The `Hype` page shows `tutorial_controller_rb_rt.png` and the `Powerups` page `tutorial_controller_lt_rightstick.png` (a `Controller Image` Raw Image in the page's top right corner). Both are our own drawings, 1024 x 512, kept next to the guidebook prefab.
+- Gate titles need not repeat the page headline any more: the gate before section 6 says "HOW TO ROB" (Liang, for a more competitive feel), while its pages are headed "Battle: BLOCK" and "Battle: Cut". Liang also reworded several pages by hand; the prefab holds the current text.
+- Found on the way: section 6 asked for a page named `Rivals` while the page object was named `Battles`, so in the playtest build section 6 opened only its second page. The new page is named `Rivals` again.
+
 **Player skip (2026-12-01).**
 
 - Holding Check Out (X on a pad) for Skip Hold Seconds (2, on `TutorialCourse`; 0 turns it off) takes that player to the last section, to wait for the others or join them (`TutorialCourse.SkipToLastSection`). A tap of X is still a normal checkout press. It does nothing while the guidebook is open, inside a checkout lane, or once the player is already heading for the last section. Keyboard players have no skip; staff has F3.

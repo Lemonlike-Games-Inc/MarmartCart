@@ -28,14 +28,23 @@ public sealed class TutorialSectionGate : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float fadeSeconds = 0.4f;
 
+    [Tooltip(
+        "Objects hidden while the gate is closed and shown when it opens, for example a floor arrow pointing the way on. " +
+        "Leave them active in the prefab and place and turn them by hand: the gate only shows and hides them. " +
+        "Keep them outside this object: the gate is stretched, and its children stretch with it.")]
+    [SerializeField] private GameObject[] showWhenOpen;
+
     private MaterialPropertyBlock block;
     private float openTimer;
 
     public bool IsOpen { get; private set; }
 
+    // The Show When Open objects stay active in the prefab, so they can be seen
+    // and placed in the editor. They are hidden here when play starts.
     private void Awake()
     {
         ResolveParts();
+        SetShownWhenOpen(IsOpen);
         enabled = false;
     }
 
@@ -72,6 +81,8 @@ public sealed class TutorialSectionGate : MonoBehaviour
             gateRenderer.enabled = true;
             SetColor(closedColor);
         }
+
+        SetShownWhenOpen(false);
     }
 
     public void Open()
@@ -81,10 +92,22 @@ public sealed class TutorialSectionGate : MonoBehaviour
 
         IsOpen = true;
         if (gateCollider != null) gateCollider.enabled = false;
+        SetShownWhenOpen(true);
 
         SetColor(openColor);
         openTimer = 0f;
         enabled = true;
+    }
+
+    private void SetShownWhenOpen(bool shown)
+    {
+        if (showWhenOpen == null) return;
+
+        for (int i = 0; i < showWhenOpen.Length; i++)
+        {
+            GameObject target = showWhenOpen[i];
+            if (target != null && target.activeSelf != shown) target.SetActive(shown);
+        }
     }
 
     private void ResolveParts()

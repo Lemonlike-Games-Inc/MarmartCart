@@ -28,6 +28,11 @@ public sealed class TutorialSection : MonoBehaviour
 
     [SerializeField] private string displayName = "Section";
 
+    [Tooltip(
+        "The headline of this section's first guidebook page. It is shown on the gate that leads here, " +
+        "so the player sees the page coming. Empty: the Display Name.")]
+    [SerializeField] private string headline;
+
     [SerializeField] private StartMode startMode = StartMode.OnEnterTrigger;
 
     [Tooltip("Empty: the first TutorialTriggerZone under this object that is not a mission.")]
@@ -78,6 +83,10 @@ public sealed class TutorialSection : MonoBehaviour
     private bool startingMissions;
 
     public string DisplayName => displayName;
+    public string Headline => string.IsNullOrEmpty(headline) ? displayName : headline;
+
+    /// <summary>This section's gate, or null. Known once the course has begun.</summary>
+    public TutorialSectionGate Gate => gate;
     public PlayerHudPart HudPartsOn => hudPartsOn;
     public CartControlPart ControlsOn => controlsOn;
     public TutorialControlHint HintsOn => hintsOn;

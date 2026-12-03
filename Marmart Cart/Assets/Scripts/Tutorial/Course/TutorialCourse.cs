@@ -89,6 +89,9 @@ public sealed class TutorialCourse : MonoBehaviour
     public bool IsComplete { get; private set; }
     public int SectionCount => sections != null ? sections.Length : 0;
 
+    /// <summary>Index of the section the player is in (the last one that started), or -1 before the first.</summary>
+    public int LastStartedIndex => lastStartedIndex;
+
     /// <summary>The section that is waiting for its enter trigger or running, or null.</summary>
     public TutorialSection CurrentSection =>
         IsRunning && currentIndex >= 0 && currentIndex < SectionCount ? sections[currentIndex] : null;
