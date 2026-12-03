@@ -95,6 +95,9 @@ public class MarmartFXPlayerFX : MonoBehaviour
     void Start()
     {
         if (settings != null) MarmartFXDebugLog.Enabled = settings.debugLog;
+        MarmartFXLightMood.Bootstrap();
+        MarmartFXCartJuice.Bootstrap();
+        MarmartFXLootBubble.Bootstrap();
         MarmartFXDebugLog.Write($"PlayerFX start: settings={(settings != null)} additive={(additiveShader != null)} highlight={(highlightShader != null)}");
     }
 

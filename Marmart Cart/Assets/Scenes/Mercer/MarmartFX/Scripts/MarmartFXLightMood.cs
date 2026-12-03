@@ -123,13 +123,61 @@ public class MarmartFXLightMood : MonoBehaviour
         return tex;
     }
 
+    static string Norm(string n) =>
+        n.Replace(" ", "").Replace("_", "").Replace("-", "").ToLowerInvariant();
+
+    /// Zone whose key is in this object's (or the nearest parent's) name. Spaces, '_' and '-' are
+    /// ignored, so "Cold Storage" also matches "MarketFloors_ColdStorage".
     static int ZoneOf(Transform t, MarmartFXVFXSettings.LightZone[] zones)
     {
         for (var a = t; a != null; a = a.parent)
+        {
+            string n = Norm(a.name);
             for (int z = 0; z < zones.Length; z++)
-                if (!string.IsNullOrEmpty(zones[z].key) && a.name.IndexOf(zones[z].key, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                if (!string.IsNullOrEmpty(zones[z].key) && n.Contains(Norm(zones[z].key)))
                     return z;
+        }
         return -1;
+    }
+
+    bool m_ZonesReliable;
+
+    /// Finds each zone's floor area by ray-casting a grid onto the Ground layer and naming the floor
+    /// that was hit. Renderer bounds are not enough: some level floors are meshes whose bounds cover
+    /// the whole store, which made every zone the same size and put every lamp in one zone.
+    bool SampleZones(MarmartFXVFXSettings.LightZone[] zones, Bounds[] zb, bool[] has)
+    {
+        int mask = 1 << S.groundLayer;
+        bool any = false;
+        Bounds all = default;
+        foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        {
+            if (r.gameObject.layer != S.groundLayer) continue;
+            if (!any) { all = r.bounds; any = true; } else all.Encapsulate(r.bounds);
+        }
+        if (!any) return false;
+        float step = Mathf.Max(1.5f, Mathf.Max(all.size.x, all.size.z) / 80f);
+        int found = 0;
+        for (float x = all.min.x + step * 0.5f; x < all.max.x; x += step)
+        for (float z = all.min.z + step * 0.5f; z < all.max.z; z += step)
+        {
+            if (!Physics.Raycast(new Vector3(x, all.max.y + 50f, z), Vector3.down, out var hit, all.size.y + 100f, mask, QueryTriggerInteraction.Ignore)) continue;
+            int k = ZoneOf(hit.collider.transform, zones);
+            if (k < 0) continue;
+            var cell = new Bounds(hit.point, new Vector3(step, 0.01f, step));
+            if (!has[k]) { zb[k] = cell; has[k] = true; found++; }
+            else zb[k].Encapsulate(cell);
+        }
+        return found >= 2;
+    }
+
+    static bool ZonesDistinct(Bounds[] b, bool[] has)
+    {
+        for (int i = 0; i < b.Length; i++)
+        for (int j = i + 1; j < b.Length; j++)
+            if (has[i] && has[j] && (b[i].center - b[j].center).sqrMagnitude < 1f && (b[i].size - b[j].size).sqrMagnitude < 1f)
+                return false;
+        return true;
     }
 
     static float FloorBelow(Vector3 p, Bounds[] b, bool[] has)
@@ -172,7 +220,7 @@ public class MarmartFXLightMood : MonoBehaviour
     float m_NextCheck;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    public static void Bootstrap()
     {
         if (FindAnyObjectByType<MarmartFXLightMood>() != null) return;
         var fx = FindAnyObjectByType<MarmartFXPlayerFX>();
@@ -201,6 +249,11 @@ public class MarmartFXLightMood : MonoBehaviour
             }
         }
         if (m_Applied) ApplyGlobals();
+        if (m_Applied && S.disableOtherLights && Time.unscaledTime >= m_NextOtherScan)
+        {
+            m_NextOtherScan = Time.unscaledTime + 0.5f;
+            SwitchOffLateLights();
+        }
         Animate();
     }
 
@@ -230,17 +283,24 @@ public class MarmartFXLightMood : MonoBehaviour
         var zones = S.zones ?? new MarmartFXVFXSettings.LightZone[0];
         var zoneBounds = new Bounds[zones.Length];
         var zoneHas = new bool[zones.Length];
-        foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        bool sampled = SampleZones(zones, zoneBounds, zoneHas);
+        if (!sampled)
         {
-            if (r.gameObject.layer != S.groundLayer) continue;
-            int z = ZoneOf(r.transform, zones);
-            if (z < 0) continue;
-            if (!zoneHas[z]) { zoneBounds[z] = r.bounds; zoneHas[z] = true; }
-            else zoneBounds[z].Encapsulate(r.bounds);
+            System.Array.Clear(zoneHas, 0, zoneHas.Length);
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.gameObject.layer != S.groundLayer) continue;
+                int z = ZoneOf(r.transform, zones);
+                if (z < 0) continue;
+                if (!zoneHas[z]) { zoneBounds[z] = r.bounds; zoneHas[z] = true; }
+                else zoneBounds[z].Encapsulate(r.bounds);
+            }
         }
+        m_ZonesReliable = sampled || ZonesDistinct(zoneBounds, zoneHas);
         var found = new System.Text.StringBuilder();
         for (int z = 0; z < zones.Length; z++)
-            found.Append($" {zones[z].key}={(zoneHas[z] ? zoneBounds[z].size.x.ToString("0") + "x" + zoneBounds[z].size.z.ToString("0") : "missing")}");
+            found.Append($" {zones[z].key}={(zoneHas[z] ? zoneBounds[z].size.x.ToString("0") + "x" + zoneBounds[z].size.z.ToString("0") + "@" + zoneBounds[z].center.x.ToString("0") + "," + zoneBounds[z].center.z.ToString("0") : "missing")}");
+        found.Append(sampled ? " (floor raycast)" : " (renderer bounds)").Append(m_ZonesReliable ? "" : " UNRELIABLE: lamps use their own arena only");
 
         // Every other light in the level (blue accent lights etc.) would show through the dark store:
         // switch them off while the mood is on, and log what they were.
@@ -253,6 +313,7 @@ public class MarmartFXLightMood : MonoBehaviour
                 if (ol == null || !ol.enabled || ol == m_Main) continue;
                 if (ol.transform.IsChildOf(root.transform) || ol.transform.IsChildOf(transform)) continue;
                 if (IsSpecial(ol)) continue;
+                if (KeepLight(ol)) continue;
                 ol.enabled = false;
                 m_OtherLights.Add(ol);
                 if (names.Length < 1500) names.Append($"{ol.name}({ol.type},{ColorUtility.ToHtmlStringRGB(ol.color)}) ");
@@ -388,8 +449,13 @@ public class MarmartFXLightMood : MonoBehaviour
         {
             int fz = lamp.zone >= 0 && lamp.zone < nz ? lamp.zone : nz;
             if (lamp.arena < 0) lamp.arena = zoneArena[fz];
-            else if (zoneArena[fz] >= 0) lamp.arena = zoneArena[fz]; // keep a floor zone on one switch
+            else if (m_ZonesReliable && zoneArena[fz] >= 0) lamp.arena = zoneArena[fz]; // keep a floor zone on one switch
         }
+        var perArena = new int[m_Arenas.Length + 1];
+        foreach (var lamp in m_Lamps) perArena[lamp.arena >= 0 && lamp.arena < m_Arenas.Length ? lamp.arena : m_Arenas.Length]++;
+        log.Append(" | lamps per arena:");
+        for (int a = 0; a < m_Arenas.Length; a++) log.Append($" {m_Arenas[a].ZoneId}={perArena[a]}");
+        log.Append($" none={perArena[m_Arenas.Length]}");
         MarmartFXDebugLog.Write(log.ToString());
     }
 
@@ -428,6 +494,7 @@ public class MarmartFXLightMood : MonoBehaviour
                 MarmartFXDebugLog.Write($"LightMood: {m_Arenas[a].ZoneId} {m_LastArenaState[a]} -> {m_Arenas[a].State}" +
                     (md != null ? $" (session {md.CurrentSessionType} / {md.CurrentSessionPhase})" : ""));
                 m_LastArenaState[a] = m_Arenas[a].State;
+                if (m_Arenas[a].State == ArenaZoneState.Active) StartCoroutine(LogLevels(a));
             }
         }
         foreach (var lamp in m_Lamps)
@@ -488,6 +555,58 @@ public class MarmartFXLightMood : MonoBehaviour
             l.intensity = lamp.baseIntensity * lamp.mult * k * S.lampBrightness;
             l.color = lamp.baseColor * lamp.tint;
         }
+    }
+
+    float m_NextOtherScan;
+
+    /// Lights we must leave alone: the level's zone indicator lights (shown by the match flow on the
+    /// active zone) are what light a whole zone up in mask mode.
+    bool KeepLight(Light l)
+    {
+        if (string.IsNullOrEmpty(S.keepLightsNamed)) return false;
+        for (var t = l.transform; t != null; t = t.parent)
+            if (t.name.IndexOf(S.keepLightsNamed, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        return false;
+    }
+
+    /// Lights the game turns on after Build (e.g. the match-flow zone indicator spots, shown with
+    /// SetActive when a zone is telegraphed) would light through the dark store and eat the
+    /// additional-light budget: switch those off too. Restore() gives them back.
+    void SwitchOffLateLights()
+    {
+        var root = GameObject.Find(MarmartFXPreset.LightingRootName);
+        foreach (var ol in FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            if (ol == null || !ol.enabled || ol == m_Main) continue;
+            if ((root != null && ol.transform.IsChildOf(root.transform)) || ol.transform.IsChildOf(transform)) continue;
+            if (IsSpecial(ol)) continue;
+            if (KeepLight(ol)) continue;
+            ol.enabled = false;
+            m_OtherLights.Add(ol);
+            MarmartFXDebugLog.Write($"LightMood: switched off late light {ol.name} ({ol.type})");
+        }
+    }
+
+    /// Debug: two seconds after a zone goes Active, log how bright its lamps really are.
+    System.Collections.IEnumerator LogLevels(int arena)
+    {
+        yield return new WaitForSeconds(2f);
+        int n = 0, on = 0; float sum = 0f, max = 0f;
+        foreach (var lamp in m_Lamps)
+        {
+            if (lamp.arena != arena || lamp.light == null) continue;
+            n++;
+            if (lamp.light.enabled) on++;
+            sum += lamp.level; max = Mathf.Max(max, lamp.light.intensity);
+        }
+        var cams = new System.Text.StringBuilder();
+        foreach (var c in Camera.allCameras)
+        {
+            var d = c.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cams.Append($"{c.name}[{c.gameObject.scene.name}] renderer#{(d != null ? typeof(UnityEngine.Rendering.Universal.UniversalAdditionalCameraData).GetField("m_RendererIndex", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(d) : "-")} post={(d != null && d.renderPostProcessing)}, ");
+        }
+        MarmartFXDebugLog.Write($"LightMood: arena {arena} lamps={n} enabled={on} avgLevel={(n > 0 ? sum / n : 0f):0.00} maxIntensity={max:0.0} | cameras: {cams}" +
+            $" | darkLevel={S.darkLevel} lampBrightness={S.lampBrightness} maskGain={S.maskGain}");
     }
 
     void Restore()

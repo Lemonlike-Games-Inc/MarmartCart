@@ -287,7 +287,7 @@ public static class MarmartFXSetup
             if (m != null) into.Add(m);
     }
 
-    static bool IsConvertible(Material m)
+    public static bool IsConvertible(Material m)
     {
         if (m == null || m.shader == null) return false;
         if (!ConvertibleShaders.Contains(m.shader.name)) return false;
@@ -299,7 +299,7 @@ public static class MarmartFXSetup
         return true;
     }
 
-    static Material GetOrCreateToy(Material src, Shader shader)
+    public static Material GetOrCreateToy(Material src, Shader shader)
     {
         string srcGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(src));
         string safe = string.Join("_", src.name.Split(Path.GetInvalidFileNameChars()));

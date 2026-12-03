@@ -35,7 +35,7 @@ public class MarmartFXLootBubble : MonoBehaviour
     static readonly int ID_GlowColor = Shader.PropertyToID("_GlowColor");
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    public static void Bootstrap()
     {
         if (FindAnyObjectByType<MarmartFXLootBubble>() != null) return;
         var fx = FindAnyObjectByType<MarmartFXPlayerFX>();

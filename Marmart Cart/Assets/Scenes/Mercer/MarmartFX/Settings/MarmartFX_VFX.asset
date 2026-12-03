@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4ffbc15165d1c74badd4f036a8763ce, type: 3}
   m_Name: MarmartFX_VFX
   m_EditorClassIdentifier: 
-  debugLog: 0
+  debugLog: 1
   playerColors:
   - {r: 0.30113026, g: 0.64359224, b: 0.9528302, a: 1}
   - {r: 0.8392157, g: 0.36862743, b: 0.37747955, a: 1}
@@ -278,7 +278,7 @@ MonoBehaviour:
     boostFx: 1
     boostStartBurst: 18
     boostSparkRate: 45
-    boostSparkSize: 0.35
+    boostSparkSize: 0.14
     boostIntensity: 3
     boostCamera: 1
     boostFovKick: 9

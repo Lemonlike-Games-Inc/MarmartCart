@@ -63,6 +63,8 @@ public class MarmartFXEffectsPanel : EditorWindow
 
         DrawSwitches();
         EditorGUILayout.Space(8);
+        DrawSceneInstall();
+        EditorGUILayout.Space(8);
         DrawTabs();
         EditorGUILayout.EndScrollView();
 
@@ -98,6 +100,21 @@ public class MarmartFXEffectsPanel : EditorWindow
         }
     }
 
+    static void DrawSceneInstall()
+    {
+        EditorGUILayout.LabelField("装进正式场景", EditorStyles.boldLabel);
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            EditorGUILayout.LabelField("把 FX_TestScene 里的 MarmartFX 内容（特效、灯光、材质替换、调色）原样复制进 Gameplay Scene 4P，或者整个拿掉。再点一次「装入」会用 FX_TestScene 当前的状态替换旧的。", EditorStyles.wordWrappedMiniLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("装入 Gameplay Scene 4P", GUILayout.Height(26)))
+                    EditorApplication.delayCall += MarmartFXSceneInstaller.Install4P;
+                if (GUILayout.Button("从 4P 移除", GUILayout.Height(26)))
+                    EditorApplication.delayCall += MarmartFXSceneInstaller.Remove4P;
+            }
+        }
+    }
     void SetAll(bool on)
     {
         foreach (var s in Switches)

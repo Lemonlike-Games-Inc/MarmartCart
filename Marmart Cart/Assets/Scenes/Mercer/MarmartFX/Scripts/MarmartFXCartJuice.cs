@@ -57,7 +57,7 @@ public class MarmartFXCartJuice : MonoBehaviour
     Camera m_OverCam; Vector3 m_SavedPos; Quaternion m_SavedRot; float m_SavedFov, m_SavedOrtho;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
+    public static void Bootstrap()
     {
         if (FindAnyObjectByType<MarmartFXCartJuice>() != null) return;
         var fx = FindAnyObjectByType<MarmartFXPlayerFX>();

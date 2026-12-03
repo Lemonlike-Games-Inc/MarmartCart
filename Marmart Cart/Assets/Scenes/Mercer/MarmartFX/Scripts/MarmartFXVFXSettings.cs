@@ -267,6 +267,8 @@ public class MarmartFXVFXSettings : ScriptableObject
         public bool lampsAsMask = true;
         [Tooltip("关掉场景里其他所有灯（不归灯光系统管的蓝色装饰灯等），退出 Play 自动恢复。")]
         public bool disableOtherLights = true;
+        [Tooltip("这些灯不会被关掉：灯本身或它的父物体名字里包含这段文字（默认是关卡里跟着比赛流程亮起的区域指示灯 OutlineHighlight，它们负责把正在抢购的区域整片照亮）。留空 = 全部关掉。")]
+        public string keepLightsNamed = "OutlineHighlight";
         [Tooltip("特殊灯（挂 MarmartFXSpecialLight 组件，或名字以 Special 开头的灯）在暗处的亮度倍率。它们不受遮罩压暗，自己发光。")]
         [Range(0, 5)] public float specialLightGain = 1f;
         [Tooltip("灯照不到的地方保留多少亮度（0 = 全黑，1 = 不压暗）。")]
