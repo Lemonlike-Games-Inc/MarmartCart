@@ -21,6 +21,10 @@ public class CartTeamOutlineController : MonoBehaviour
 
     #region References
 
+    [Header("Master Switch")]
+    [Tooltip("Unticked: this cart never shows a team outline. Off since 2026-12-03: Outline Hidden also draws over the cargo and the wheels, not only behind shelves.")]
+    [SerializeField] private bool teamOutlineEnabled;
+
     [Header("QuickOutline Targets")]
     [Tooltip("QuickOutline components controlled by this cart. If empty, cached once from children in Awake.")]
     [SerializeField] private Outline[] outlineTargets;
@@ -105,7 +109,7 @@ public class CartTeamOutlineController : MonoBehaviour
     {
         int colorIndex = playerId - 1;
 
-        if (colorIndex < 0 || teamOutlineColors == null || colorIndex >= teamOutlineColors.Length)
+        if (!teamOutlineEnabled || colorIndex < 0 || teamOutlineColors == null || colorIndex >= teamOutlineColors.Length)
         {
             ClearTeam();
             return;
