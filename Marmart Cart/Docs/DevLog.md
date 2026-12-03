@@ -3,6 +3,24 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-03 04:34 (UTC-7): Onboarding tutorial: 4P scene and main menu hook-up
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
+- Summary: The tutorial now runs for four players from the main menu. Liang tested it with pads in the Editor. It has not been run in a built player.
+- Changed (branch `cl_feature_OnboardingTutorial`):
+  - `VGX Tutorial 2P` (2506e62e): P1's level instance is named `TutorialLevel_P1`. A switched-off copy stays as `TutorialLevel_Base`, the one to copy for more players.
+  - `VGX Tutorial 4P` (c9fa8c7e), Liang's copy of the 2P scene: `TutorialLevel_P3` and `TutorialLevel_P4` (copies of the base, 400 units apart, Player Index 3 and 4), `CheckoutLane South Cam P3_4p` and `P4_4p` following their own station, `GMode` set to `freeForAll4P`, next scene `Gameplay Scene 4P`, and `Chain of Carts P3` and `P4` switched on.
+  - `MainMenu`: the 4P choice (pad B, key 2) loads `VGX Tutorial 4P`. The scene is in the build list after `VGX Tutorial 2P`.
+- Why:
+  - The booth build needs both 2P and 4P.
+- Decisions:
+  - No script changed for 4P: everything was already per course.
+  - `Chain of Carts P3` and `P4` must be on in the 4P scene. `TutorialSceneDirector` binds each course to an active chain in Awake, and the scene's mode set-up only switches P3 and P4 on in Start. With them off, those players get a cart but no course.
+- Open questions:
+  - The field note and the controller picture labels are very small in a quarter screen.
+  - A player whose pad is missing gets their chain switched off; whether the end countdown still starts then is not checked.
+  - The old `Gameplay Scene Tutorial 2P` and `4P` are still enabled in the build list, though the menu no longer reaches them.
+  - Time caps for a stuck player are not built.
+
 ## 2026-12-03 04:07 (UTC-7): Onboarding tutorial: guidebook rewrite after the first playtest
 - Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
 - Summary: The guidebook is cut down to one short pop per section, and each gate now announces the next one. Liang tested the new flow with a pad in the Editor (2P).
