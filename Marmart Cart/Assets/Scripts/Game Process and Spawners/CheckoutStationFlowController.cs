@@ -9,6 +9,13 @@ public enum CheckoutStationId
     West
 }
 
+public enum CheckoutStationState
+{
+    Closed,
+    Telegraphing,
+    Open
+}
+
 /// <summary>
 /// Match-flow wrapper around one existing checkout station.
 ///
@@ -42,14 +49,38 @@ public class CheckoutStationFlowController : MonoBehaviour
     [SerializeField] private bool isOpen;
     [SerializeField] private bool isTelegraphing;
 
+    private CheckoutStationState lastRaisedState = CheckoutStationState.Closed;
+    private float telegraphEndTime;
+    private bool hasOpenCountdown;
+
     public CheckoutStationId StationId => stationId;
     public bool IsOpen => isOpen;
+
+    public CheckoutStationState State =>
+        isOpen ? CheckoutStationState.Open :
+        isTelegraphing ? CheckoutStationState.Telegraphing :
+        CheckoutStationState.Closed;
+
+    /// <summary>
+    /// True while telegraphing with a known time to opening. A telegraph
+    /// started without a duration has no countdown.
+    /// </summary>
+    public bool HasOpenCountdown => isTelegraphing && hasOpenCountdown;
+
+    /// <summary>Game-time seconds until this station opens; 0 without a countdown.</summary>
+    public float SecondsUntilOpen => HasOpenCountdown ? Mathf.Max(0f, telegraphEndTime - Time.time) : 0f;
 
     /// <summary>
     /// Raised only on a real closed-to-open transition. Reapplying SetOpen(true)
     /// to an already-open station does not replay opening feedback.
     /// </summary>
     public event Action OnStationOpened;
+
+    /// <summary>
+    /// Raised when State changes. For presentation (outline, label); a new
+    /// listener reads State once for the current value.
+    /// </summary>
+    public event Action<CheckoutStationState> OnStateChanged;
 
     private void Awake()
     {
@@ -65,22 +96,45 @@ public class CheckoutStationFlowController : MonoBehaviour
 
     public void SetTelegraphing(bool telegraphing)
     {
-        isTelegraphing = telegraphing;
+        SetTelegraphing(telegraphing, 0f);
+    }
 
+    /// <param name="secondsUntilOpen">Time until the caller opens the station; 0 or less = unknown.</param>
+    public void SetTelegraphing(bool telegraphing, float secondsUntilOpen)
+    {
         if (telegraphing)
         {
-            SetOpen(false);
-            if (telegraphIndicator != null) telegraphIndicator.SetActive(true);
-            return;
+            ApplyOpen(false);
+
+            isTelegraphing = true;
+            hasOpenCountdown = secondsUntilOpen > 0f;
+            telegraphEndTime = Time.time + Mathf.Max(0f, secondsUntilOpen);
+        }
+        else
+        {
+            isTelegraphing = false;
         }
 
-        if (telegraphIndicator != null) telegraphIndicator.SetActive(false);
+        if (telegraphIndicator != null) telegraphIndicator.SetActive(telegraphing);
+
+        RaiseStateIfChanged();
     }
 
     public void SetOpen(bool open)
     {
         bool wasOpen = isOpen;
 
+        ApplyOpen(open);
+        RaiseStateIfChanged();
+
+        if (open && !wasOpen)
+        {
+            OnStationOpened?.Invoke();
+        }
+    }
+
+    private void ApplyOpen(bool open)
+    {
         isOpen = open;
         isTelegraphing = false;
 
@@ -95,11 +149,15 @@ public class CheckoutStationFlowController : MonoBehaviour
         if (closedIndicator != null) closedIndicator.SetActive(!open);
 
         RefreshPitAvailabilityVisual();
+    }
 
-        if (open && !wasOpen)
-        {
-            OnStationOpened?.Invoke();
-        }
+    private void RaiseStateIfChanged()
+    {
+        CheckoutStationState state = State;
+        if (state == lastRaisedState) return;
+
+        lastRaisedState = state;
+        OnStateChanged?.Invoke(state);
     }
 
     private void RefreshPitAvailabilityVisual()

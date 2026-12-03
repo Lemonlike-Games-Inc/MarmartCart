@@ -590,7 +590,7 @@ public class MatchFlowDirector : MonoBehaviour
     private IEnumerator RunCheckoutWindow(MatchFlowSession session)
     {
         CloseAllCheckoutStations();
-        SetCheckoutTelegraph(session.checkoutStations, true);
+        SetCheckoutTelegraph(session.checkoutStations, true, session.telegraphDuration);
         SetSessionPhase(session, MatchFlowSessionPhase.Warning);
 
         yield return WaitSeconds(session.telegraphDuration);
@@ -608,7 +608,7 @@ public class MatchFlowDirector : MonoBehaviour
     {
         // Warning owns checkout telegraph only. Restock does not begin early.
         CloseAllCheckoutStations();
-        SetCheckoutTelegraph(session.checkoutStations, true);
+        SetCheckoutTelegraph(session.checkoutStations, true, session.telegraphDuration);
         SetSessionPhase(session, MatchFlowSessionPhase.Warning);
 
         yield return WaitSeconds(session.telegraphDuration);
@@ -736,7 +736,7 @@ public class MatchFlowDirector : MonoBehaviour
         }
     }
 
-    private void SetCheckoutTelegraph(CheckoutStationMask mask, bool telegraphing)
+    private void SetCheckoutTelegraph(CheckoutStationMask mask, bool telegraphing, float secondsUntilOpen = 0f)
     {
         if (checkoutStations == null) return;
 
@@ -745,7 +745,7 @@ public class MatchFlowDirector : MonoBehaviour
             CheckoutStationFlowController station = checkoutStations[i];
             if (station == null || !MaskContainsStation(mask, station.StationId)) continue;
 
-            station.SetTelegraphing(telegraphing);
+            station.SetTelegraphing(telegraphing, secondsUntilOpen);
         }
     }
 
