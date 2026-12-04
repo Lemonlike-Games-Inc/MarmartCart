@@ -1251,12 +1251,17 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
         // Mesh polygons bypass Draw.Triangle for the arrowhead and both bolt
         // pieces while preserving their original profile-authored vertices.
+        // One command per piece: the three share one polygon mesh, and drawn
+        // back to back in one command they are merged into one instanced
+        // Shapes batch, which does not render in this project (the same
+        // pitfall as HudShapes.DrawRoundedScreenRectangle).
         using (Draw.Command(cam, drawPass))
         {
             HudShapes.ApplyHudDrawState();
             DrawHypeBurnWarningArrowHead(cam, anchorScreen.z, iconCenter, warningColor);
-            DrawHypeBurnWarningBolt(cam, anchorScreen.z, iconCenter, warningColor);
         }
+
+        DrawHypeBurnWarningBolt(cam, anchorScreen.z, iconCenter, warningColor);
     }
 
     private bool ShouldDrawHypeBurnWarning(
@@ -1390,27 +1395,36 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
             iconCenter +
             (layoutProfile.HypeBurnWarningBoltOffsetPixels * drawScale);
 
-        DrawObtuseBoltTriangle(
-            cam,
-            screenDepth,
-            boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleAOffsetPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleAWidthPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleAHeightPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleASkewPixels * drawScale),
-            layoutProfile.HypeBurnWarningBoltTriangleARotationDegrees,
-            color
-        );
+        // Owns its command scopes: one per triangle (see DrawHypeBurnWarningIcon).
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            DrawObtuseBoltTriangle(
+                cam,
+                screenDepth,
+                boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleAOffsetPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleAWidthPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleAHeightPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleASkewPixels * drawScale),
+                layoutProfile.HypeBurnWarningBoltTriangleARotationDegrees,
+                color
+            );
+        }
 
-        DrawObtuseBoltTriangle(
-            cam,
-            screenDepth,
-            boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleBOffsetPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleBWidthPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleBHeightPixels * drawScale),
-            (layoutProfile.HypeBurnWarningBoltTriangleBSkewPixels * drawScale),
-            layoutProfile.HypeBurnWarningBoltTriangleBRotationDegrees,
-            color
-        );
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            DrawObtuseBoltTriangle(
+                cam,
+                screenDepth,
+                boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleBOffsetPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleBWidthPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleBHeightPixels * drawScale),
+                (layoutProfile.HypeBurnWarningBoltTriangleBSkewPixels * drawScale),
+                layoutProfile.HypeBurnWarningBoltTriangleBRotationDegrees,
+                color
+            );
+        }
     }
 
     private void DrawObtuseBoltTriangle(
