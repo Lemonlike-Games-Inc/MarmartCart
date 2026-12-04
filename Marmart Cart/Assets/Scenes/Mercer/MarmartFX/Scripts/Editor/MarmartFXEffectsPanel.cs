@@ -105,20 +105,16 @@ public class MarmartFXEffectsPanel : EditorWindow
         EditorGUILayout.LabelField("装进正式场景", EditorStyles.boldLabel);
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("把 FX_TestScene 里的 MarmartFX 内容（特效、灯光、材质替换、调色）原样复制进 Gameplay Scene 4P / 2P，或者整个拿掉。再点一次「装入」会用 FX_TestScene 当前的状态替换旧的。", EditorStyles.wordWrappedMiniLabel);
-            using (new EditorGUILayout.HorizontalScope())
+            EditorGUILayout.LabelField("把 FX_TestScene 里的 MarmartFX 内容（特效、灯光、材质替换、调色）原样复制进下面的游戏场景，或者整个拿掉。再点一次「装入」会用 FX_TestScene 当前的状态替换旧的。", EditorStyles.wordWrappedMiniLabel);
+            foreach (var (label, path) in MarmartFXSceneInstaller.Targets)
             {
-                if (GUILayout.Button("装入 Gameplay Scene 4P", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Install4P;
-                if (GUILayout.Button("从 4P 移除", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Remove4P;
-            }
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                if (GUILayout.Button("装入 Gameplay Scene 2P", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Install2P;
-                if (GUILayout.Button("从 2P 移除", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Remove2P;
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("装入 " + label, GUILayout.Height(24)))
+                        EditorApplication.delayCall += () => MarmartFXSceneInstaller.Install(path);
+                    if (GUILayout.Button("从 " + label + " 移除", GUILayout.Height(24)))
+                        EditorApplication.delayCall += () => MarmartFXSceneInstaller.Remove(path);
+                }
             }
         }
     }

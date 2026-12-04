@@ -27,6 +27,9 @@ public class MarmartFXStoreLighting : MonoBehaviour
     readonly Dictionary<Light, AreaLight> m_Area = new Dictionary<Light, AreaLight>();
     readonly Dictionary<Transform, int> m_RootArea = new Dictionary<Transform, int>();
     readonly List<Light> m_Disabled = new List<Light>();
+    readonly List<Light> m_Others = new List<Light>();
+    /// False in a level without the match-flow zone lights: no dark store there.
+    bool HasZones => m_Area.Count > 0;
     readonly List<Light> m_Special = new List<Light>();
     readonly List<FlickerLamp> m_Flicker = new List<FlickerLamp>();
     bool m_Applied, m_FogSaved, m_FogBase;
@@ -68,6 +71,13 @@ public class MarmartFXStoreLighting : MonoBehaviour
             m_Applied = true;
         }
 
+        if (!HasZones)
+        {
+            Shader.SetGlobalFloat(k_ZoneMask, 0f);
+            Shader.SetGlobalFloat(k_SpecialCount, 0f);
+            foreach (var l in m_Special) if (l != null) l.enabled = true;
+            return;
+        }
         ApplyGlobals();
         TintAreas();
         AnimateFlicker();
@@ -110,9 +120,18 @@ public class MarmartFXStoreLighting : MonoBehaviour
                 continue;
             }
             if (!l.enabled || !l.gameObject.activeInHierarchy) continue;
+            m_Others.Add(l);
+        }
+        // A level without the zone indicator lights (e.g. VGX Tutorial): keep its own lights and the
+        // normal look, only our copied lighting rig is switched off.
+        var rig = GameObject.Find(MarmartFXPreset.LightingRootName);
+        foreach (var l in m_Others)
+        {
+            if (!HasZones && (rig == null || !l.transform.IsChildOf(rig.transform))) continue;
             l.enabled = false;
             if (!m_Disabled.Contains(l)) m_Disabled.Add(l);
         }
+        m_Others.Clear();
     }
 
     /// Which loot zone an indicator group lights: the ArenaZone most of its lights stand in, else the centre.
@@ -153,10 +172,77 @@ public class MarmartFXStoreLighting : MonoBehaviour
         }
     }
 
+    readonly float[] m_AreaLevel = { 1f, 1f, 1f, 1f, 1f };
+    readonly bool[] m_Preview = new bool[5];
+    bool m_LevelsStarted;
+    MatchFlowDirector m_Director;
+
+    /// Before the match flow starts (the round countdown) the level shows every area lit, so the whole
+    /// store looks the same and then snaps to the real lighting at "SHOP!". Instead, show the first
+    /// session's lighting already during the countdown: the other areas are faded to black (colour only;
+    /// the indicator controller still owns intensity and on/off).
+    bool UpdatePreview()
+    {
+        if (!S.previewFirstSession) return false;
+        if (m_Director == null || m_Director.gameObject.scene != gameObject.scene)
+        {
+            m_Director = null;
+            foreach (var d in FindObjectsByType<MatchFlowDirector>(FindObjectsSortMode.None))
+                if (d.gameObject.scene == gameObject.scene) { m_Director = d; break; }
+        }
+        if (m_Director == null || m_Director.Profile == null) return false;
+
+        // Rounds open with a short FreePlay (everything lit) under the countdown: preview the first real
+        // session instead, until it starts.
+        var sessions = m_Director.Profile.Sessions;
+        int firstReal = -1;
+        for (int i = 0; i < sessions.Count; i++)
+            if (sessions[i] != null && sessions[i].type != MatchFlowSessionType.FreePlay) { firstReal = i; break; }
+        if (firstReal < 0 || m_Director.CurrentSessionIndex >= firstReal) return false;
+        var first = sessions[firstReal];
+
+        for (int i = 0; i < 5; i++) m_Preview[i] = false;
+        switch (first.type)
+        {
+            case MatchFlowSessionType.ZoneLoot:
+                string id = first.zone.ToString();
+                char c = id.Length > 0 ? char.ToUpperInvariant(id[id.Length - 1]) : 'X';
+                if (c >= 'A' && c <= 'D') m_Preview[c - 'A' + 1] = true; else return false;
+                break;
+            case MatchFlowSessionType.CartRestock:
+            case MatchFlowSessionType.CheckoutWindow:
+            case MatchFlowSessionType.CheckoutRestock:
+                m_Preview[0] = true;
+                break;
+            case MatchFlowSessionType.TutorialZoneLoot:
+                for (int i = 1; i < 5; i++) m_Preview[i] = true;
+                break;
+            default:
+                return false;
+        }
+        return true;
+    }
+
+    string m_LastPreviewLog;
+
     void TintAreas()
     {
+        bool preview = UpdatePreview();
+        string log = m_Director == null ? "no director" :
+            $"profile={(m_Director.Profile != null ? m_Director.Profile.name : "-")} session={m_Director.CurrentSessionIndex} running={m_Director.IsRunning} preview={preview} " +
+            $"[{m_Preview[0]},{m_Preview[1]},{m_Preview[2]},{m_Preview[3]},{m_Preview[4]}]";
+        if (log != m_LastPreviewLog) { m_LastPreviewLog = log; MarmartFXDebugLog.Write("StoreLighting preview: " + log); }
+        float step = Time.unscaledDeltaTime * S.previewFadeSpeed;
+        for (int i = 0; i < 5; i++)
+        {
+            float target = !preview || m_Preview[i] ? 1f : 0f;
+            m_AreaLevel[i] = m_LevelsStarted ? Mathf.MoveTowards(m_AreaLevel[i], target, step) : target;
+        }
+        m_LevelsStarted = true;
+
         foreach (var a in m_Area.Values)
-            if (a.light != null) a.light.color = Color.Lerp(a.baseColor, AreaColor(a.area), S.areaTint);
+            if (a.light != null)
+                a.light.color = Color.Lerp(a.baseColor, AreaColor(a.area), S.areaTint) * m_AreaLevel[Mathf.Clamp(a.area, 0, 4)];
     }
 
     // ------------------------------------------------------------------ flicker lamps

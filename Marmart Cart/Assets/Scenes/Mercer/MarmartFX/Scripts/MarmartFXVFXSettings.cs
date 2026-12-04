@@ -111,6 +111,8 @@ public class MarmartFXVFXSettings : ScriptableObject
         public float maxProductSize = 0.9f;
         public float minProductSize = 0.06f;
         public float itemScale = 1f;
+        [Tooltip("掉落物用贴合模型形状的碰撞体（凸包）。关掉 = 用包围盒，形状不规则的蔬菜会显得碰撞体过大、浮在地上。")]
+        public bool convexColliders = true;
 
         [Header("物品高亮：彩色滴颜料 (Paint Drip)")]
         [Tooltip("掉落物品外面一圈五颜六色的滴颜料描边（后处理之后画，不受场景滤镜影响）。")]
@@ -244,6 +246,10 @@ public class MarmartFXVFXSettings : ScriptableObject
         public Color zoneDColor = new Color(1f, 0.6f, 0.85f);
         [Tooltip("判断指示灯属于哪个 Zone 时的边界余量（米）。")]
         public float arenaPadding = 4f;
+        [Tooltip("回合开始倒数时就显示第一段流程的灯光（其他区域先暗着），而不是倒数时全部亮、倒数结束才切换。")]
+        public bool previewFirstSession = true;
+        [Tooltip("倒数结束后其他区域的颜色恢复速度（每秒）。")]
+        [Range(0.5f, 10)] public float previewFadeSpeed = 2f;
 
         [Header("特殊灯")]
         [Tooltip("特殊灯（挂 MarmartFXSpecialLight 组件，或名字以 Special 开头的灯）在暗处的亮度倍率。它们不受压暗，自己发光。")]
