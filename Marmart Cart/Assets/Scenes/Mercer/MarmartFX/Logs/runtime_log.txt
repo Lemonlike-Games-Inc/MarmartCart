@@ -1,52 +1,89 @@
-=== Play started 2026-12-04 12:40:20 PM ===
+=== Play started 12/4/2026 4:24:41 AM ===
 [0.00] PlayerFX start: settings=True additive=True highlight=True
-[0.00] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
+[0.00] PlayerFX scan: 4 SnakeCartManager | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True
 [0.00] ShelfSpill hooked 39 new cart rigidbodies (relays seen 55)
-[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
-[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.00, width:1.00, height:1.00)
-[0.00] CartJuice P3: leader=Leading Cart P3(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
-[0.00] CartJuice P3: camera Camera P3 rect=(x:0.00, y:0.00, width:0.50, height:0.50)
 [0.00] CartJuice P4: leader=Leading Cart P4(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
 [0.00] CartJuice P4: camera Camera P4 rect=(x:0.50, y:0.00, width:0.50, height:0.50)
 [0.00] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
 [0.00] CartJuice P2: camera Camera P2 rect=(x:0.50, y:0.50, width:0.50, height:0.50)
-[0.00] LightMood: switched off 97 other lights: Spot Light (20)(Spot,FFF0D8) Spot Light (14)(Spot,FFF0D8) Spot Light (3)(Spot,FFF0D8) Spot Light (1)(Spot,FFF0D8) Spot Light (4)(Spot,FFF0D8) Spot Light (18)(Spot,FFF0D8) Spot Light (18)(Spot,FFF0D8) Spot Light (6)(Spot,FFF0D8) Spot Light (14)(Spot,FFF0D8) Spot Light (11)(Spot,FFF0D8) Spot Light (7)(Spot,FFF0D8) Spot Light (2)(Spot,FFF0D8) Spot Light (3)(Spot,FFF0D8) Spot Light (15)(Spot,FFF0D8) Spot Light (3)(Spot,FFF0D8) Spot Light (12)(Spot,FFF0D8) Spot Light (4)(Spot,FFF0D8) Spot Light(Spot,FFF0D8) Spot Light (21)(Spot,FFF0D8) Spot Light (11)(Spot,FFF0D8) Spot Light (11)(Spot,FFF0D8) Spot Light(Spot,FFF0D8) Spot Light (18)(Spot,FFF0D8) Spot Light (17)(Spot,FFF0D8) Spot Light (20)(Spot,FFF0D8) Spot Light (14)(Spot,FFF0D8) Spot Light (20)(Spot,FFF0D8) Spot Light (12)(Spot,FFF0D8) Spot Light (5)(Spot,FFF0D8) Spot Light (20)(Spot,FFF0D8) Spot Light (4)(Spot,FFF0D8) Spot Light (7)(Spot,FFF0D8) Spot Light (13)(Spot,FFF0D8) Spot Light (9)(Spot,FFF0D8) Spot Light (4)(Spot,FFF0D8) Spot Light (6)(Spot,FFF0D8) Spot Light (10)(Spot,FFF0D8) Spot Light (9)(Spot,FFF0D8) Spot Light (12)(Spot,FFF0D8) Spot Light (18)(Spot,FFF0D8) Spot Light (9)(Spot,FFF0D8) Spot Light(Spot,FFF0D8) Spot Light (21)(Spot,FFF0D8) Spot Light (17)(Spot,FFF0D8) Spot Light (5)(Spot,FFF0D8) Spot Light (1)(Spot,FFF0D8) Spot Light (15)(Spot,FFF0D8) Spot Light (16)(Spot,FFF0D8) Spot Light (11)(Spot,FFF0D8) Spot Light (13)(Spot,FFF0D8) Spot Light (12)(Spot,FFF0D8) Spot Light (8)(Spot,FFF0D8) Spot Light (9)(Spot,FFF0D8) 
-[0.00] LightMood arenas: Cold Storage->ZoneB Fresh->ZoneA Fun and Fizz->ZoneD HomeEssentials->ZoneC Center->none | lamps per arena: ZoneA=28 ZoneD=29 ZoneB=28 ZoneC=27 none=0
-[0.00] LightMood: 100 tubes, 12 spots, zones: Cold Storage=90x90@190,-633 Fresh=90x90@94,-632 Fun and Fizz=90x90@188,-728 HomeEssentials=90x90@93,-726 Center=90x90@141,-680 (renderer bounds), floorY=0.1, tubeY(before)=3.1
+[0.00] CartJuice P3: leader=Leading Cart P3(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[0.00] CartJuice P3: camera Camera P3 rect=(x:0.00, y:0.00, width:0.50, height:0.50)
+[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.50, width:0.50, height:0.50)
+[0.00] StoreLighting: 'Fresh Zone Lights' -> ZoneA
+[0.00] StoreLighting: 'HomeEssentials Lights' -> ZoneC
+[0.00] StoreLighting: 'Center Zone Lights' -> Center
+[0.00] StoreLighting: 'Cold Storage Lights' -> ZoneB
+[0.00] StoreLighting: 'Fun and Fizz Lights' -> ZoneD
+[0.00] StoreLighting: area lights=97 other lights off=100 special=0 flicker lamps=4
+[0.00] StoreLighting preview: profile=MatchFlowProfile_ShortForTest session=-1 running=False preview=False [False,False,False,False,False]
 [0.00] Warning: Ran out of Graphics Ring Buffer space. Consider using the -gfx-ring-buffer-size command line option to increase the size.
-[4.24] Warning: Setting linear velocity of a kinematic body is not supported.
-[4.24] Warning: Setting angular velocity of a kinematic body is not supported.
-[4.24] P1 followers changed → 1 (gained 1)
-[4.53] PlayerFX scan: 4 SnakeCartManager | P1 body=2 leader=Leading Cart P1(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[5.78] P1 followers changed → 0 (gained -1)
-[5.78] CartJuice P1 lost 1 carts (popped 1)
-[6.19] LightMood: ZoneA Idle -> Warning (session ZoneLoot / Warning)
-[6.56] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[6.92] Warning: Setting linear velocity of a kinematic body is not supported.
-[6.92] Warning: Setting angular velocity of a kinematic body is not supported.
-[6.92] P3 followers changed → 1 (gained 1)
-[7.23] LightMood: ZoneA Warning -> Active (session ZoneLoot / Active)
-[7.57] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P3 body=2 leader=Leading Cart P3(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[7.64] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.64] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.64] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.64] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.64] P3 followers changed → 2 (gained 1)
-[7.66] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.66] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.68] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.68] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.70] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.70] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.72] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.72] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.74] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.74] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.76] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.76] Warning: Setting angular velocity of a kinematic body is not supported.
-[7.78] Warning: Setting linear velocity of a kinematic body is not supported.
-[7.78] Warning: Setting angular velocity of a kinematic body is not supported.
-[8.50] P3 followers changed → 0 (gained -2)
-[8.50] CartJuice P3 lost 2 carts (popped 2)
-[8.59] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[9.23] LightMood: arena 0 lamps=28 enabled=28 avgLevel=1.00 maxIntensity=459.2 | cameras: Camera P1[Gameplay Scene 4P] renderer#1 post=True, Camera P2[Gameplay Scene 4P] renderer#1 post=True, Camera P3[Gameplay Scene 4P] renderer#1 post=True, Camera P4[Gameplay Scene 4P] renderer#1 post=True,  | darkLevel=0.18 lampBrightness=2.5 maskGain=2
+[0.00] StoreLighting preview: profile=MatchFlowProfile_ShortForTest session=0 running=True preview=False [False,False,False,False,False]
+[1.03] StoreLighting preview: profile=MatchFlowProfile_ShortForTest session=1 running=True preview=False [False,False,False,False,False]
+[2.05] StoreLighting preview: profile=MatchFlowProfile_ShortForTest session=-1 running=False preview=False [False,False,False,False,False]
+[10.36] StoreLighting: created in scene 'Gameplay Scene 4P'
+[10.36] PlayerFX start: settings=True additive=True highlight=True
+[10.36] PlayerFX scan: 4 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P3 body=1 leader=Leading Cart P3(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P4 body=1 leader=Leading Cart P4(Clone) ctrl=True
+[10.36] ShelfSpill hooked 39 new cart rigidbodies (relays seen 55)
+[10.36] StoreLighting: 'Fresh Zone Lights' -> ZoneA
+[10.36] StoreLighting: 'Cold Storage Lights' -> ZoneB
+[10.36] StoreLighting: 'Center Zone Lights' -> Center
+[10.36] StoreLighting: 'Fun and Fizz Lights' -> ZoneD
+[10.36] StoreLighting: 'HomeEssentials Lights' -> ZoneC
+[10.36] StoreLighting: area lights=97 other lights off=100 special=0 flicker lamps=4
+[10.36] StoreLighting preview: profile=MatchFlowProfile_4Players session=-1 running=False preview=True [True,False,False,False,False]
+[10.36] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[10.36] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.50, width:0.50, height:0.50)
+[10.36] CartJuice P3: leader=Leading Cart P3(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[10.36] CartJuice P3: camera Camera P3 rect=(x:0.00, y:0.00, width:0.50, height:0.50)
+[10.36] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[10.36] CartJuice P2: camera Camera P2 rect=(x:0.50, y:0.50, width:0.50, height:0.50)
+[10.36] CartJuice P4: leader=Leading Cart P4(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[10.36] CartJuice P4: camera Camera P4 rect=(x:0.50, y:0.00, width:0.50, height:0.50)
+[10.36] Warning: Ran out of Graphics Ring Buffer space. Consider using the -gfx-ring-buffer-size command line option to increase the size.
+[10.36] StoreLighting preview: profile=MatchFlowProfile_4Players session=0 running=True preview=True [True,False,False,False,False]
+[13.39] StoreLighting preview: profile=MatchFlowProfile_4Players session=1 running=True preview=False [True,False,False,False,False]
+[16.04] Cart hit 'Collider' layer=Obstacles(9) speed=19.9 shelfLayer=True
+[16.04] ShelfSpill products of 'MixedProduceDisplay_Fruits (1)': 20 (Food objects)
+[16.04] ShelfSpill 'Collider' unit h=4.39 cartH=2.02 → front
+[16.04] Cart hit 'Collider' layer=Obstacles(9) speed=19.9 shelfLayer=True
+[16.40] Cart hit 'Collider' layer=Obstacles(9) speed=5.0 shelfLayer=True
+[16.40] ShelfSpill products of 'MixedProduceDisplay_Fruits': 20 (Food objects)
+[16.40] ShelfSpill 'Collider' unit h=4.39 cartH=2.01 → front
+[16.40] Cart hit 'Collider' layer=Obstacles(9) speed=5.0 shelfLayer=True
+[17.66] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[17.66] ShelfSpill products of 'MixedProduceDisplay_Vegs': 12 (Food objects)
+[17.66] ShelfSpill 'Collider' unit h=4.39 cartH=2.00 → front
+[17.66] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[17.66] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[18.14] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[18.14] ShelfSpill products of 'MixedProduceDisplay_Vegs (1)': 12 (Food objects)
+[18.14] ShelfSpill 'Collider' unit h=4.39 cartH=2.00 → front
+[18.14] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[18.14] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[18.34] Cart hit 'Collider' layer=Obstacles(9) speed=0.7 shelfLayer=True
+[19.94] Cart hit 'Collider' layer=Obstacles(9) speed=11.0 shelfLayer=True
+[19.94] ShelfSpill products of 'Shelves': 38 (Food objects)
+[19.94] Warning: Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: Food_PorkRibs_Atlas
+[19.94] Warning: Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: Food_BaconBlock_Atlas
+[19.94] Warning: Couldn't create a Convex Mesh from source mesh, within the maximum polygons limit (256). The partial hull will be used. Consider simplifying your mesh. Source mesh name: Food_RawSteak_Atlas
+[19.94] Cart hit 'Collider' layer=Obstacles(9) speed=11.0 shelfLayer=True
+[24.06] Cart hit 'Collider' layer=Obstacles(9) speed=15.2 shelfLayer=True
+[24.06] ShelfSpill 'Collider' unit h=4.39 cartH=2.00 → front
+[24.06] Cart hit 'Collider' layer=Obstacles(9) speed=15.2 shelfLayer=True
+[24.50] Cart hit 'Collider' layer=Obstacles(9) speed=15.8 shelfLayer=True
+[24.50] Cart hit 'Collider' layer=Obstacles(9) speed=15.8 shelfLayer=True
+[24.54] Cart hit 'Collider' layer=Obstacles(9) speed=0.5 shelfLayer=True
+[24.72] Cart hit 'Collider' layer=Obstacles(9) speed=1.8 shelfLayer=True
+[27.02] Cart hit 'Collider' layer=Obstacles(9) speed=0.3 shelfLayer=True
+[28.72] Cart hit 'Collider' layer=Obstacles(9) speed=9.2 shelfLayer=True
+[28.72] ShelfSpill 'Collider' unit h=4.39 cartH=2.00 → front
+[28.72] Cart hit 'Collider' layer=Obstacles(9) speed=9.2 shelfLayer=True
+[28.74] Cart hit 'Collider' layer=Obstacles(9) speed=4.5 shelfLayer=True
+[28.74] Cart hit 'Collider' layer=Obstacles(9) speed=4.5 shelfLayer=True
+[33.74] StoreLighting preview: profile=MatchFlowProfile_4Players session=2 running=True preview=False [True,False,False,False,False]
+[35.18] Cart hit 'Collider' layer=Obstacles(9) speed=15.0 shelfLayer=True
+[35.18] ShelfSpill 'Collider' unit h=4.39 cartH=2.00 → front
+[35.18] Cart hit 'Collider' layer=Obstacles(9) speed=15.0 shelfLayer=True
+[35.32] Cart hit 'Collider' layer=Obstacles(9) speed=3.0 shelfLayer=True
+[36.28] Cart hit 'Collider' layer=Obstacles(9) speed=0.7 shelfLayer=True

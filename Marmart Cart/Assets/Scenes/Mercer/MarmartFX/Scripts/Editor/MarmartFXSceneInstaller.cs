@@ -28,6 +28,38 @@ public static class MarmartFXSceneInstaller
     [MenuItem("Tools/MarmartFX/从 Gameplay Scene 4P 移除", priority = 21)]
     public static void Remove4P() => Remove(Gameplay4P);
 
+    public const string Gameplay2P = "Assets/Scenes/Liang/Full Indie Summit 2026/Gameplay Scene 2P.unity";
+
+    [MenuItem("Tools/MarmartFX/装入 Gameplay Scene 2P", priority = 22)]
+    public static void Install2P() => Install(Gameplay2P);
+
+    [MenuItem("Tools/MarmartFX/从 Gameplay Scene 2P 移除", priority = 23)]
+    public static void Remove2P() => Remove(Gameplay2P);
+
+    public const string VGXTutorial2P = "Assets/Scenes/Liang/Full Indie Summit 2026/VGX Tutorial 2P.unity";
+    public const string VGXTutorial4P = "Assets/Scenes/Liang/Full Indie Summit 2026/VGX Tutorial 4P.unity";
+
+    [MenuItem("Tools/MarmartFX/装入 VGX Tutorial 2P", priority = 24)]
+    public static void InstallVGX2P() => Install(VGXTutorial2P);
+
+    [MenuItem("Tools/MarmartFX/从 VGX Tutorial 2P 移除", priority = 25)]
+    public static void RemoveVGX2P() => Remove(VGXTutorial2P);
+
+    [MenuItem("Tools/MarmartFX/装入 VGX Tutorial 4P", priority = 26)]
+    public static void InstallVGX4P() => Install(VGXTutorial4P);
+
+    [MenuItem("Tools/MarmartFX/从 VGX Tutorial 4P 移除", priority = 27)]
+    public static void RemoveVGX4P() => Remove(VGXTutorial4P);
+
+    /// Every game scene the panel offers: button label, scene path.
+    public static readonly (string label, string path)[] Targets =
+    {
+        ("Gameplay Scene 4P", Gameplay4P),
+        ("Gameplay Scene 2P", Gameplay2P),
+        ("VGX Tutorial 4P", VGXTutorial4P),
+        ("VGX Tutorial 2P", VGXTutorial2P),
+    };
+
     // ------------------------------------------------------------------
 
     public static void Install(string targetPath)

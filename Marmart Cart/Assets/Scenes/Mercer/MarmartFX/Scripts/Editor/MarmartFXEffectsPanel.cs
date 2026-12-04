@@ -23,8 +23,8 @@ public class MarmartFXEffectsPanel : EditorWindow
         ("加速特效",     "juice.boostFx",            "加速时后轮的火花。"),
         ("加速镜头",     "juice.boostCamera",        "加速时镜头 FOV 拉伸、径向模糊和轻微震动。"),
         ("漂移火花",     "juice.driftSparks",        "漂移时后轮火花（按时长升级颜色）。"),
-        ("超市灯光",     "lights.enabled",           "关店般的暗场景 + 分区灯光 + 跟随比赛阶段开关灯。"),
-        ("闪烁的灯",     "lights.flickeringLamps",   "灯管闪烁、嗡嗡抖动、坏灯和开灯启动闪烁。关掉后所有灯稳定常亮。"),
+        ("超市灯光",     "lights.enabled",           "关店般的暗场景，区域指示灯跟着比赛流程把正在抢的区域照亮，并按区域上色。"),
+        ("闪烁的灯",     "lights.flickeringLamps",   "几盏偶尔抖一下的暗灯。关掉后它们稳定常亮。"),
         ("Debug 日志",   "debugLog",                 "把运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，merge 前建议关掉）。"),
     };
 
@@ -105,13 +105,16 @@ public class MarmartFXEffectsPanel : EditorWindow
         EditorGUILayout.LabelField("装进正式场景", EditorStyles.boldLabel);
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("把 FX_TestScene 里的 MarmartFX 内容（特效、灯光、材质替换、调色）原样复制进 Gameplay Scene 4P，或者整个拿掉。再点一次「装入」会用 FX_TestScene 当前的状态替换旧的。", EditorStyles.wordWrappedMiniLabel);
-            using (new EditorGUILayout.HorizontalScope())
+            EditorGUILayout.LabelField("把 FX_TestScene 里的 MarmartFX 内容（特效、灯光、材质替换、调色）原样复制进下面的游戏场景，或者整个拿掉。再点一次「装入」会用 FX_TestScene 当前的状态替换旧的。", EditorStyles.wordWrappedMiniLabel);
+            foreach (var (label, path) in MarmartFXSceneInstaller.Targets)
             {
-                if (GUILayout.Button("装入 Gameplay Scene 4P", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Install4P;
-                if (GUILayout.Button("从 4P 移除", GUILayout.Height(26)))
-                    EditorApplication.delayCall += MarmartFXSceneInstaller.Remove4P;
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("装入 " + label, GUILayout.Height(24)))
+                        EditorApplication.delayCall += () => MarmartFXSceneInstaller.Install(path);
+                    if (GUILayout.Button("从 " + label + " 移除", GUILayout.Height(24)))
+                        EditorApplication.delayCall += () => MarmartFXSceneInstaller.Remove(path);
+                }
             }
         }
     }

@@ -293,9 +293,33 @@ public class MarmartFXShelfSpill : MonoBehaviour
         }
         go.transform.SetPositionAndRotation(pos, Random.rotation);
 
-        var box = go.AddComponent<BoxCollider>();
-        box.center = lb.center;
-        box.size = Vector3.Max(lb.size, Vector3.one * 0.02f);
+        // Collider that follows the product's shape (convex hull of its mesh). A box around a carrot
+        // or a leafy bunch is much bigger than what you see, so items floated and stood on corners.
+        Collider box = null;
+        if (S.convexColliders)
+        {
+            MeshFilter only = null; int count = 0;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr == null || !mr.enabled || mf.sharedMesh == null) continue;
+                only = mf; count++;
+            }
+            if (count == 1 && (Application.isEditor || only.sharedMesh.isReadable))
+            {
+                var mc = only.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = only.sharedMesh;
+                mc.convex = true;
+                box = mc;
+            }
+        }
+        if (box == null)
+        {
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = lb.center;
+            bc.size = Vector3.Max(lb.size, Vector3.one * 0.02f);
+            box = bc;
+        }
 
         Vector3 finalScale = p.scale * S.itemScale;
         Vector3 worldSize = Vector3.Scale(lb.size, finalScale);
@@ -682,31 +706,41 @@ public class MarmartFXShelfSpill : MonoBehaviour
 
     void AddProduct(Transform t, List<Product> list)
     {
-        {
-            var rs = t.GetComponentsInChildren<Renderer>(true);
-            if (rs.Length == 0) return;
-            // Bounds in the product's own local space (for the box collider).
-            var inv = t.worldToLocalMatrix;
-            bool first = true; Bounds b = default;
-            foreach (var r in rs)
-            {
-                var wb = r.bounds;
-                for (int c = 0; c < 8; c++)
-                {
-                    var corner = wb.center + Vector3.Scale(wb.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
-                    var lp = inv.MultiplyPoint3x4(corner);
-                    if (first) { b = new Bounds(lp, Vector3.zero); first = false; } else b.Encapsulate(lp);
-                }
-            }
-            // In the editor, clone the original prefab asset when there is one: scene copies can be
-            // static-batched/lightmapped and would render wrong once moved.
-            GameObject template = t.gameObject;
+        // In the editor, clone the original prefab asset when there is one: scene copies can be
+        // static-batched/lightmapped and would render wrong once moved.
+        GameObject template = t.gameObject;
 #if UNITY_EDITOR
-            var src = UnityEditor.PrefabUtility.GetCorrespondingObjectFromOriginalSource(t.gameObject);
-            if (src != null && src.transform.parent == null) template = src;
+        var src = UnityEditor.PrefabUtility.GetCorrespondingObjectFromOriginalSource(t.gameObject);
+        if (src != null && src.transform.parent == null) template = src;
 #endif
-            list.Add(new Product { template = template, source = t, localBounds = b, scale = t.lossyScale });
+        // Bounds in the product's own local space (for the box collider), measured on the object we
+        // will clone. Built from each mesh's own local bounds, not world-space renderer boxes: those are
+        // axis-aligned, so a rotated vegetable got a box up to ~1.7x too big on every axis.
+        var root = template.transform;
+        var rs = root.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+        var inv = root.worldToLocalMatrix;
+        bool first = true; Bounds b = default;
+        void Add(Bounds mb, Matrix4x4 toWorld)
+        {
+            for (int c = 0; c < 8; c++)
+            {
+                var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1));
+                var lp = inv.MultiplyPoint3x4(toWorld.MultiplyPoint3x4(corner));
+                if (first) { b = new Bounds(lp, Vector3.zero); first = false; } else b.Encapsulate(lp);
+            }
         }
+        foreach (var r in rs)
+        {
+            if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+            if (r is SkinnedMeshRenderer smr) { Add(smr.localBounds, smr.transform.localToWorldMatrix); continue; }
+            var mf = r.GetComponent<MeshFilter>();
+            // A static-batched scene copy points at the big combined mesh: use its world box instead.
+            if (mf != null && mf.sharedMesh != null && !r.isPartOfStaticBatch) Add(mf.sharedMesh.bounds, r.transform.localToWorldMatrix);
+            else Add(r.bounds, Matrix4x4.identity);
+        }
+        if (first) return;
+        list.Add(new Product { template = template, source = t, localBounds = b, scale = t.lossyScale });
     }
 
     void TryAddProduct(MeshFilter mf, List<Product> list, HashSet<Mesh> seen)
@@ -797,7 +831,7 @@ public class MarmartFXSpilledItem : MonoBehaviour
 
     void OnDestroy()
     {
-        var c = GetComponent<Collider>();
+        var c = GetComponentInChildren<Collider>(true);
         if (c != null) MarmartFXOneWayContacts.Unregister(c.GetInstanceID());
     }
 
@@ -805,7 +839,7 @@ public class MarmartFXSpilledItem : MonoBehaviour
     {
         if (IsDespawning) return;
         m_DespawnAge = 0f;
-        var col = GetComponent<Collider>();
+        var col = GetComponentInChildren<Collider>(true);
         if (col != null) col.enabled = false;
         var rb = GetComponent<Rigidbody>();
         if (rb != null) rb.isKinematic = true;
