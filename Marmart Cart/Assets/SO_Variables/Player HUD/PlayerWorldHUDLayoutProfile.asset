@@ -15,8 +15,8 @@ MonoBehaviour:
   masterScale: 1.5
   horizontalSeparationPixels: 24
   verticalOffsetPixels: 0
-  twoPlayerScaleMultiplier: 1
-  fourPlayerScaleMultiplier: 0.85
+  twoPlayerScaleMultiplier: 0.75
+  fourPlayerScaleMultiplier: 0.55
   showMoveBackwardPrompt: 1
   moveBackwardPromptOffsetPixels: {x: 0, y: -140}
   moveBackwardPromptMasterScale: 1
@@ -120,6 +120,22 @@ MonoBehaviour:
   hypeSpeedupFlashFrequencyHz: 3
   animateHypeGainFill: 1
   hypeGainFillSpeedNormalizedPerSecond: 0.75
+  showHypeRewardPop: 1
+  hypeRewardPopDriftLabel: DRIFT!
+  hypeRewardPopOffsetPixels: {x: 185, y: 44}
+  hypeRewardPopMaxTiltDegrees: 12
+  hypeRewardPopAmountRange: {x: 5, y: 40}
+  hypeRewardPopFontSizePixels: {x: 150, y: 240}
+  hypeRewardPopLifetimeSeconds: {x: 0.9, y: 1.6}
+  hypeRewardPopRisePixels: {x: 34, y: 46}
+  hypeRewardPopStackSpacingPixels: 30
+  hypeRewardPopSeconds: 0.22
+  hypeRewardPopPeakScale: 1.5
+  hypeRewardPopFadeStart: 0.45
+  hypeRewardPopBold: 1
+  hypeRewardPopTextColor: {r: 0.2, g: 1, b: 0.57, a: 1}
+  hypeRewardPopShadowColor: {r: 0.04, g: 0.07, b: 0.1, a: 0.9}
+  hypeRewardPopShadowOffsetPixels: {x: 2, y: -2}
   hypeRewardPreviewThicknessPixels: 14
   hypeRewardPreviewRadiusOffsetPixels: 0
   hypeRewardPreviewColor: {r: 0.5982357, g: 0.9559748, b: 0.76482993, a: 0.5882353}
