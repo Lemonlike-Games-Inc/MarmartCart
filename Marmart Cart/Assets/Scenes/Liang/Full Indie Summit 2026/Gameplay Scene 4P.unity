@@ -136659,6 +136659,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1253354287}
   - component: {fileID: 1253354286}
+  - component: {fileID: 1253354288}
+  - component: {fileID: 1253354289}
   m_Layer: 0
   m_Name: Meta Game Controller
   m_TagString: Untagged
@@ -136682,6 +136684,7 @@ MonoBehaviour:
   cashScoreManager: {fileID: 0}
   gameTimeManager: {fileID: 0}
   preRoundStages:
+  - {fileID: 1253354288}
   - {fileID: 1531873494}
   - {fileID: 631051944}
   roundTitleDuration: 2.5
@@ -136715,6 +136718,76 @@ Transform:
   - {fileID: 1767687438}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1253354288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253354285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d09ebc3a20fe955458f381416d56eb17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mapLabels: {fileID: 1253354289}
+  overviewCenter: {fileID: 2099485883}
+  viewPlayerIndex: 1
+  overviewSize: 75
+  revealSeconds: 9
+  beforeEveryRound: 0
+--- !u!114 &1253354289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1253354285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 169ba46981b7f5c4ab4a1cd23303ce6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  useCullingMasks: 0
+  playerMarkers: {fileID: 0}
+  groups:
+  - text: CART RESTOCK AREA
+    showAtSeconds: 1
+    points:
+    - {fileID: 2056198976}
+    backgroundColor: {r: 1, g: 1, b: 1, a: 1}
+    textColor: {r: 0.05, g: 0.05, b: 0.08, a: 1}
+    worldHeight: -7
+  - text: FLASH SALE AREA
+    showAtSeconds: 3
+    points:
+    - {fileID: 1015579260}
+    - {fileID: 1757505048}
+    - {fileID: 1409637437}
+    - {fileID: 1738667859}
+    backgroundColor: {r: 1, g: 0.33, b: 0.25, a: 1}
+    textColor: {r: 1, g: 1, b: 1, a: 1}
+    worldHeight: 0
+  - text: CHECKOUT
+    showAtSeconds: 5
+    points:
+    - {fileID: 205812897}
+    - {fileID: 1853783292}
+    - {fileID: 2001755606}
+    - {fileID: 1612592947}
+    backgroundColor: {r: 1, g: 0.72, b: 0.05, a: 1}
+    textColor: {r: 0.1, g: 0.07, b: 0, a: 1}
+    worldHeight: 7
+  playersAtSeconds: 7
+  labelScale: 0.85
+  fontSizePixels: 260
+  letterWidthFactor: 0.052
+  paddingPixels: {x: 18, y: 10}
+  lineHeightPixels: 28
+  cornerRadiusPixels: 14
+  screenOffsetPixels: {x: 0, y: 57}
+  popSeconds: 0.25
+  popOvershoot: 2.5
 --- !u!1 &1255611761
 GameObject:
   m_ObjectHideFlags: 0
@@ -151271,6 +151344,9 @@ MonoBehaviour:
   markerProfile: {fileID: 11400000, guid: 0e61dca3ef271124da3e9c6f36615146, type: 2}
   playerIdentity: {fileID: 11400000, guid: 9db96f6f8347eaf4baaa6a0c29af28b8, type: 2}
   drawingEnabled: 1
+  introMarkerScale: 1.2
+  introPopSeconds: 0.25
+  introPopOvershoot: 2.5
 --- !u!1001 &1829825946
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -157098,6 +157174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hideDuringPreRound: 1
+  shownDuringPreRound: 256
   gameTimeManager: {fileID: 0}
   hiddenMask: 0
 --- !u!4 &2098993361 stripped

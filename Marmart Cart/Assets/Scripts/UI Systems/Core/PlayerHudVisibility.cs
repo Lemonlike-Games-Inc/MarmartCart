@@ -43,7 +43,8 @@ public enum PlayerHudPart
 /// HUD or single parts (PlayerHudPart).
 ///
 /// Hide During Pre-Round: in a scene with Rounds (a MetaRoundController), the
-/// HUD stays hidden from load until the match starts ("GO"). Scenes without
+/// HUD stays hidden from load until the match starts ("GO"), except the parts
+/// in Shown During Pre-Round (the split-screen dividers). Scenes without
 /// Rounds (tutorial) are never hidden by it. Without this component the HUD
 /// always shows.
 /// </summary>
@@ -57,6 +58,9 @@ public sealed class PlayerHudVisibility : MonoBehaviour
 
     [Tooltip("Hide the HUD from scene load until the match starts, in scenes with Rounds.")]
     [SerializeField] private bool hideDuringPreRound = true;
+
+    [Tooltip("HUD parts that stay on screen during the pre-round. The dividers keep the split views apart during the countdown.")]
+    [SerializeField] private PlayerHudPart shownDuringPreRound = PlayerHudPart.ViewDividers;
 
     [Tooltip("Auto-found if left empty.")]
     [SerializeField] private GameTimeManager gameTimeManager;
@@ -184,8 +188,8 @@ public sealed class PlayerHudVisibility : MonoBehaviour
 
         if (hideDuringPreRound && gameTimeManager != null && FindFirstObjectByType<MetaRoundController>() != null)
         {
-            preRoundHandle = AddHide(AllPlayers);
-            Debug.Log("[UI] Player HUD hidden for the pre-round.", this);
+            preRoundHandle = AddHide(AllPlayers, PlayerHudPart.All & ~shownDuringPreRound);
+            Debug.Log($"[UI] Player HUD hidden for the pre-round. Still shown: {shownDuringPreRound}.", this);
         }
     }
 

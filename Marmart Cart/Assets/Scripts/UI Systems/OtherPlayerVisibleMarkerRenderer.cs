@@ -17,6 +17,11 @@ using UnityEngine;
 /// - OtherPlayerVisibleMarkerRenderer = "that visible cart is Player X".
 ///
 /// Sizes are 1920x1080 reference pixels times UI scale and the 2P/4P factor.
+///
+/// Intro markers (SetIntroMarkers): for the arena map reveal every player gets
+/// a marker with its own label (P1 to P4), the viewer's own cart included,
+/// also while the pre-round hides the HUD. Whoever turns it on turns it off
+/// again.
 /// </summary>
 [DisallowMultipleComponent]
 public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
@@ -39,11 +44,60 @@ public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
 
     #endregion
 
+    #region Intro Markers
+
+    [Header("Intro Markers (arena map reveal)")]
+    [Tooltip("Marker size during the map reveal, which uses one full-screen view. 1 = the normal size in a 2-player match.")]
+    [Min(0.1f)]
+    [SerializeField] private float introMarkerScale = 1f;
+
+    [Tooltip("Seconds the markers take to pop in.")]
+    [Min(0f)]
+    [SerializeField] private float introPopSeconds = 0.25f;
+
+    [Tooltip("How far a marker grows past its size before it settles. 0 = no overshoot.")]
+    [Min(0f)]
+    [SerializeField] private float introPopOvershoot = 2.5f;
+
+    private bool introMarkers;
+    private float introShownAtTime;
+
+    /// <summary>
+    /// On: every player's marker draws, the viewer's own one included, also
+    /// while the HUD is hidden for the pre-round. Off: back to rival markers
+    /// only, under the normal HUD visibility.
+    /// </summary>
+    public void SetIntroMarkers(bool on)
+    {
+        if (introMarkers == on) return;
+
+        introMarkers = on;
+        introShownAtTime = Time.unscaledTime;
+    }
+
+    // 0 at the start, past 1 on the way, 1 at the end (back ease-out).
+    private float IntroPopScale()
+    {
+        float elapsed = Time.unscaledTime - introShownAtTime;
+        if (introPopSeconds <= 0f || elapsed >= introPopSeconds) return 1f;
+
+        float t = Mathf.Clamp01(elapsed / introPopSeconds) - 1f;
+        return 1f + (introPopOvershoot + 1f) * t * t * t + introPopOvershoot * t * t;
+    }
+
+    #endregion
+
     #region Unity
 
     private void Awake()
     {
         if (hudSystem == null) hudSystem = FindFirstObjectByType<PlayerWorldHUDSystem>();
+    }
+
+    public override void OnDisable()
+    {
+        base.OnDisable();
+        introMarkers = false;
     }
 
     public override void DrawShapes(Camera cam)
@@ -52,12 +106,29 @@ public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
         if (cam == null || hudSystem == null || markerProfile == null || playerIdentity == null) return;
 
         if (!HudShapes.TryGetViewPlayer(cam, out int ownerPlayerIndex)) return;
-        if (!PlayerHudVisibility.IsShown(ownerPlayerIndex, PlayerHudPart.RivalPointers)) return;
-        if (!hudSystem.TryGetRenderableAnchor(ownerPlayerIndex, out _)) return;
+
+        bool intro = introMarkers;
+
+        if (!intro)
+        {
+            if (!PlayerHudVisibility.IsShown(ownerPlayerIndex, PlayerHudPart.RivalPointers)) return;
+            if (!hudSystem.TryGetRenderableAnchor(ownerPlayerIndex, out _)) return;
+        }
 
         float uiScale = HudShapes.Scale();
-        float scale = uiScale * markerProfile.GetModeScale(HudShapes.ViewCount());
-        float renderDepth = HudShapes.RenderDepth(cam, markerProfile.NearCameraRenderDistance, markerProfile.NearClipSafetyPadding);
+
+        // The intro runs in one full-screen view, so it does not use the 4-player size.
+        float scale = intro
+            ? uiScale * markerProfile.GetModeScale(2) * introMarkerScale * IntroPopScale()
+            : uiScale * markerProfile.GetModeScale(HudShapes.ViewCount());
+
+        if (scale <= 0.001f) return;
+
+        // Intro: drawn right at the near plane. Zoomed far out, the near part of the map lies
+        // behind the camera position and would cover markers at the usual HUD distance.
+        float renderDepth = intro
+            ? cam.nearClipPlane + markerProfile.NearClipSafetyPadding
+            : HudShapes.RenderDepth(cam, markerProfile.NearCameraRenderDistance, markerProfile.NearClipSafetyPadding);
 
         using (Draw.Command(cam))
         {
@@ -65,22 +136,42 @@ public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
 
             for (int targetPlayerIndex = 1; targetPlayerIndex <= PlayerWorldHUDSystem.MaxPlayerSlots; targetPlayerIndex++)
             {
-                // Never show the owning player's own marker in their own viewport.
-                if (targetPlayerIndex == ownerPlayerIndex) continue;
+                // The owning player's own marker shows only in the intro.
+                if (!intro && targetPlayerIndex == ownerPlayerIndex) continue;
 
-                GameObject targetRoot = hudSystem.GetPlayerRoot(targetPlayerIndex);
-                Transform targetAnchor = hudSystem.GetHUDWorldAnchor(targetPlayerIndex);
-
-                if (targetRoot == null || targetAnchor == null) continue;
-
-                Vector3 targetScreen = cam.WorldToScreenPoint(targetAnchor.position);
-
-                if (!IsTargetOnScreen(cam, targetScreen, markerProfile.ScreenVisibilityPaddingPixels * uiScale)) continue;
-                if (!HasLineOfSight(cam, targetScreen, targetAnchor.position, targetRoot.transform)) continue;
-
-                DrawTargetMarker(cam, renderDepth, scale, targetScreen, targetPlayerIndex);
+                TryDrawMarker(cam, renderDepth, scale, uiScale, targetPlayerIndex, intro);
             }
         }
+    }
+
+    private void TryDrawMarker(
+        Camera cam,
+        float renderDepth,
+        float scale,
+        float uiScale,
+        int targetPlayerIndex,
+        bool intro)
+    {
+        GameObject targetRoot = hudSystem.GetPlayerRoot(targetPlayerIndex);
+        Transform targetAnchor = hudSystem.GetHUDWorldAnchor(targetPlayerIndex);
+
+        if (targetRoot == null || targetAnchor == null) return;
+
+        Vector3 targetScreen = cam.WorldToScreenPoint(targetAnchor.position);
+
+        if (intro)
+        {
+            // The intro shows where everyone is: no line-of-sight test, and for the far zoom
+            // no "in front of the camera" test either (see the render depth note).
+            if (!cam.pixelRect.Contains(new Vector2(targetScreen.x, targetScreen.y))) return;
+        }
+        else
+        {
+            if (!IsTargetOnScreen(cam, targetScreen, markerProfile.ScreenVisibilityPaddingPixels * uiScale)) return;
+            if (!HasLineOfSight(cam, targetScreen, targetAnchor.position, targetRoot.transform)) return;
+        }
+
+        DrawTargetMarker(cam, renderDepth, scale, targetScreen, targetPlayerIndex);
     }
 
     #endregion
@@ -183,6 +274,9 @@ public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
         Vector2 bodyCenter,
         int playerIndex)
     {
+        string label = playerIdentity.GetLabel(playerIndex);
+        if (string.IsNullOrEmpty(label)) return;
+
         Vector2 labelScreen = bodyCenter + markerProfile.TextOffsetPixels * scale;
         Vector3 labelWorld = HudShapes.ScreenToWorld(cam, labelScreen, renderDepth);
 
@@ -194,7 +288,7 @@ public class OtherPlayerVisibleMarkerRenderer : ImmediateModeShapeDrawer
         Draw.Text(
             labelWorld,
             cam.transform.rotation,
-            playerIdentity.GetLabel(playerIndex),
+            label,
             TextAlign.Center
         );
 

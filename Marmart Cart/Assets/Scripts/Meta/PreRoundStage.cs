@@ -19,4 +19,10 @@ public abstract class PreRoundStage : MonoBehaviour
 
     /// <summary>A load started during the stage: stop at once and hide, without applying anything.</summary>
     public abstract void Cancel();
+
+    /// <summary>
+    /// Whether the dark pre-round shade covers the views during this stage. False for a
+    /// stage that shows the world itself, like the arena map reveal.
+    /// </summary>
+    public virtual bool ShadesViews => true;
 }

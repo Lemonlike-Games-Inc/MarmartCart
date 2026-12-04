@@ -7,7 +7,8 @@ using UnityEngine.UI;
 /// UI does not sit straight on the frozen world. It is the bottom child of each
 /// player's Banner layer: over the world and the HUD, under the stage's UI.
 /// Fades in and out in real time. Presentation only: MetaRoundController says
-/// when, with PreRoundStagesStarted and PreRoundStagesEnded.
+/// when, with PreRoundStagesStarted and PreRoundStagesEnded. A stage that shows
+/// the world itself turns the shade off for its turn (PreRoundStage.ShadesViews).
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class PreRoundShadeView : MonoBehaviour
@@ -51,6 +52,7 @@ public sealed class PreRoundShadeView : MonoBehaviour
         if (roundController != null)
         {
             roundController.PreRoundStagesStarted += HandleStagesStarted;
+            roundController.PreRoundStageBegan += HandleStageBegan;
             roundController.PreRoundStagesEnded += HandleStagesEnded;
         }
 
@@ -67,6 +69,7 @@ public sealed class PreRoundShadeView : MonoBehaviour
         if (roundController != null)
         {
             roundController.PreRoundStagesStarted -= HandleStagesStarted;
+            roundController.PreRoundStageBegan -= HandleStageBegan;
             roundController.PreRoundStagesEnded -= HandleStagesEnded;
         }
 
@@ -101,6 +104,18 @@ public sealed class PreRoundShadeView : MonoBehaviour
         shown = true;
         fading = true;
         Debug.Log("[UI] Pre-round shade on.", this);
+        Refresh();
+    }
+
+    // Raised right after PreRoundStagesStarted for the first stage, and again for each later one.
+    private void HandleStageBegan(PreRoundStage stage)
+    {
+        bool wanted = stage == null || stage.ShadesViews;
+        if (shown == wanted) return;
+
+        shown = wanted;
+        fading = true;
+        Debug.Log($"[UI] Pre-round shade {(wanted ? "on" : "off")} for stage {(stage != null ? stage.name : "none")}.", this);
         Refresh();
     }
 

@@ -162,6 +162,9 @@ public class CameraManager : MonoBehaviour
         UnregisterAllFromCameraSwitcher();
         ResetFocusBindingState();
 
+        // The viewports and cameras are set again below, so a single view ends here.
+        singleViewPlayerIndex = 0;
+
         configuredPlayerCount = playerCount;
         activeProfile = profile;
 
@@ -528,31 +531,81 @@ public class CameraManager : MonoBehaviour
     private bool TryUpdateCameraFocus(int playerIndex)
     {
         CinemachineCamera targetCamera = GetCinemachineCamera(playerIndex);
-        GameObject chainRoot = GetChainRoot(playerIndex);
 
-        if (targetCamera == null || chainRoot == null)
+        if (targetCamera == null || !TryGetLeadingCart(playerIndex, out Transform leadingCartTarget))
         {
             return false;
         }
 
-        if (!chainRoot.activeInHierarchy || chainRoot.transform.childCount <= 0)
-        {
-            return false;
-        }
-
-        Transform leadingCartTarget = chainRoot.transform.GetChild(0);
-
-        if (leadingCartTarget == null)
-        {
-            return false;
-        }
+        // The leading cart still counts as bound while an override holds the camera.
+        Transform focusOverride = focusOverrides[playerIndex - 1];
 
         CameraSwitcher.UpdateCameraFocus(
             targetCamera,
-            leadingCartTarget
+            focusOverride != null ? focusOverride : leadingCartTarget
         );
 
         return true;
+    }
+
+    /// <summary>
+    /// The leading cart a player's camera normally follows. False until it has spawned.
+    /// </summary>
+    public bool TryGetLeadingCart(int playerIndex, out Transform leadingCart)
+    {
+        leadingCart = null;
+
+        GameObject chainRoot = GetChainRoot(playerIndex);
+
+        if (chainRoot == null || !chainRoot.activeInHierarchy || chainRoot.transform.childCount <= 0)
+        {
+            return false;
+        }
+
+        leadingCart = chainRoot.transform.GetChild(0);
+        return leadingCart != null;
+    }
+
+    private readonly Transform[] focusOverrides = new Transform[MaxPlayers];
+
+    /// <summary>
+    /// Makes one player's camera follow this target instead of the leading
+    /// cart, for example the pre-round overview. Null gives the camera back
+    /// to the cart. An override whose target is destroyed ends by itself.
+    /// </summary>
+    public void SetFocusOverride(int playerIndex, Transform target)
+    {
+        if (playerIndex < 1 || playerIndex > MaxPlayers) return;
+
+        focusOverrides[playerIndex - 1] = target;
+
+        if (target == null)
+        {
+            TryUpdateCameraFocus(playerIndex);
+            return;
+        }
+
+        CinemachineCamera camera = GetCinemachineCamera(playerIndex);
+
+        if (camera != null) CameraSwitcher.UpdateCameraFocus(camera, target);
+    }
+
+    public void ClearFocusOverride(int playerIndex) => SetFocusOverride(playerIndex, null);
+
+    private void ClearAllFocusOverrides()
+    {
+        for (int slot = 0; slot < MaxPlayers; slot++) focusOverrides[slot] = null;
+    }
+
+    /// <summary>
+    /// Skips the follow smoothing once, so the camera is on its target on the
+    /// next frame. For hard cuts, for example into and out of the single view.
+    /// </summary>
+    public void SnapCamera(int playerIndex)
+    {
+        CinemachineCamera camera = GetCinemachineCamera(playerIndex);
+
+        if (camera != null) camera.PreviousStateIsValid = false;
     }
 
     private GameObject GetChainRoot(int playerIndex)
@@ -565,6 +618,62 @@ public class CameraManager : MonoBehaviour
             4 => chainedCartsP4,
             _ => null
         };
+    }
+
+    #endregion
+
+    #region Single View
+
+    private int singleViewPlayerIndex;
+    private readonly Rect[] singleViewSavedRects = new Rect[MaxPlayers];
+    private readonly bool[] singleViewSavedEnabled = new bool[MaxPlayers];
+
+    /// <summary>The player whose camera fills the screen, or 0 in the normal split screen.</summary>
+    public int SingleViewPlayerIndex => singleViewPlayerIndex;
+
+    /// <summary>
+    /// One player's camera fills the whole screen and the other output cameras
+    /// stop rendering, for example for the arena map reveal. ClearSingleView
+    /// brings the split screen back. Only the output cameras change: the
+    /// follow cameras keep running, so every view is in place when it returns.
+    /// </summary>
+    public void SetSingleView(int playerIndex)
+    {
+        if (playerIndex < 1 || playerIndex > configuredPlayerCount) return;
+
+        ClearSingleView();
+
+        for (int index = 1; index <= configuredPlayerCount; index++)
+        {
+            Camera outputCamera = GetOutputCamera(index);
+            if (outputCamera == null) continue;
+
+            singleViewSavedRects[index - 1] = outputCamera.rect;
+            singleViewSavedEnabled[index - 1] = outputCamera.enabled;
+
+            if (index == playerIndex) outputCamera.rect = new Rect(0f, 0f, 1f, 1f);
+            else outputCamera.enabled = false;
+        }
+
+        singleViewPlayerIndex = playerIndex;
+        Debug.Log($"[CameraManager] Single view on | Player {playerIndex}", this);
+    }
+
+    public void ClearSingleView()
+    {
+        if (singleViewPlayerIndex == 0) return;
+
+        for (int index = 1; index <= configuredPlayerCount; index++)
+        {
+            Camera outputCamera = GetOutputCamera(index);
+            if (outputCamera == null) continue;
+
+            outputCamera.rect = singleViewSavedRects[index - 1];
+            outputCamera.enabled = singleViewSavedEnabled[index - 1];
+        }
+
+        singleViewPlayerIndex = 0;
+        Debug.Log("[CameraManager] Single view off", this);
     }
 
     #endregion
@@ -688,6 +797,8 @@ public class CameraManager : MonoBehaviour
         StopFocusBindingRoutine();
         UnregisterAllFromCameraSwitcher();
         ReleaseAllZoomOffsets();
+        ClearAllFocusOverrides();
+        ClearSingleView();
         StopAllCameraShakes();
     }
 

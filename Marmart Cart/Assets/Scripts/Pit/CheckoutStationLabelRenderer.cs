@@ -78,6 +78,15 @@ public sealed class CheckoutStationLabelRenderer : ImmediateModeShapeDrawer
 
     private string[] countdownTexts;
 
+    /// <summary>True hides every station label, for example while the pre-round map labels show.</summary>
+    public static bool HideAll { get; set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        HideAll = false;
+    }
+
     private void Awake()
     {
         if (station == null) station = GetComponentInParent<CheckoutStationFlowController>(true);
@@ -89,7 +98,7 @@ public sealed class CheckoutStationLabelRenderer : ImmediateModeShapeDrawer
 
     public override void DrawShapes(Camera cam)
     {
-        if (cam == null || station == null || anchor == null || countdownTexts == null) return;
+        if (HideAll || cam == null || station == null || anchor == null || countdownTexts == null) return;
         if (!HudShapes.TryGetViewPlayer(cam, out _)) return;
 
         CheckoutStationState state = station.State;
