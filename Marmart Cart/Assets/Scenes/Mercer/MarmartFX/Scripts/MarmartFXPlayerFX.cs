@@ -95,7 +95,7 @@ public class MarmartFXPlayerFX : MonoBehaviour
     void Start()
     {
         if (settings != null) MarmartFXDebugLog.Enabled = settings.debugLog;
-        MarmartFXLightMood.Bootstrap();
+        MarmartFXStoreLighting.Bootstrap(this);
         MarmartFXCartJuice.Bootstrap();
         MarmartFXLootBubble.Bootstrap();
         MarmartFXDebugLog.Write($"PlayerFX start: settings={(settings != null)} additive={(additiveShader != null)} highlight={(highlightShader != null)}");
@@ -285,7 +285,9 @@ public class MarmartFXPlayerFX : MonoBehaviour
             tr.numCapVertices = 2;
             if (tr.alignment == LineAlignment.TransformZ)
                 go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); // ribbon lies flat on the floor
-            var curve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, s.style == MarmartFXVFXSettings.TrailStyle.霓虹 ? 0.15f : 0.4f));
+            // Narrow at the cart, widest a little behind it, then tapering off.
+            var curve = new AnimationCurve(new Keyframe(0f, s.headWidth), new Keyframe(0.15f, 1f),
+                                           new Keyframe(1f, s.style == MarmartFXVFXSettings.TrailStyle.霓虹 ? 0.15f : 0.4f));
             tr.widthCurve = curve;
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },

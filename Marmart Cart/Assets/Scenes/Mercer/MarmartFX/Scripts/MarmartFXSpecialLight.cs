@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// Put this on any Light (or name the light "Special...") to make it a MarmartFX special light:
-/// it is not switched off by the light mood and, in "lamps as mask" mode, it glows in its own
+/// it is not switched off by the store lighting and, in "lamps as mask" mode, it glows in its own
 /// colour on top of the darkened store instead of being darkened with it.
 [RequireComponent(typeof(Light))]
 public class MarmartFXSpecialLight : MonoBehaviour
@@ -12,7 +12,7 @@ public class MarmartFXSpecialLight : MonoBehaviour
     public float speed = 1.5f;
     [Range(0, 1)] public float depth = 0.5f;
 
-    /// Set by MarmartFXLightMood from the "闪烁的灯" toggle; false turns Flicker into Steady.
+    /// Set by MarmartFXStoreLighting from the "闪烁的灯" toggle; false turns Flicker into Steady.
     public static bool AllowFlicker = true;
 
     float m_Seed;

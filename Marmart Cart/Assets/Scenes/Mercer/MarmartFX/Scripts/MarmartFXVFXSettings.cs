@@ -26,7 +26,7 @@ public class MarmartFXVFXSettings : ScriptableObject
     public HighlightSettings highlight = new HighlightSettings();
     public EatSettings eat = new EatSettings();
     public BubbleSettings bubble = new BubbleSettings();
-    public LightMoodSettings lights = new LightMoodSettings();
+    public StoreLightSettings lights = new StoreLightSettings();
     public JuiceSettings juice = new JuiceSettings();
 
     public Color PlayerColor(int playerId)
@@ -146,6 +146,8 @@ public class MarmartFXVFXSettings : ScriptableObject
         [Tooltip("轨迹持续时间（秒）。")]
         public float time = 0.45f;
         public float width = 0.35f;
+        [Tooltip("轨迹首端（贴着车的那一头）的宽度比例，越小越尖。")]
+        [Range(0.05f, 1f)] public float headWidth = 0.3f;
         [Tooltip("HDR 亮度，配合 Bloom 发光。")]
         public float intensity = 2.5f;
         [Tooltip("从车中心往后、往下偏移（米）。")]
@@ -204,156 +206,64 @@ public class MarmartFXVFXSettings : ScriptableObject
     }
 
     [Serializable]
-    public class LightZone
+    public class StoreLightSettings
     {
-        [Tooltip("匹配地板区域名字：地板物体或父物体名字里包含这段文字（如 Cold Storage Ground、Center Ground Tiles）。")]
-        public string key = "";
-        [Tooltip("这个区域灯光的颜色。")]
-        public Color color = Color.white;
-        [Tooltip("这个区域整体亮度倍数。")]
-        [Range(0, 3)] public float brightness = 1f;
-        [Tooltip("同区域里每盏灯亮度的随机差异（0 = 一样亮）。")]
-        [Range(0, 1)] public float brightnessJitter = 0.5f;
-        [Range(0, 0.6f)] public float deadChance = 0.05f;
-        [Range(0, 1)] public float flickerChance = 0.1f;
-        [Range(0, 1)] public float buzzChance = 0.2f;
-        [Tooltip("整区一起慢慢呼吸明暗的幅度。")]
-        [Range(0, 1)] public float pulse = 0f;
-        public float pulseSpeed = 1f;
-        [Tooltip("这个区域加几盏聚光灯光斑。")]
-        [Range(0, 20)] public int spotCount = 2;
-        public Color[] spotColors = { Color.white };
-
-        public LightZone() { }
-        public LightZone(string key, Color color, float brightness, float jitter, float dead, float flicker, float buzz,
-                         float pulse, float pulseSpeed, int spots, params Color[] spotColors)
-        {
-            this.key = key; this.color = color; this.brightness = brightness; brightnessJitter = jitter;
-            deadChance = dead; flickerChance = flicker; buzzChance = buzz; this.pulse = pulse; this.pulseSpeed = pulseSpeed;
-            spotCount = spots; this.spotColors = spotColors;
-        }
-    }
-
-    [Serializable]
-    public class LightMoodSettings
-    {
-        [Tooltip("Play 时按地板区域给灯光不同的颜色、强弱和闪烁（只在运行时改，场景里的灯不会被保存修改）。")]
+        [Tooltip("关店般的暗场景：只有灯照到的地方是正常画面。分区的亮灯用关卡里跟着比赛流程开关的区域指示灯（OutlineHighlight），这里只给它们上色。只在 Play 时生效，退出自动恢复。")]
         public bool enabled = true;
-        [Tooltip("闪烁的灯：关掉后所有灯管都稳定常亮（没有闪烁、嗡嗡抖动、坏灯和开灯时的启动闪烁，预告阶段改成平滑呼吸）。")]
+        [Tooltip("闪烁的灯：几盏暗一点的灯偶尔抖一下。关掉后它们稳定常亮（特殊灯的 Flicker 也变成常亮）。")]
         public bool flickeringLamps = true;
-        [Tooltip("随机种子，换一个数字就换一套灯光分布。")]
+        [Tooltip("随机种子：换一个数字就换一套闪烁灯的位置。")]
         public int seed = 7;
 
-        [Header("整体")]
-        [Tooltip("主方向光保留多少（0 = 关掉，不再用一个整体光当主光源）。")]
-        [Range(0, 1)] public float mainLightScale = 0.25f;
-        [Tooltip("环境光保留多少，越低明暗对比越强。")]
-        [Range(0, 1.5f)] public float ambientScale = 0.6f;
-        [Tooltip("没开灯的地方有多暗（像超市关门）：同时压暗环境光、反射和雾。0 = 不变，1 = 全黑。")]
-        [Range(0, 1)] public float storeDarkness = 0.85f;
-        [Tooltip("环境光探针（SH 环境光）：会把暗部整体提亮、带一点天空色。关掉后没开灯的地方几乎全黑。")]
-        public bool ambientProbe = false;
-        [Tooltip("环境反射（反射探针/天空盒）：会在塑料表面盖一层发白的反光，让画面发灰。")]
-        public bool reflections = false;
-        [Tooltip("雾：会把远处的颜色往雾色（通常偏白）混，画面会发白发灰。")]
-        public bool fog = false;
-        [Tooltip("灯光边缘：0 = 卡通硬分层，1 = 圆形平滑渐变。")]
-        [Range(0, 1)] public float lightSoftness = 1f;
-        [Tooltip("所有开着的灯（日光灯 + 聚光灯）整体亮度倍率。")]
-        [Range(0, 6)] public float lampBrightness = 2.5f;
-
-        [Header("灯光当遮罩（亮区 = 原版白天画面）")]
-        [Tooltip("开：灯照到的地方显示原本的白天光照（主光/环境光/反射都保留），灯照不到的地方整体压暗，边缘平滑过渡。关：用灯本身去照亮一个暗场景。")]
-        public bool lampsAsMask = true;
-        [Tooltip("关掉场景里其他所有灯（不归灯光系统管的蓝色装饰灯等），退出 Play 自动恢复。")]
-        public bool disableOtherLights = true;
-        [Tooltip("这些灯不会被关掉：灯本身或它的父物体名字里包含这段文字（默认是关卡里跟着比赛流程亮起的区域指示灯 OutlineHighlight，它们负责把正在抢购的区域整片照亮）。留空 = 全部关掉。")]
-        public string keepLightsNamed = "OutlineHighlight";
-        [Tooltip("特殊灯（挂 MarmartFXSpecialLight 组件，或名字以 Special 开头的灯）在暗处的亮度倍率。它们不受遮罩压暗，自己发光。")]
-        [Range(0, 5)] public float specialLightGain = 1f;
+        [Header("暗场景")]
         [Tooltip("灯照不到的地方保留多少亮度（0 = 全黑，1 = 不压暗）。")]
         [Range(0, 1)] public float darkLevel = 0.18f;
         [Tooltip("光斑多快达到全亮：越大光斑越大、中心越平。")]
         [Range(0.05f, 20)] public float maskGain = 2f;
         [Tooltip("灯光颜色给亮区染色的程度（0 = 完全原色）。")]
         [Range(0, 1)] public float maskTint = 0.55f;
+        [Tooltip("灯光边缘：0 = 卡通硬分层，1 = 平滑渐变。")]
+        [Range(0, 1)] public float lightSoftness = 1f;
+        [Tooltip("保留场景的雾（雾会让画面发白发灰）。")]
+        public bool fog = false;
 
-        [Header("灯光遮罩")]
-        [Tooltip("给所有灯加一层缓慢飘动的噪声遮罩，让亮区有不均匀的明暗变化。0 = 关。")]
-        [Range(0, 1)] public float lightMaskStrength = 0f;
-        [Tooltip("遮罩斑块的大小（米）。")]
-        [Range(1, 30)] public float lightMaskScale = 6f;
-        [Tooltip("遮罩飘动速度。")]
-        [Range(0, 1)] public float lightMaskSpeed = 0.05f;
-        [Tooltip("地板所在图层（Ground）。区域按地板物体或它父物体的名字匹配下面每个区域的 Key。")]
-        public int groundLayer = 6;
-
-        [Header("跟随游戏阶段 (Match Flow)")]
-        [Tooltip("只有正在进行 Zone Loot 阶段的区域亮灯，其他区域关灯。")]
-        public bool followMatchFlow = true;
-        [Tooltip("关着的区域保留多少亮度（0 = 全黑）。")]
-        [Range(0, 1)] public float offLevel = 0f;
-        [Tooltip("不属于任何 Zone 的灯（比如中间区域）的亮度。")]
-        [Range(0, 1)] public float unzonedLevel = 0.5f;
-        [Tooltip("预告阶段（Telegraph）灯一闪一闪的亮度和频率。")]
-        [Range(0, 1)] public float warningLevel = 0.6f;
-        public float warningBlinkRate = 1.5f;
-        [Tooltip("开灯/关灯的渐变速度（每秒）。")]
-        public float fadeOnSpeed = 3f;
-        public float fadeOffSpeed = 1.2f;
-        [Tooltip("开灯时日光灯启动的闪烁时长（秒）。")]
-        [Range(0, 2)] public float startupFlicker = 0.6f;
-        [Tooltip("判断灯属于哪个 Zone 时的边界余量（米）。")]
+        [Header("分区灯光（关卡的区域指示灯）")]
+        [Tooltip("区域指示灯的父物体名字（包含其中任意一段文字就算）。它们由比赛流程自己开关和渐变，这里不改亮度，只上色。其他所有非方向光都会被关掉。")]
+        public string[] areaLightRoots = { "Center Zone Lights", "Fresh Zone Lights", "Cold Storage Lights", "Fun and Fizz Lights", "HomeEssentials Lights", "OutlineHighlight" };
+        [Tooltip("区域颜色的强度（0 = 保持指示灯原本的颜色）。")]
+        [Range(0, 1)] public float areaTint = 0.6f;
+        [Tooltip("中间区域。")]
+        public Color centerColor = new Color(1f, 0.97f, 0.9f);
+        [Tooltip("Zone A（Fresh 生鲜）。")]
+        public Color zoneAColor = new Color(1f, 0.85f, 0.6f);
+        [Tooltip("Zone B（Cold Storage 冷藏）。")]
+        public Color zoneBColor = new Color(0.6f, 0.82f, 1f);
+        [Tooltip("Zone C（HomeEssentials 家居）。")]
+        public Color zoneCColor = new Color(1f, 0.78f, 0.55f);
+        [Tooltip("Zone D（Fun and Fizz 零食饮料）。")]
+        public Color zoneDColor = new Color(1f, 0.6f, 0.85f);
+        [Tooltip("判断指示灯属于哪个 Zone 时的边界余量（米）。")]
         public float arenaPadding = 4f;
 
-        [Header("闪烁节奏")]
+        [Header("特殊灯")]
+        [Tooltip("特殊灯（挂 MarmartFXSpecialLight 组件，或名字以 Special 开头的灯）在暗处的亮度倍率。它们不受压暗，自己发光。")]
+        [Range(0, 5)] public float specialLightGain = 1f;
+
+        [Header("闪烁的灯")]
+        [Tooltip("几盏（0 = 不要）。")]
+        [Range(0, 12)] public int flickerLampCount = 4;
+        [Range(0, 10)] public float flickerLampIntensity = 1.5f;
+        [Tooltip("光斑范围（米）。")]
+        [Range(1, 30)] public float flickerLampRange = 7f;
+        [Tooltip("离地高度（米）。")]
+        [Range(1, 15)] public float flickerLampHeight = 5f;
+        [Tooltip("两盏灯之间最少隔多远（米）。")]
+        [Range(0, 40)] public float flickerLampSpacing = 12f;
+        public Color flickerLampColor = new Color(0.9f, 0.95f, 1f);
+        [Tooltip("两次闪烁之间隔几秒（随机范围）。")]
         public Vector2 flickerInterval = new Vector2(2f, 9f);
+        [Tooltip("每次闪烁持续几秒（随机范围）。")]
         public Vector2 flickerDuration = new Vector2(0.15f, 1.1f);
-
-        [Header("灯的高度")]
-        [Tooltip("天花板灯管离地面多高（米），0 = 不动原来的位置。")]
-        [Range(0, 20)] public float tubeHeight = 7f;
-
-        [Header("聚光灯")]
-        [Tooltip("聚光灯离地面多高（米）。越高光斑越大越柔。")]
-        [Range(3, 30)] public float spotHeight = 11f;
-        [Tooltip("地上光斑的半径（米）。")]
-        [Range(1, 20)] public float spotRadius = 7f;
-        [Tooltip("光斑中心亮度（随机范围）。")]
-        public Vector2 spotBrightness = new Vector2(0.7f, 1.4f);
-        [Tooltip("光斑边缘的柔和程度（1 = 很柔）。")]
-        [Range(0, 1)] public float spotSoftness = 0.75f;
-        [Tooltip("光斑不规则程度：0 = 圆形光斑，1 = 很碎很不规则的明暗块。")]
-        [Range(0, 1)] public float spotIrregularity = 0.75f;
-        [Tooltip("光斑里明暗块的大小（越大越碎）。")]
-        [Range(1, 12)] public float spotPatternScale = 4f;
-        [Tooltip("光斑图案缓慢转动的速度（度/秒），让地面明暗有一点流动。")]
-        [Range(0, 20)] public float spotDrift = 2f;
-        [Range(0, 1)] public float spotFlickerChance = 0.2f;
-        [Tooltip("聚光灯用所在区域的颜色（同一区域颜色一致）。关掉则从区域的 Spot Colors 里随机选。")]
-        public bool spotsUseZoneColor = true;
-
-        [Header("区域（按地板分区）")]
-        public LightZone[] zones =
-        {
-            // Cold storage: icy, bright, buzzing freezer tubes.
-            new LightZone("Cold Storage", new Color(0.72f, 0.9f, 1f), 1.25f, 0.35f, 0.05f, 0.12f, 0.45f, 0f, 1f, 3,
-                          new Color(0.6f, 0.9f, 1f), new Color(0.85f, 0.97f, 1f)),
-            // Fresh: warm, sunny market light, mostly steady.
-            new LightZone("Fresh", new Color(1f, 0.9f, 0.68f), 1.15f, 0.3f, 0.02f, 0.05f, 0.1f, 0f, 1f, 3,
-                          new Color(1f, 0.85f, 0.55f), new Color(0.85f, 1f, 0.6f)),
-            // Fun and Fizz: party neon, pulsing, flickery.
-            new LightZone("Fun and Fizz", new Color(1f, 0.62f, 0.9f), 1f, 0.6f, 0.05f, 0.3f, 0.2f, 0.35f, 1.6f, 4,
-                          new Color(1f, 0.4f, 0.75f), new Color(0.45f, 0.85f, 1f), new Color(1f, 0.9f, 0.3f)),
-            // Home essentials: dim, worn-out, dead and flickering tubes.
-            new LightZone("HomeEssentials", new Color(1f, 0.82f, 0.62f), 0.6f, 0.7f, 0.22f, 0.3f, 0.3f, 0f, 1f, 2,
-                          new Color(1f, 0.75f, 0.45f)),
-            // Centre hub: bright white with strong pools.
-            new LightZone("Center", new Color(0.97f, 0.98f, 1f), 1.4f, 0.25f, 0f, 0.05f, 0.1f, 0.1f, 0.6f, 4,
-                          new Color(1f, 0.97f, 0.9f), new Color(1f, 0.9f, 0.7f)),
-        };
-        [Tooltip("没落在任何区域里的灯用这个。")]
-        public LightZone fallback = new LightZone("", new Color(0.9f, 0.95f, 1f), 0.8f, 0.5f, 0.08f, 0.15f, 0.25f, 0f, 1f, 0, Color.white);
     }
 
     [Serializable]

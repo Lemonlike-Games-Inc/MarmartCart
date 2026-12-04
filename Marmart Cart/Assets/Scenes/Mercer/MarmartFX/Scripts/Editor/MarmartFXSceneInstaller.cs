@@ -28,6 +28,14 @@ public static class MarmartFXSceneInstaller
     [MenuItem("Tools/MarmartFX/从 Gameplay Scene 4P 移除", priority = 21)]
     public static void Remove4P() => Remove(Gameplay4P);
 
+    public const string Gameplay2P = "Assets/Scenes/Liang/Full Indie Summit 2026/Gameplay Scene 2P.unity";
+
+    [MenuItem("Tools/MarmartFX/装入 Gameplay Scene 2P", priority = 22)]
+    public static void Install2P() => Install(Gameplay2P);
+
+    [MenuItem("Tools/MarmartFX/从 Gameplay Scene 2P 移除", priority = 23)]
+    public static void Remove2P() => Remove(Gameplay2P);
+
     // ------------------------------------------------------------------
 
     public static void Install(string targetPath)
