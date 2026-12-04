@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Every text of the Round and Match result banner (RoundResultView). Both
-/// gameplay scenes use one asset, so a line edited here changes everywhere.
+/// Every text of the Round and Match result banner and of the bonus Round
+/// notice (RoundResultView). Both gameplay scenes use one asset, so a line
+/// edited here changes everywhere.
 ///
 /// UniText's global preset handles &lt;b&gt;, &lt;i&gt;, &lt;color=#RRGGBB&gt; and
 /// &lt;size=55%&gt; tags. A line break starts a second, usually smaller, line.
@@ -55,6 +56,14 @@ public sealed class RoundResultTextProfile : ScriptableObject
     [TextArea(2, 4)]
     [SerializeField] private string noMatchWinnerLine = "NO WINNER!\n<size=55%>The shelves win this time.</size>";
 
+    [Header("Bonus Round Notice (before a Round worth more than 1 Match Point)")]
+    [Tooltip("Shown under the Round title and countdown. {0} = Match Points the Round is worth. Empty = no notice.")]
+    [TextArea(2, 4)]
+    [SerializeField] private string bonusRoundNotice = "DOUBLE POINTS!\n<size=55%>This Round is worth {0} Match Points</size>";
+
+    [Tooltip("Match Points so far, under the notice. {0} = the player entries.")]
+    [SerializeField] private string pointsSoFarFormat = "MATCH POINTS SO FAR   {0}";
+
     [Header("Match Points Line")]
     [Tooltip("Under the Round result. {0} = the player entries.")]
     [SerializeField] private string roundPointsFormat = "MATCH POINTS   {0}";
@@ -82,6 +91,9 @@ public sealed class RoundResultTextProfile : ScriptableObject
     public string WinnerJoiner => winnerJoiner;
 
     public string NoMatchWinnerLine => noMatchWinnerLine;
+
+    public string BonusRoundNotice => bonusRoundNotice;
+    public string PointsSoFarFormat => pointsSoFarFormat;
 
     public string RoundPointsFormat => roundPointsFormat;
     public string FinalPointsFormat => finalPointsFormat;

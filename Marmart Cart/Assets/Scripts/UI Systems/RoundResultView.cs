@@ -14,6 +14,10 @@ using UnityEngine;
 /// Per player view:
 /// - Title: who won the Round, or this player's Match rank line.
 /// - Detail: Match Points, with this player shown as "YOU".
+///
+/// Before a Round worth more than 1 Match Point (the final Round) the same two
+/// labels show a notice and the Match Points so far, from the Round title
+/// until the Round starts.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class RoundResultView : MonoBehaviour
@@ -68,6 +72,8 @@ public sealed class RoundResultView : MonoBehaviour
     {
         if (roundController != null)
         {
+            roundController.RoundTitleShown += HandleRoundTitleShown;
+            roundController.RoundStarted += HandleRoundStarted;
             roundController.RoundResultShown += HandleRoundResultShown;
             roundController.MatchResultShown += HandleMatchResultShown;
         }
@@ -82,6 +88,8 @@ public sealed class RoundResultView : MonoBehaviour
     {
         if (roundController != null)
         {
+            roundController.RoundTitleShown -= HandleRoundTitleShown;
+            roundController.RoundStarted -= HandleRoundStarted;
             roundController.RoundResultShown -= HandleRoundResultShown;
             roundController.MatchResultShown -= HandleMatchResultShown;
         }
@@ -94,6 +102,34 @@ public sealed class RoundResultView : MonoBehaviour
 
     #region Controller Events
 
+    // Bonus Round notice: only before a Round worth more than 1 Match Point.
+    private void HandleRoundTitleShown(int roundNumber, bool isFinalRound)
+    {
+        if (texts == null || playerIdentity == null) return;
+
+        int roundPoints = MatchSession.PointsThisRound;
+        if (roundPoints <= 1 || string.IsNullOrEmpty(texts.BonusRoundNotice)) return;
+
+        string notice = SafeFormat(texts.BonusRoundNotice, roundPoints);
+
+        for (int i = 0; i < MaxViews; i++)
+        {
+            titleTexts[i] = notice;
+            detailTexts[i] = BuildPointsLine(i + 1, texts.PointsSoFarFormat, beforeRound: true);
+        }
+
+        visible = true;
+        Refresh();
+    }
+
+    private void HandleRoundStarted()
+    {
+        if (!visible) return;
+
+        visible = false;
+        Refresh();
+    }
+
     private void HandleRoundResultShown()
     {
         if (texts == null || playerIdentity == null) return;
@@ -101,7 +137,7 @@ public sealed class RoundResultView : MonoBehaviour
         for (int i = 0; i < MaxViews; i++)
         {
             titleTexts[i] = BuildRoundTitle(i + 1);
-            detailTexts[i] = BuildPointsLine(i + 1, texts.RoundPointsFormat);
+            detailTexts[i] = BuildPointsLine(i + 1, texts.RoundPointsFormat, beforeRound: false);
         }
 
         visible = true;
@@ -115,7 +151,7 @@ public sealed class RoundResultView : MonoBehaviour
         for (int i = 0; i < MaxViews; i++)
         {
             titleTexts[i] = BuildRankLine(i + 1);
-            detailTexts[i] = BuildPointsLine(i + 1, texts.FinalPointsFormat);
+            detailTexts[i] = BuildPointsLine(i + 1, texts.FinalPointsFormat, beforeRound: false);
         }
 
         visible = true;
@@ -169,18 +205,23 @@ public sealed class RoundResultView : MonoBehaviour
         return texts.GetRankLine(rank, rank == 1 && sameRankCount > 1);
     }
 
-    private string BuildPointsLine(int viewPlayer, string format)
+    // beforeRound: the Match Points held when this Round loaded. Otherwise they include this Round's result.
+    private string BuildPointsLine(int viewPlayer, string format, bool beforeRound)
     {
         builder.Clear();
 
-        for (int p = 1; p <= roundController.ResultPlayerCount; p++)
+        int playerCount = beforeRound ? MetaRoundController.ActivePlayerCount : roundController.ResultPlayerCount;
+
+        for (int p = 1; p <= playerCount; p++)
         {
             if (builder.Length > 0) builder.Append(texts.PointsSeparator);
 
             string label = p == viewPlayer ? texts.YouLabel : playerIdentity.GetLabel(p);
             labelBuilder.Clear();
             AppendPlayerLabel(labelBuilder, p, label);
-            builder.Append(SafeFormat(texts.PointsEntry, labelBuilder.ToString(), roundController.GetMatchPointsAfterRound(p)));
+
+            int points = beforeRound ? MatchSession.GetMatchPoints(p) : roundController.GetMatchPointsAfterRound(p);
+            builder.Append(SafeFormat(texts.PointsEntry, labelBuilder.ToString(), points));
         }
 
         return SafeFormat(format, builder.ToString());

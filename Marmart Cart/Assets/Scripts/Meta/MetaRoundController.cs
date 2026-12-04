@@ -489,10 +489,12 @@ public sealed class MetaRoundController : MonoBehaviour
         resultPlayerCount = playerCount;
 
         // Stored once: MatchSession gains this Round's points only when it is committed.
+        int roundPoints = MatchSession.PointsThisRound;
+
         for (int i = 0; i < MaxPlayers; i++)
         {
             matchPointsAfterRound[i] = i < playerCount
-                ? MatchSession.GetMatchPoints(i + 1) + (roundWinners[i] ? 1 : 0)
+                ? MatchSession.GetMatchPoints(i + 1) + (roundWinners[i] ? roundPoints : 0)
                 : 0;
         }
 
@@ -503,7 +505,7 @@ public sealed class MetaRoundController : MonoBehaviour
 
         Debug.Log(
             $"[Meta] Round {roundNumber} result | Banked {FormatPerPlayer(playerCount, p => roundBanked[p - 1])} | " +
-            $"Winners {FormatWinners(roundWinners, playerCount)} | {next} in {roundResultDuration:0.#} s",
+            $"Winners {FormatWinners(roundWinners, playerCount)} (+{roundPoints} each) | {next} in {roundResultDuration:0.#} s",
             this
         );
 

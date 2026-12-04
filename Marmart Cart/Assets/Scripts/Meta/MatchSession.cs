@@ -16,6 +16,10 @@ using UnityEngine;
 public static class MatchSession
 {
     public const int RoundsPerMatch = 3;
+
+    /// <summary>Match Points each winner of the final Round gets. Every other Round gives 1.</summary>
+    public const int FinalRoundPoints = 2;
+
     public const int MaxPlayers = CashScoreManager.MaxPlayers;
 
     private static int roundNumber = 1;
@@ -27,6 +31,14 @@ public static class MatchSession
 
     /// <summary>The final Round has no next load, so it is never committed or skipped.</summary>
     public static bool IsFinalRound => roundNumber >= RoundsPerMatch;
+
+    /// <summary>Match Points each winner of this load's Round gets. Tied winners all get them.</summary>
+    public static int PointsThisRound => GetRoundPoints(roundNumber);
+
+    public static int GetRoundPoints(int round)
+    {
+        return round >= RoundsPerMatch ? FinalRoundPoints : 1;
+    }
 
     // Runs on every Play Mode start, also when domain reload is disabled.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,8 +54,8 @@ public static class MatchSession
     }
 
     /// <summary>
-    /// Records this Round's banked values, gives each winner 1 Match Point and
-    /// moves to the next Round. Call only right before loading the next Round.
+    /// Records this Round's banked values, gives each winner the Round's Match
+    /// Points and moves to the next Round. Call only right before loading the next Round.
     /// Returns false on the final Round.
     /// </summary>
     public static bool CommitRound(int[] bankedValues, bool[] roundWinners, int playerCount)
@@ -54,11 +66,12 @@ public static class MatchSession
             Mathf.Min(playerCount, MaxPlayers),
             Mathf.Min(bankedValues.Length, roundWinners.Length));
         int roundOffset = (roundNumber - 1) * MaxPlayers;
+        int roundPoints = PointsThisRound;
 
         for (int i = 0; i < count; i++)
         {
             bankedByRound[roundOffset + i] = Mathf.Max(0, bankedValues[i]);
-            if (roundWinners[i]) matchPoints[i]++;
+            if (roundWinners[i]) matchPoints[i] += roundPoints;
         }
 
         roundNumber++;

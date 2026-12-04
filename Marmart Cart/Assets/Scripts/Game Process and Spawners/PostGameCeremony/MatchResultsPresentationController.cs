@@ -59,12 +59,12 @@ public sealed class MatchResultsPresentationController : MonoBehaviour
         new PlayerStageBinding[MaxPlayers];
 
     [Header("HUD Transition")]
-    [Tooltip("Kept active; only its expired timer is hidden in Results Mode.")]
+    [Tooltip("Kept active for the split dividers; Results Mode hides its timer and, unless the renderer says otherwise, its leaderboard.")]
     [SerializeField] private MatchViewportOverlayRenderer viewportOverlayRenderer;
 
     [Tooltip(
         "Ordinary HUD/VFX presenter GameObjects to hide for results. Do not put " +
-        "the MatchViewportOverlayRenderer here because the final leaderboard remains."
+        "the MatchViewportOverlayRenderer here because the split dividers remain."
     )]
     [SerializeField] private GameObject[] presentationObjectsToHide;
 

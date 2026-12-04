@@ -53,9 +53,12 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
 
     [Tooltip(
         "Runtime state owned by MatchResultsPresentationController. " +
-        "Results keep the split dividers and final leaderboard but hide the expired timer."
+        "Results keep the split dividers but hide the expired timer."
     )]
     [SerializeField] private bool resultsMode;
+
+    [Tooltip("Off: the leaderboard is hidden for the whole post-game stage, so the score reveal is a surprise.")]
+    [SerializeField] private bool showLeaderboardInResults;
 
     public bool ResultsMode => resultsMode;
 
@@ -172,7 +175,8 @@ public class MatchViewportOverlayRenderer : ImmediateModeShapeDrawer
 
         bool showDividers = PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.ViewDividers);
         bool showTimer = !resultsMode && PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.Timer);
-        bool showLeaderboard = PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.Leaderboard);
+        bool showLeaderboard = (!resultsMode || showLeaderboardInResults) &&
+                               PlayerHudVisibility.IsShown(localPlayerIndex, PlayerHudPart.Leaderboard);
 
         if (!showDividers && !showTimer && !showLeaderboard) return;
 
