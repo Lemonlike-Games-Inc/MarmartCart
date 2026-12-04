@@ -25,25 +25,25 @@ MonoBehaviour:
   checkoutRestockBackgroundSizePixels: {x: 270, y: 50}
   dialogueBackgroundOffsetPixels: {x: 0, y: 5}
   dialogueCornerRadiusPixels: 13
-  dialogueBackgroundColor: {r: 0.035, g: 0.05, b: 0.075, a: 0.88}
+  dialogueBackgroundColor: {r: 1, g: 1, b: 1, a: 0.9019608}
   dialogueTextOffsetPixels: {x: 0, y: 5}
   dialogueFontSizePixels: 250
-  dialogueTextColor: {r: 1, g: 1, b: 1, a: 1}
+  dialogueTextColor: {r: 0.03529412, g: 0.050980393, b: 0.07450981, a: 1}
   compassOffsetPixels: {x: 0, y: -60}
   compassCircleRadiusPixels: 36
-  compassCircleColor: {r: 0.035, g: 0.05, b: 0.075, a: 0.88}
+  compassCircleColor: {r: 1, g: 1, b: 1, a: 0.9019608}
   arrowOffsetPixels: {x: 0, y: 0}
   arrowLengthPixels: 43
   arrowShaftThicknessPixels: 9
   arrowHeadLengthPixels: 15
   arrowHeadWidthPixels: 30
-  arrowColor: {r: 1, g: 1, b: 1, a: 1}
+  arrowColor: {r: 0.03529412, g: 0.050980393, b: 0.07450981, a: 1}
   raindropOffsetPixels: {x: 0, y: 6.5}
   raindropWidthPixels: 36
   raindropHeightPixels: 59.8
-  raindropColor: {r: 1, g: 1, b: 1, a: 1}
+  raindropColor: {r: 0.03529412, g: 0.050980393, b: 0.07450981, a: 1}
   raindropCenterCircleRadiusPixels: 4.5
-  raindropCenterCircleColor: {r: 0.03529412, g: 0.050980393, b: 0.07450981, a: 0.8784314}
+  raindropCenterCircleColor: {r: 1, g: 1, b: 1, a: 0.9019608}
   useNearCameraRenderPlane: 1
   nearCameraRenderDistance: 0.5
   nearClipSafetyPadding: 0.03
