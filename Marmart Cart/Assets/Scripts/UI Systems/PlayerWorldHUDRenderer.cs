@@ -1463,19 +1463,22 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     }
 
     [ContextMenu("Test Hype Reward Pop: Small")]
-    private void TestHypeRewardPopSmall() => TestHypeRewardPop(5f);
+    private void TestHypeRewardPopSmall() => TestHypeRewardPop(5f, PlayerHypeRewardSource.Drift);
 
     [ContextMenu("Test Hype Reward Pop: Big")]
-    private void TestHypeRewardPopBig() => TestHypeRewardPop(40f);
+    private void TestHypeRewardPopBig() => TestHypeRewardPop(40f, PlayerHypeRewardSource.Drift);
+
+    [ContextMenu("Test Hype Reward Pop: Block")]
+    private void TestHypeRewardPopBlock() => TestHypeRewardPop(50f, PlayerHypeRewardSource.Block);
 
     // Play Mode only. Shows a pop for every player without changing anyone's Hype.
-    private void TestHypeRewardPop(float amount)
+    private void TestHypeRewardPop(float amount, PlayerHypeRewardSource source)
     {
         if (!Application.isPlaying) return;
 
         for (int player = 1; player <= PlayerWorldHUDStateSystem.MaxPlayerSlots; player++)
         {
-            HandleHypeRewarded(player, amount, PlayerHypeRewardSource.Drift);
+            HandleHypeRewarded(player, amount, source);
         }
     }
 

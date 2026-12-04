@@ -405,6 +405,7 @@ GameObject:
   - component: {fileID: 6722514735618396874}
   - component: {fileID: 3594244716909788299}
   - component: {fileID: 704003045199173649}
+  - component: {fileID: 8123194721047859683}
   m_Layer: 7
   m_Name: Cart Movement Controllers
   m_TagString: Untagged
@@ -731,6 +732,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cartController: {fileID: 5901886544005484465}
   driftHypeReward: {fileID: 8264941289741221997}
+  blockHypeReward: {fileID: 0}
   stateSystem: {fileID: 0}
   resolvedPlayerIndex: 0
 --- !u!114 &3594244716909788299
@@ -775,6 +777,25 @@ MonoBehaviour:
   currentTightVolume: 0
   currentFadeEnvelope: 0
   currentPerDriftPitchOffset: 0
+--- !u!114 &8123194721047859683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040688800904011672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92e45ffa47fe8704188ce9f1f0aae66c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cartController: {fileID: 5901886544005484465}
+  battleController: {fileID: 462242460035479424}
+  enableBlockHypeReward: 1
+  hypePerBlock: 50
+  rewardLeadingCartBlocks: 1
+  mutualCrashWindow: 0.1
+  debugReward: 1
 --- !u!1 &2124143889757510336
 GameObject:
   m_ObjectHideFlags: 0
@@ -2008,6 +2029,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74a2e6aa78313f24faad6175af92eeca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  teamOutlineEnabled: 0
   outlineTargets:
   - {fileID: 3149500316474093412}
   startupPlayerId: 0

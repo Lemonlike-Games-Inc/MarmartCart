@@ -10,7 +10,7 @@ using UnityEngine;
 /// - Hype
 /// - drift success preview
 /// - drift failure preview
-/// - the moment a drift pays its Hype reward (for the Hype reward pop)
+/// - the moment a drift or a block pays its Hype reward (for the Hype reward pop)
 ///
 /// It does not overwrite Load / Speed / Streak state.
 /// </summary>
@@ -25,6 +25,10 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
 
     [SerializeField]
     private CartDriftHypeReward driftHypeReward;
+
+    [Tooltip("Auto-found on this cart if left empty.")]
+    [SerializeField]
+    private CartBlockHypeReward blockHypeReward;
 
     [Header("HUD State")]
     [SerializeField]
@@ -50,6 +54,11 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
             driftHypeReward = GetComponentInParent<CartDriftHypeReward>();
         }
 
+        if (blockHypeReward == null)
+        {
+            blockHypeReward = GetComponentInParent<CartBlockHypeReward>();
+        }
+
         if (stateSystem == null)
         {
             stateSystem = FindFirstObjectByType<PlayerWorldHUDStateSystem>();
@@ -65,6 +74,11 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         {
             driftHypeReward.OnHypeRewardPaid += HandleDriftHypeRewardPaid;
         }
+
+        if (blockHypeReward != null)
+        {
+            blockHypeReward.OnHypeRewardPaid += HandleBlockHypeRewardPaid;
+        }
     }
 
     private void OnDisable()
@@ -72,6 +86,11 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         if (driftHypeReward != null)
         {
             driftHypeReward.OnHypeRewardPaid -= HandleDriftHypeRewardPaid;
+        }
+
+        if (blockHypeReward != null)
+        {
+            blockHypeReward.OnHypeRewardPaid -= HandleBlockHypeRewardPaid;
         }
 
         if (stateSystem != null &&
@@ -114,6 +133,16 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
 
     private void HandleDriftHypeRewardPaid(float amount)
     {
+        ReportHypeReward(amount, PlayerHypeRewardSource.Drift);
+    }
+
+    private void HandleBlockHypeRewardPaid(float amount)
+    {
+        ReportHypeReward(amount, PlayerHypeRewardSource.Block);
+    }
+
+    private void ReportHypeReward(float amount, PlayerHypeRewardSource source)
+    {
         if (stateSystem == null ||
             resolvedPlayerIndex <= 0)
         {
@@ -123,7 +152,7 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         stateSystem.ReportHypeReward(
             resolvedPlayerIndex,
             amount,
-            PlayerHypeRewardSource.Drift
+            source
         );
     }
 

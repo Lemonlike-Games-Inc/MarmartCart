@@ -28,7 +28,10 @@ public enum PlayerWorldHUDStateChange
 /// <summary>What paid a player Hype. The HUD names it in the Hype reward pop.</summary>
 public enum PlayerHypeRewardSource
 {
-    Drift = 0
+    Drift = 0,
+
+    /// <summary>A rival crashed into this player's chain or leading cart.</summary>
+    Block = 1
 }
 
 /// <summary>
