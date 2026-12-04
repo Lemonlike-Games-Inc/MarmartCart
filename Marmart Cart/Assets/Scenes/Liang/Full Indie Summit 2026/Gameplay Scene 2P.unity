@@ -8288,7 +8288,7 @@ MonoBehaviour:
   overviewCenter: {fileID: 2099485883}
   viewPlayerIndex: 1
   overviewSize: 75
-  revealSeconds: 9
+  revealSeconds: 13
   beforeEveryRound: 0
 --- !u!114 &494344409
 MonoBehaviour:
@@ -8313,7 +8313,7 @@ MonoBehaviour:
     textColor: {r: 0.05, g: 0.05, b: 0.08, a: 1}
     worldHeight: -7
   - text: FLASH SALE AREA
-    showAtSeconds: 3
+    showAtSeconds: 4
     points:
     - {fileID: 1015579260}
     - {fileID: 1757505048}
@@ -8323,7 +8323,7 @@ MonoBehaviour:
     textColor: {r: 1, g: 1, b: 1, a: 1}
     worldHeight: 0
   - text: CHECKOUT
-    showAtSeconds: 5
+    showAtSeconds: 7
     points:
     - {fileID: 205812897}
     - {fileID: 1853783292}
@@ -8332,7 +8332,7 @@ MonoBehaviour:
     backgroundColor: {r: 1, g: 0.72, b: 0.05, a: 1}
     textColor: {r: 0.1, g: 0.07, b: 0, a: 1}
     worldHeight: 7
-  playersAtSeconds: 7
+  playersAtSeconds: 10
   labelScale: 0.85
   fontSizePixels: 260
   letterWidthFactor: 0.052
