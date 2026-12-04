@@ -526,3 +526,13 @@
 [21.76] P1 followers changed → 0 (gained -6)
 [21.76] CartJuice P1 lost 6 carts (popped 6)
 [22.14] PlayerFX scan: 2 SnakeCartManager | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True
+[0.00] Log: [MarmartFX] 已装入 VGX Tutorial 4P：3 个物体（替换了旧的 0 个），补了 10 个这个场景独有的材质。
+• MarmartFX Toy Plastic Swap
+• -------MarmartFX Lighting--------
+• MarmartFX VFX (特效)
+[26.92] Log: 1 URP assets included in build
+- PC_RPAsset - Assets/Settings/PC_RPAsset.asset
+	 - PC_Renderer - Assets/Settings/PC_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
+	 - FX_Renderer - Assets/Scenes/Mercer/MarmartFX/Settings/FX_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
+
+[26.92] Warning: Assets\Scripts\Protoprototype\PTCollectible.cs(9,21): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
