@@ -363,6 +363,79 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     [Min(0.01f)]
     [SerializeField] private float hypeGainFillSpeedNormalizedPerSecond = 0.75f;
 
+    [Header("Hype Reward Pop")]
+    [Tooltip(
+        "Small two-line text that pops at the Hype meter when Hype is paid, for example \"DRIFT!\" over \"+30\": " +
+        "it pops at a random tilt, then floats up and fades out. " +
+        "Fields with X and Y: X is for the smallest reward, Y for the biggest (see Amount Range)."
+    )]
+    [SerializeField] private bool showHypeRewardPop = true;
+
+    [Tooltip("Text before the amount when the Hype came from a drift.")]
+    [SerializeField] private string hypeRewardPopDriftLabel = "DRIFT!";
+
+    [Tooltip(
+        "Where the text starts (its left edge), relative to the central HUDWorldAnchor screen position. " +
+        "Positive X = right, positive Y = up. The default is just inside the Hype ring's outer edge, " +
+        "so the text overlaps the ring a little and reads as coming out of it. " +
+        "The pop and the tilt grow and turn from this point."
+    )]
+    [SerializeField] private Vector2 hypeRewardPopStartOffsetPixels = new Vector2(97f, 44f);
+
+    [Tooltip("Each pop is tilted by a random angle up to this many degrees, to the left or to the right.")]
+    [Range(0f, 45f)]
+    [SerializeField] private float hypeRewardPopMaxTiltDegrees = 12f;
+
+    [Tooltip(
+        "Hype amount that counts as the smallest reward (X) and as the biggest reward (Y). " +
+        "Size, time on screen and float distance are mapped between the two."
+    )]
+    [SerializeField] private Vector2 hypeRewardPopAmountRange = new Vector2(5f, 40f);
+
+    [Tooltip("Font size: X for the smallest reward, Y for the biggest.")]
+    [SerializeField] private Vector2 hypeRewardPopFontSizePixels = new Vector2(150f, 240f);
+
+    [Tooltip("Seconds on screen, from the pop until fully faded: X for the smallest reward, Y for the biggest.")]
+    [SerializeField] private Vector2 hypeRewardPopLifetimeSeconds = new Vector2(0.9f, 1.6f);
+
+    [Tooltip(
+        "How far it floats up before it is gone: X for the smallest reward, Y for the biggest. " +
+        "Float speed is this distance over the time on screen."
+    )]
+    [SerializeField] private Vector2 hypeRewardPopRisePixels = new Vector2(34f, 46f);
+
+    [Tooltip(
+        "When a new pop appears while an older one is still on screen, the older one moves up by this much " +
+        "for each text line of the new pop (a pop has two lines)."
+    )]
+    [Min(0f)]
+    [SerializeField] private float hypeRewardPopStackSpacingPixels = 30f;
+
+    [Tooltip(
+        "Space between the label line and the amount line. 0 = the font's normal line spacing, " +
+        "negative pulls the two lines together."
+    )]
+    [SerializeField] private float hypeRewardPopLineSpacing = -20f;
+
+    [Tooltip("Length of the pop at the start: the text grows to Peak Scale, then settles to normal size.")]
+    [Min(0f)]
+    [SerializeField] private float hypeRewardPopSeconds = 0.22f;
+
+    [Tooltip("Biggest size during the pop. 1 = no overshoot.")]
+    [Min(1f)]
+    [SerializeField] private float hypeRewardPopPeakScale = 1.5f;
+
+    [Tooltip("Part of the time on screen (0 to 1) after which the text starts to fade out.")]
+    [Range(0f, 0.95f)]
+    [SerializeField] private float hypeRewardPopFadeStart = 0.45f;
+
+    [SerializeField] private bool hypeRewardPopBold = true;
+    [SerializeField] private Color hypeRewardPopTextColor = new Color(0.20f, 1f, 0.57f, 1f);
+
+    [Tooltip("Dark copy drawn behind the text so it reads on bright floors. Alpha 0 = no shadow.")]
+    [SerializeField] private Color hypeRewardPopShadowColor = new Color(0.04f, 0.07f, 0.10f, 0.9f);
+    [SerializeField] private Vector2 hypeRewardPopShadowOffsetPixels = new Vector2(2f, -2f);
+
     [Header("Hype Drift SUCCESS Preview")]
     [Tooltip("Thickness of the potential success reward segment.")]
     [Min(1f)]
@@ -719,6 +792,36 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
         Mathf.Max(0.01f, hypeSpeedupFlashFrequencyHz);
     public bool AnimateHypeGainFill => animateHypeGainFill;
     public float HypeGainFillSpeedNormalizedPerSecond => hypeGainFillSpeedNormalizedPerSecond;
+
+    public bool ShowHypeRewardPop => showHypeRewardPop;
+    public Vector2 HypeRewardPopStartOffsetPixels => hypeRewardPopStartOffsetPixels * masterScale;
+    public float HypeRewardPopMaxTiltDegrees => hypeRewardPopMaxTiltDegrees;
+    public float HypeRewardPopStackSpacingPixels => hypeRewardPopStackSpacingPixels * masterScale;
+    public float HypeRewardPopLineSpacing => hypeRewardPopLineSpacing;
+    public float HypeRewardPopSeconds => hypeRewardPopSeconds;
+    public float HypeRewardPopPeakScale => Mathf.Max(1f, hypeRewardPopPeakScale);
+    public float HypeRewardPopFadeStart => hypeRewardPopFadeStart;
+    public bool HypeRewardPopBold => hypeRewardPopBold;
+    public Color HypeRewardPopTextColor => hypeRewardPopTextColor;
+    public Color HypeRewardPopShadowColor => hypeRewardPopShadowColor;
+    public Vector2 HypeRewardPopShadowOffsetPixels => hypeRewardPopShadowOffsetPixels * masterScale;
+
+    /// <summary>Text before the amount for this reward source.</summary>
+    public string GetHypeRewardPopLabel(PlayerHypeRewardSource source) => hypeRewardPopDriftLabel;
+
+    /// <summary>0 for the smallest reward of the Amount Range, 1 for the biggest.</summary>
+    public float GetHypeRewardPopStrength(float hypeAmount) =>
+        Mathf.InverseLerp(hypeRewardPopAmountRange.x, hypeRewardPopAmountRange.y, hypeAmount);
+
+    // strength01: GetHypeRewardPopStrength.
+    public float GetHypeRewardPopFontSizePixels(float strength01) =>
+        Mathf.Lerp(hypeRewardPopFontSizePixels.x, hypeRewardPopFontSizePixels.y, strength01) * masterScale;
+
+    public float GetHypeRewardPopLifetimeSeconds(float strength01) =>
+        Mathf.Max(0.05f, Mathf.Lerp(hypeRewardPopLifetimeSeconds.x, hypeRewardPopLifetimeSeconds.y, strength01));
+
+    public float GetHypeRewardPopRisePixels(float strength01) =>
+        Mathf.Lerp(hypeRewardPopRisePixels.x, hypeRewardPopRisePixels.y, strength01) * masterScale;
 
     public float HypeRewardPreviewThicknessPixels => hypeRewardPreviewThicknessPixels * masterScale;
     public float HypeRewardPreviewRadiusOffsetPixels => hypeRewardPreviewRadiusOffsetPixels * masterScale;

@@ -10,6 +10,7 @@ using UnityEngine;
 /// - Hype
 /// - drift success preview
 /// - drift failure preview
+/// - the moment a drift pays its Hype reward (for the Hype reward pop)
 ///
 /// It does not overwrite Load / Speed / Streak state.
 /// </summary>
@@ -58,8 +59,21 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         resolvedPlayerIndex = owner != null ? owner.GetPlayerId() : 0;
     }
 
+    private void OnEnable()
+    {
+        if (driftHypeReward != null)
+        {
+            driftHypeReward.OnHypeRewardPaid += HandleDriftHypeRewardPaid;
+        }
+    }
+
     private void OnDisable()
     {
+        if (driftHypeReward != null)
+        {
+            driftHypeReward.OnHypeRewardPaid -= HandleDriftHypeRewardPaid;
+        }
+
         if (stateSystem != null &&
             resolvedPlayerIndex > 0)
         {
@@ -95,6 +109,21 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
             cartController.CurrentHypeBurnMultiplier,
             cartController.CurrentHypeBurnPerSecond,
             cartController.IsSpeedingUp()
+        );
+    }
+
+    private void HandleDriftHypeRewardPaid(float amount)
+    {
+        if (stateSystem == null ||
+            resolvedPlayerIndex <= 0)
+        {
+            return;
+        }
+
+        stateSystem.ReportHypeReward(
+            resolvedPlayerIndex,
+            amount,
+            PlayerHypeRewardSource.Drift
         );
     }
 

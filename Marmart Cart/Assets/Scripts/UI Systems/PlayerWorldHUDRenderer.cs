@@ -26,6 +26,7 @@ using UnityEngine.Rendering.Universal;
 /// - positive Hype gains animate the active fill toward the new value;
 /// - Hype decreases remain immediate for responsive spending/loss feedback.
 /// - the current fill pulses between two profile colors while Speed Up is active.
+/// - a paid Hype reward pops a short text ("DRIFT!" over "+30") that floats up and fades out.
 ///
 /// CONTROL PROMPTS:
 /// - backward-movement availability draws a profile-authored rounded prompt;
@@ -61,6 +62,21 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     private readonly float[] displayedHypeNormalized = new float[4];
     private readonly bool[] hypeFillInitialized = new bool[4];
 
+    // Hype reward pops ("DRIFT!" over "+30"). A fixed pool, a few slots per player.
+    private struct HypeRewardPop
+    {
+        public string Text;        // null = free slot
+        public float StartTime;    // unscaled time
+        public float Strength01;   // 0 = smallest reward, 1 = biggest
+        public float TiltDegrees;
+        public int StackLines;     // text lines of the pops that started after this one: it sits that much higher
+    }
+
+    private const int HypeRewardPopsPerPlayer = 3;
+
+    private readonly HypeRewardPop[] hypeRewardPops =
+        new HypeRewardPop[PlayerWorldHUDStateSystem.MaxPlayerSlots * HypeRewardPopsPerPlayer];
+
     // Reuse immutable local-space meshes across player cameras. Camera motion
     // changes Draw.Matrix, never the path vertices already queued for rendering.
     private PolygonPath filledTrianglePath;
@@ -87,6 +103,19 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     {
         if (hudSystem == null) hudSystem = FindFirstObjectByType<PlayerWorldHUDSystem>();
         if (stateSystem == null) stateSystem = FindFirstObjectByType<PlayerWorldHUDStateSystem>();
+    }
+
+    public override void OnEnable()
+    {
+        base.OnEnable();
+        if (stateSystem != null) stateSystem.OnHypeRewarded += HandleHypeRewarded;
+    }
+
+    public override void OnDisable()
+    {
+        base.OnDisable();
+        if (stateSystem != null) stateSystem.OnHypeRewarded -= HandleHypeRewarded;
+        System.Array.Clear(hypeRewardPops, 0, hypeRewardPops.Length);
     }
 
     private void OnDestroy()
@@ -226,6 +255,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         if (showHype) DrawHypeBurnWarningIcon(cam, renderAnchorWorld, hudState);
         if (showCargo) DrawLowSpeedWarningIcon(cam, renderAnchorWorld, hudState);
         if (showPrompts) DrawMoveBackwardPrompt(cam, renderAnchorWorld, hudState);
+        if (showHype) DrawHypeRewardPops(cam, renderAnchorWorld, playerIndex);
     }
 
     #endregion
@@ -1190,6 +1220,198 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
         displayedHypeNormalized[slot] = displayed;
         return displayed;
+    }
+
+    #endregion
+
+    #region Hype Reward Pop
+
+    // A player was paid Hype (PlayerWorldHUDStateSystem.OnHypeRewarded): start a pop for them.
+    private void HandleHypeRewarded(
+        int playerIndex,
+        float amount,
+        PlayerHypeRewardSource source)
+    {
+        if (layoutProfile == null || !layoutProfile.ShowHypeRewardPop) return;
+
+        int first = (playerIndex - 1) * HypeRewardPopsPerPlayer;
+        if (first < 0 || first + HypeRewardPopsPerPlayer > hypeRewardPops.Length) return;
+
+        int shownAmount = Mathf.RoundToInt(amount);
+        if (shownAmount < 1) return;
+
+        // A free slot, or else the oldest one of this player.
+        int slot = first;
+
+        for (int i = first; i < first + HypeRewardPopsPerPlayer; i++)
+        {
+            if (hypeRewardPops[i].Text == null)
+            {
+                slot = i;
+                break;
+            }
+
+            if (hypeRewardPops[i].StartTime < hypeRewardPops[slot].StartTime) slot = i;
+        }
+
+        // Two lines, the label over the amount, so the text stays compact.
+        string label = layoutProfile.GetHypeRewardPopLabel(source);
+        bool hasLabel = !string.IsNullOrWhiteSpace(label);
+        int lineCount = hasLabel ? 2 : 1;
+        float maxTilt = layoutProfile.HypeRewardPopMaxTiltDegrees;
+
+        // Pops still on screen make room for the new one.
+        for (int i = first; i < first + HypeRewardPopsPerPlayer; i++)
+        {
+            if (i != slot && hypeRewardPops[i].Text != null) hypeRewardPops[i].StackLines += lineCount;
+        }
+
+        hypeRewardPops[slot] = new HypeRewardPop
+        {
+            Text = hasLabel ? $"{label}\n+{shownAmount}" : $"+{shownAmount}",
+            StartTime = Time.unscaledTime,
+            Strength01 = layoutProfile.GetHypeRewardPopStrength(amount),
+            TiltDegrees = UnityEngine.Random.Range(-maxTilt, maxTilt)
+        };
+    }
+
+    private void DrawHypeRewardPops(
+        Camera cam,
+        Vector3 renderAnchorWorld,
+        int playerIndex)
+    {
+        if (!layoutProfile.ShowHypeRewardPop) return;
+
+        int first = (playerIndex - 1) * HypeRewardPopsPerPlayer;
+        if (first < 0 || first + HypeRewardPopsPerPlayer > hypeRewardPops.Length) return;
+
+        float now = Time.unscaledTime;
+        Vector3 anchorScreen = cam.WorldToScreenPoint(renderAnchorWorld);
+
+        Vector2 startScreen =
+            new Vector2(anchorScreen.x, anchorScreen.y) +
+            (layoutProfile.HypeRewardPopStartOffsetPixels * drawScale);
+
+        for (int i = first; i < first + HypeRewardPopsPerPlayer; i++)
+        {
+            HypeRewardPop pop = hypeRewardPops[i];
+            if (pop.Text == null) continue;
+
+            float elapsed = now - pop.StartTime;
+            float lifetime = layoutProfile.GetHypeRewardPopLifetimeSeconds(pop.Strength01);
+
+            if (elapsed >= lifetime)
+            {
+                hypeRewardPops[i].Text = null;
+                continue;
+            }
+
+            DrawHypeRewardPop(cam, anchorScreen.z, startScreen, pop, elapsed, lifetime);
+        }
+    }
+
+    private void DrawHypeRewardPop(
+        Camera cam,
+        float depth,
+        Vector2 startScreen,
+        HypeRewardPop pop,
+        float elapsed,
+        float lifetime)
+    {
+        float popSeconds = Mathf.Min(layoutProfile.HypeRewardPopSeconds, lifetime);
+
+        // Pop first; the float up starts when the pop has settled.
+        float rise01 = lifetime > popSeconds
+            ? Mathf.Clamp01((elapsed - popSeconds) / (lifetime - popSeconds))
+            : 1f;
+
+        // Ease out: it leaves quickly and slows down as it fades.
+        float risePixels =
+            layoutProfile.GetHypeRewardPopRisePixels(pop.Strength01) * drawScale *
+            (1f - (1f - rise01) * (1f - rise01));
+
+        float alpha =
+            1f - Mathf.InverseLerp(layoutProfile.HypeRewardPopFadeStart, 1f, elapsed / lifetime);
+
+        float fontSizePixels =
+            layoutProfile.GetHypeRewardPopFontSizePixels(pop.Strength01) * drawScale *
+            GetHypeRewardPopScale(elapsed, popSeconds, layoutProfile.HypeRewardPopPeakScale);
+
+        if (alpha <= 0f || fontSizePixels <= 0.01f) return;
+
+        float stackPixels = pop.StackLines * layoutProfile.HypeRewardPopStackSpacingPixels * drawScale;
+
+        Vector2 textScreen = startScreen + new Vector2(0f, risePixels + stackPixels);
+        Vector3 textWorld = HudShapes.ScreenToWorld(cam, textScreen, depth);
+        Quaternion rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, pop.TiltDegrees);
+
+        Color textColor = layoutProfile.HypeRewardPopTextColor;
+        Color shadowColor = layoutProfile.HypeRewardPopShadowColor;
+        textColor.a *= alpha;
+        shadowColor.a *= alpha;
+
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            Draw.FontSize = HudShapes.PixelsToWorldSize(cam, textWorld, fontSizePixels);
+            Draw.TextLineSpacing = layoutProfile.HypeRewardPopLineSpacing;
+            if (layoutProfile.HypeRewardPopBold) Draw.FontStyle = TMPro.FontStyles.Bold;
+
+            if (shadowColor.a > 0f)
+            {
+                Vector3 shadowWorld = HudShapes.ScreenToWorld(
+                    cam,
+                    textScreen + (layoutProfile.HypeRewardPopShadowOffsetPixels * drawScale),
+                    depth
+                );
+
+                Draw.Color = shadowColor;
+                Draw.Text(shadowWorld, rotation, pop.Text, TextAlign.Left);
+            }
+
+            // Left-aligned: the text starts on the Hype ring, so the pop and the tilt come out of it.
+            Draw.Color = textColor;
+            Draw.Text(textWorld, rotation, pop.Text, TextAlign.Left);
+        }
+    }
+
+    // Grows quickly to the peak size, then settles to 1.
+    private static float GetHypeRewardPopScale(
+        float elapsed,
+        float popSeconds,
+        float peakScale)
+    {
+        const float PeakAt = 0.4f;
+        const float StartScale = 0.3f;
+
+        if (popSeconds <= 0f || elapsed >= popSeconds) return 1f;
+
+        float t = elapsed / popSeconds;
+
+        if (t < PeakAt)
+        {
+            float up = t / PeakAt;
+            return Mathf.Lerp(StartScale, peakScale, 1f - (1f - up) * (1f - up));
+        }
+
+        return Mathf.Lerp(peakScale, 1f, Mathf.SmoothStep(0f, 1f, (t - PeakAt) / (1f - PeakAt)));
+    }
+
+    [ContextMenu("Test Hype Reward Pop: Small")]
+    private void TestHypeRewardPopSmall() => TestHypeRewardPop(5f);
+
+    [ContextMenu("Test Hype Reward Pop: Big")]
+    private void TestHypeRewardPopBig() => TestHypeRewardPop(40f);
+
+    // Play Mode only. Shows a pop for every player without changing anyone's Hype.
+    private void TestHypeRewardPop(float amount)
+    {
+        if (!Application.isPlaying) return;
+
+        for (int player = 1; player <= PlayerWorldHUDStateSystem.MaxPlayerSlots; player++)
+        {
+            HandleHypeRewarded(player, amount, PlayerHypeRewardSource.Drift);
+        }
     }
 
     #endregion

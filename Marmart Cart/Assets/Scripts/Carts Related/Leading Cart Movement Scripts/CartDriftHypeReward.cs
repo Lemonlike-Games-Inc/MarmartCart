@@ -113,6 +113,9 @@ public class CartDriftHypeReward : MonoBehaviour
 
     public bool DriftHypeRewardEnabled => enableDriftHypeReward;
 
+    /// <summary>A clean drift paid its reward. Argument: the Hype added. For presentation (HUD, feedback).</summary>
+    public event System.Action<float> OnHypeRewardPaid;
+
     public bool IsTrackingDrift => isTrackingDrift;
     public float CurrentDriftDuration => currentDriftDuration;
     /// <summary>
@@ -263,6 +266,7 @@ public class CartDriftHypeReward : MonoBehaviour
         }
 
         cartController.AddHype(effectiveReward);
+        OnHypeRewardPaid?.Invoke(effectiveReward);
 
         if (debugReward)
         {

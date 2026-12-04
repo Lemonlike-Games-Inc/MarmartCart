@@ -23,6 +23,12 @@ public enum PlayerWorldHUDStateChange
         MoveBackward
 }
 
+/// <summary>What paid a player Hype. The HUD names it in the Hype reward pop.</summary>
+public enum PlayerHypeRewardSource
+{
+    Drift = 0
+}
+
 /// <summary>
 /// NEW SCRIPT.
 ///
@@ -51,6 +57,9 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
         new PlayerWorldHUDState[MaxPlayerSlots];
 
     public event Action<int, PlayerWorldHUDStateChange> OnStateChanged;
+
+    /// <summary>A player was paid Hype: player index (1-4), amount, source. A moment, not stored state.</summary>
+    public event Action<int, float, PlayerHypeRewardSource> OnHypeRewarded;
 
     #region Unity
 
@@ -128,6 +137,21 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
             playerIndex,
             PlayerWorldHUDStateChange.Hype
         );
+    }
+
+    /// <summary>Tells the HUD that this player was just paid Hype. The Hype value itself still comes through SetHype.</summary>
+    public void ReportHypeReward(
+        int playerIndex,
+        float amount,
+        PlayerHypeRewardSource source)
+    {
+        if (amount <= 0f ||
+            !TryGetStateIndex(playerIndex, out _))
+        {
+            return;
+        }
+
+        OnHypeRewarded?.Invoke(playerIndex, amount, source);
     }
 
     #endregion
