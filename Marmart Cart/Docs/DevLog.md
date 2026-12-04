@@ -3,6 +3,34 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-04 04:54 (UTC-7): Demo final prep: readability and fixes for the booth build
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 80
+- Summary: Two days of small fixes and readability work on the booth build, one item at a time. Liang tested each in the Editor before its commit. Nothing was run in a built player.
+- Changed (branch `cl_VGX_demoTest`):
+  - Merged `cl_feature_GameFlowBalance` (db846c82). This also turned the Cart Feedback placeholders off.
+  - Stall (867edcd4): `SnakeCartManager` makes every owned follower vulnerable while stalled, including carts collected during the stall. New tick box `makeWholeChainVulnerable`, default on.
+  - Cart colour (86cd243f): `MarmartFX_VFX.asset` `keepFollowerOwnColor` off, so collected carts keep the player colour.
+  - Cart team outlines off (e6ef6939): `CartTeamOutlineController` `Team Outline Enabled`, default off.
+  - Checkout stations (c7e4fbff, c4cf9b37): `CheckoutStationFlowController` has a state, an event and seconds-to-open. On `CheckoutStation_Base`: `CheckoutStationOutline` (gold QuickOutline before opening and while open) and `CheckoutStationLabelRenderer` (`CLOSED` / `OPENS IN n` / `OPEN`). The outlined models lost Batching Static and got Read/Write.
+  - Session shoutout (ef4562be, 3abaf85f, 2a56712b): `SessionShoutoutView` shows `CHECKOUT OPEN!` / `FLASH SALE!` in every player's Banner layer for 2.5 s. The letters pop in through a UniText Reveal style on the label prefab.
+  - Arena map reveal (ed4d65a7, 2a56712b): before Round 1 only, one full-screen camera on the map centre. `CART RESTOCK AREA`, `FLASH SALE AREA`, `CHECKOUT` and the player pins appear 3 s apart, then a hard cut to the split screen and the 3-2-1. `ArenaMapRevealStage`, `PreRoundMapLabelRenderer`, `CameraManager.SetSingleView` and `SnapCamera`. The split-screen lines now also draw during the pre-round (`PlayerHudVisibility`).
+  - Hype HUD: the over-chained warning icon draws its bolt and arrow head (bcda58dc). New reward pop, `DRIFT!` over `+N` at the Hype ring, bigger and longer for a bigger reward (b2ae4cb3): `CartDriftHypeReward.OnHypeRewardPaid`, `CartWorldHUDHypeAdapter`, `PlayerWorldHUDStateSystem.OnHypeRewarded`, `PlayerWorldHUDRenderer`. Cart HUD scale for 4K, Liang's values: 2P 0.75, 4P 0.55 (46750050).
+  - UniText threading off (c4625e08): new `UniTextMainThreadOnly` sets `UniTextBase.UseParallel = false` before the first scene loads.
+- Why:
+  - Booth demo on 2026-12-05: players must see where to go and what just happened without staff help.
+  - UniText: one random player's shoutout froze half way through its pop. UniText 3.5.12 parses texts on worker threads when two or more are dirty in one frame. A Reveal style then adds and removes its per-frame callback in `CoreLoop.Updating` from those threads, and that list is not thread-safe. Reproduced in 4P (a label with no callback, doubled callbacks, `IndexOutOfRangeException` in `Phase.Add` and `Phase.Remove`). With threading off: 135 test showings in 2P and 4P, none frozen.
+- Decisions:
+  - Pre-round: a tip line, labels popping on the countdown numbers and a four-camera overview were built and dropped for the single-camera reveal. In 4P the map was rendered four times and lagged, and the small views were hard to read.
+  - Cart outlines stay off. Outlines behind shelves only would need a stencil renderer feature; after the demo.
+  - No edit to the UniText package: the threading switch is its own public setting.
+  - Shapes: two or more flat shapes of the same mesh drawn back to back in one `Draw.Command` do not render here. One command per piece.
+- Open questions:
+  - No build check yet. In a build QuickOutline on the checkout models depends on the Read/Write import change.
+  - `Gameplay Scene 2P` has none of Mercer's lighting or VFX; only 4P got them (Liang knows).
+  - Checkout labels are small in 4P, and nothing points to an open station that is off screen.
+  - UniText: report the race to the author or check for an update, then remove `UniTextMainThreadOnly`. Main-thread cost was not profiled.
+  - Mercer should be told that `keepFollowerOwnColor` is off.
+
 ## 2026-12-03 04:34 (UTC-7): Onboarding tutorial: 4P scene and main menu hook-up
 - Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 30
 - Summary: The tutorial now runs for four players from the main menu. Liang tested it with pads in the Editor. It has not been run in a built player.
