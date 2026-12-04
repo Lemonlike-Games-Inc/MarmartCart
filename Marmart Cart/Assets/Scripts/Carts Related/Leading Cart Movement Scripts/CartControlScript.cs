@@ -248,6 +248,13 @@ public class CartControlScript : MonoBehaviour
     public event System.Action OnSwapItemPressed;
 
     /// <summary>
+    /// Raised by this player's Emergency Call press (X, shared with Checkout)
+    /// while no checkout station holds the cart. EmergencyCartDeliverySystem
+    /// decides whether the call is allowed.
+    /// </summary>
+    public event System.Action OnEmergencyCallPressed;
+
+    /// <summary>
     /// Menu step from the UI map's Navigate, for between-Round screens such as
     /// the Ability pick: -1 (left) or +1 (right) once per push of a stick, the
     /// D-pad, or A/D and the arrow keys. The stick must come back before it steps again.
@@ -374,6 +381,11 @@ public class CartControlScript : MonoBehaviour
         _inputActions.Player.SwapItem.performed += ctx =>
         {
             if (ctx.control.device == device) OnSwapItemPressed?.Invoke();
+        };
+
+        _inputActions.Player.EmergencyCall.performed += ctx =>
+        {
+            if (ctx.control.device == device && activeCheckoutManager == null) OnEmergencyCallPressed?.Invoke();
         };
 
         _inputActions.Player.MoveBackward.performed += ctx =>
@@ -507,6 +519,11 @@ public class CartControlScript : MonoBehaviour
         _inputActions.Player.SwapItem.performed += ctx =>
         {
             if (ctx.control.device == Keyboard.current) OnSwapItemPressed?.Invoke();
+        };
+
+        _inputActions.Player.EmergencyCall.performed += ctx =>
+        {
+            if (ctx.control.device == Keyboard.current && activeCheckoutManager == null) OnEmergencyCallPressed?.Invoke();
         };
 
         _inputActions.Player.MoveBackward.performed += ctx =>

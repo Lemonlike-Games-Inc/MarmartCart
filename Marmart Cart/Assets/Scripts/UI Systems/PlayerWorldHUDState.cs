@@ -73,6 +73,9 @@ public sealed class PlayerWorldHUDState
     [Tooltip("True while gameplay currently permits this player to move backward.")]
     [SerializeField] private bool canMoveBackward;
 
+    [Tooltip("True while this player can call an Emergency Cart Delivery right now.")]
+    [SerializeField] private bool canCallEmergencyCarts;
+
     #endregion
 
     #region Checkout / Streak
@@ -164,6 +167,7 @@ public sealed class PlayerWorldHUDState
     #region Control Prompt Read API
 
     public bool CanMoveBackward => canMoveBackward;
+    public bool CanCallEmergencyCarts => canCallEmergencyCarts;
 
     #endregion
 
@@ -233,6 +237,11 @@ public sealed class PlayerWorldHUDState
         canMoveBackward = canMove;
     }
 
+    public void SetCanCallEmergencyCarts(bool canCall)
+    {
+        canCallEmergencyCarts = canCall;
+    }
+
     public void SetCheckoutStreak(bool eligible, int level, float progressNormalized)
     {
         checkoutStreakEligible = eligible;
@@ -256,6 +265,7 @@ public sealed class PlayerWorldHUDState
         overloadAmount = 0f;
         maxSpeedMultiplier = 1f;
         canMoveBackward = false;
+        canCallEmergencyCarts = false;
         checkoutStreakEligible = false;
         checkoutStreakLevel = 0;
         checkoutStreakProgressNormalized = 0f;

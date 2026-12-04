@@ -115,6 +115,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "EmergencyCall",
+                    "type": "Button",
+                    "id": "b49e332f-ed1f-4693-8683-62b45f2b33eb",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -533,6 +543,28 @@
                     "processors": "",
                     "groups": "Keyboard_WASD",
                     "action": "SwapItem",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2bcb124e-fa86-48d7-b339-2d4744ba144d",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Controller",
+                    "action": "EmergencyCall",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "230e6b6e-aba1-48fc-803e-5d0f3ad755ec",
+                    "path": "<Keyboard>/h",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard_WASD",
+                    "action": "EmergencyCall",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

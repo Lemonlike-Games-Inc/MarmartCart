@@ -106,6 +106,43 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
 
     #endregion
 
+    #region Emergency Carts Prompt
+
+    [Header("Emergency Carts Prompt")]
+    [Tooltip(
+        "Shown while the player can call an Emergency Cart Delivery. It shares the " +
+        "Move Backward Prompt's scale, corner radius, background colour, circle " +
+        "radius, font size and text colour.")]
+    [SerializeField] private bool showEmergencyCartsPrompt = true;
+
+    [Tooltip(
+        "Group position relative to HUDWorldAnchor in screen pixels. Keep it " +
+        "above the Move Backward Prompt so the two never stack.")]
+    [SerializeField]
+    private Vector2 emergencyCartsPromptOffsetPixels =
+        new Vector2(0f, -96f);
+
+    [SerializeField]
+    private Vector2 emergencyCartsPromptBackgroundSizePixels =
+        new Vector2(242f, 38f);
+
+    [Tooltip("Circle position relative to the prompt group center. Put it behind the button letter.")]
+    [SerializeField]
+    private Vector2 emergencyCartsPromptCircleOffsetPixels =
+        new Vector2(-97.9f, -0.55f);
+
+    [SerializeField]
+    private Color emergencyCartsPromptCircleColor =
+        new Color(0.20f, 0.72f, 1f, 1f);
+
+    [SerializeField] private string emergencyCartsPromptText = "X for Emergency Carts";
+
+    [SerializeField]
+    private Vector2 emergencyCartsPromptTextOffsetPixels =
+        new Vector2(3f, 0f);
+
+    #endregion
+
     #region Checkout Prompt
 
     [Header("Checkout Prompt - Group")]
@@ -709,6 +746,18 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     public float MoveBackwardPromptFontSizePixels =>
         moveBackwardPromptFontSizePixels * EffectiveMoveBackwardPromptScale;
     public Color MoveBackwardPromptTextColor => moveBackwardPromptTextColor;
+
+    public bool ShowEmergencyCartsPrompt => showEmergencyCartsPrompt;
+    public Vector2 EmergencyCartsPromptOffsetPixels =>
+        emergencyCartsPromptOffsetPixels * masterScale;
+    public Vector2 EmergencyCartsPromptBackgroundSizePixels =>
+        emergencyCartsPromptBackgroundSizePixels * EffectiveMoveBackwardPromptScale;
+    public Vector2 EmergencyCartsPromptCircleOffsetPixels =>
+        emergencyCartsPromptCircleOffsetPixels * EffectiveMoveBackwardPromptScale;
+    public Color EmergencyCartsPromptCircleColor => emergencyCartsPromptCircleColor;
+    public string EmergencyCartsPromptText => emergencyCartsPromptText;
+    public Vector2 EmergencyCartsPromptTextOffsetPixels =>
+        emergencyCartsPromptTextOffsetPixels * EffectiveMoveBackwardPromptScale;
 
     private float EffectiveCheckoutPromptScale =>
         masterScale *

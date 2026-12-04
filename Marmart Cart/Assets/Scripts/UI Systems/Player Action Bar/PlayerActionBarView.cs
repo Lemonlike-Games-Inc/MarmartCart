@@ -9,14 +9,22 @@ public struct ActionBarDisplay
     public bool AbilityCharging;
     public AbilitySampleTier AbilityTier;
     public HandSlotId Equipped;
+
+    /// <summary>The scene has Emergency Cart Delivery for this player: the Emergency card shows.</summary>
+    public bool HasEmergency;
+
+    public bool EmergencyCooling;
+
+    /// <summary>Usable right now. Off cooldown and not ready = locked (greyed out).</summary>
+    public bool EmergencyReady;
 }
 
 /// <summary>
 /// One player's action bar at the bottom of their view: the Powerup card, the
-/// Ability card, the swap hint between them, and the Emergency card reserved
-/// for later. Lives on the root of Player Action Bar Base and its per-player
-/// variants, which hold the look and placement. It only displays what
-/// PlayerActionBarPresenter gives it.
+/// Ability card, the swap hint between them, and the Emergency card (Emergency
+/// Cart Delivery) to their right. Lives on the root of Player Action Bar Base
+/// and its per-player variants, which hold the look and placement. It only
+/// displays what PlayerActionBarPresenter gives it.
 ///
 /// Pick a Preview State in Prefab Mode to see the bar in that state, with the
 /// icons and prompts authored on the cards. The presenter sets everything again
@@ -35,6 +43,14 @@ public sealed class PlayerActionBarView : MonoBehaviour
         PowerupOnlyNoAbility
     }
 
+    public enum EmergencyPreviewState
+    {
+        Hidden,
+        CoolingDown,
+        Locked,
+        Ready
+    }
+
     [Header("Parts")]
     [Tooltip("Holds the cards. Shifted sideways so a lone Powerup card sits in the middle when the player has no Ability.")]
     [SerializeField] private RectTransform cardRow;
@@ -42,7 +58,9 @@ public sealed class PlayerActionBarView : MonoBehaviour
     [SerializeField] private ActionBarCardView powerupCard;
     [SerializeField] private ActionBarCardView abilityCard;
 
-    [Tooltip("Reserved for Emergency Cart Delivery. Stays hidden until that feature exists.")]
+    [Tooltip(
+        "Emergency Cart Delivery card, right of the Ability card. With no Ability card it moves " +
+        "next to the Powerup card. Hidden in a scene without an EmergencyCartDeliverySystem.")]
     [SerializeField] private ActionBarCardView emergencyCard;
 
     [Tooltip("LB and arrow between the cards. Shown only when both are loaded, the only time a swap does anything.")]
@@ -68,6 +86,26 @@ public sealed class PlayerActionBarView : MonoBehaviour
     [Min(0.01f)]
     [SerializeField] private float readyPopSeconds = 0.3f;
 
+    [Header("Emergency Card")]
+    [Tooltip("Button prompt on the Emergency card while it is usable.")]
+    [SerializeField] private Sprite emergencyPromptSprite;
+
+    [Tooltip("Scale of the Emergency card while it is usable.")]
+    [Min(0.1f)]
+    [SerializeField] private float emergencyReadyScale = 0.85f;
+
+    [Tooltip("Scale of the Emergency card while it is cooling down or locked: small, out of the way.")]
+    [Min(0.1f)]
+    [SerializeField] private float emergencyIdleScale = 0.35f;
+
+    [Tooltip("The Emergency card's own colours: a black card. It belongs to no Sample tier.")]
+    [SerializeField]
+    private ActionBarCardStyle emergencyStyle = new ActionBarCardStyle(
+        new Color(0.03f, 0.03f, 0.04f),
+        new Color(0.11f, 0.11f, 0.13f),
+        new Color(1f, 1f, 1f, 0.22f),
+        ActionBarCardMotion.None);
+
     [Header("Card Styles")]
     [SerializeField]
     private ActionBarCardStyle powerupStyle = new ActionBarCardStyle(
@@ -89,7 +127,11 @@ public sealed class PlayerActionBarView : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float previewSecondsLeft = 12f;
 
+    [SerializeField] private EmergencyPreviewState previewEmergency = EmergencyPreviewState.Hidden;
+
     private RectTransform rectTransform;
+    private bool emergencyHomeCached;
+    private float emergencyHomeX;
 
     public RectTransform RectTransform
     {
@@ -142,7 +184,36 @@ public sealed class PlayerActionBarView : MonoBehaviour
             }
         }
 
-        if (emergencyCard != null) emergencyCard.SetVisible(false);
+        bool showEmergency = display.HasEmergency && emergencyCard != null;
+
+        if (emergencyCard != null) emergencyCard.SetVisible(showEmergency);
+
+        if (showEmergency)
+        {
+            PlaceEmergencyCard(display.HasAbility);
+
+            // Usable = the "equipped" look: prompt, outline and glow ask for the press.
+            // One prompt, in the middle slot, so it sits over the card's centre.
+            int middleSlot = PlayerActionBarProfile.PromptSlotCount / 2;
+
+            for (int i = 0; i < PlayerActionBarProfile.PromptSlotCount; i++)
+            {
+                emergencyCard.SetPrompt(i, i == middleSlot ? emergencyPromptSprite : null);
+            }
+
+            emergencyCard.Display(
+                emergencyStyle,
+                cardTimings,
+                false,
+                display.EmergencyCooling,
+                display.EmergencyReady,
+                animate);
+            emergencyCard.SetLocked(!display.EmergencyCooling && !display.EmergencyReady);
+            emergencyCard.SetTargetScale(
+                display.EmergencyReady ? emergencyReadyScale : emergencyIdleScale,
+                resizeSeconds,
+                animate);
+        }
 
         if (swapHint != null)
         {
@@ -152,9 +223,17 @@ public sealed class PlayerActionBarView : MonoBehaviour
 
         if (cardRow != null)
         {
-            float shift = !display.HasAbility && powerupCard != null
-                ? -((RectTransform)powerupCard.transform).anchoredPosition.x
-                : 0f;
+            float shift = 0f;
+
+            // No Ability card: centre the lone Powerup card, or the Powerup and Emergency pair.
+            if (!display.HasAbility && powerupCard != null)
+            {
+                float powerupX = ((RectTransform)powerupCard.transform).anchoredPosition.x;
+
+                shift = showEmergency
+                    ? -(powerupX + ((RectTransform)emergencyCard.transform).anchoredPosition.x) * 0.5f
+                    : -powerupX;
+            }
 
             cardRow.anchoredPosition = new Vector2(shift, cardRow.anchoredPosition.y);
         }
@@ -168,6 +247,42 @@ public sealed class PlayerActionBarView : MonoBehaviour
     public void PlayAbilityReadyPop()
     {
         if (abilityCard != null) abilityCard.PlayReady(readyPopScale, readyPopSeconds);
+    }
+
+    public void SetEmergencyCooldown(float progress01, float secondsLeft)
+    {
+        if (emergencyCard != null) emergencyCard.SetCharge(progress01, secondsLeft);
+    }
+
+    public void PlayEmergencyReadyPop()
+    {
+        if (emergencyCard != null) emergencyCard.PlayReady(readyPopScale, readyPopSeconds);
+    }
+
+    // Authored right of the Ability card. With no Ability card it keeps the same
+    // gap, but to the Powerup card. Play Mode only, so a preview never moves the
+    // authored position in the prefab.
+    private void PlaceEmergencyCard(bool hasAbility)
+    {
+        if (!Application.isPlaying) return;
+
+        RectTransform rect = (RectTransform)emergencyCard.transform;
+
+        if (!emergencyHomeCached)
+        {
+            emergencyHomeCached = true;
+            emergencyHomeX = rect.anchoredPosition.x;
+        }
+
+        float x = emergencyHomeX;
+
+        if (!hasAbility && abilityCard != null && powerupCard != null)
+        {
+            x -= ((RectTransform)abilityCard.transform).anchoredPosition.x -
+                 ((RectTransform)powerupCard.transform).anchoredPosition.x;
+        }
+
+        rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
     }
 
     private ActionBarCardStyle GetTierStyle(AbilitySampleTier tier)
@@ -226,9 +341,14 @@ public sealed class PlayerActionBarView : MonoBehaviour
                 break;
         }
 
+        display.HasEmergency = previewEmergency != EmergencyPreviewState.Hidden;
+        display.EmergencyCooling = previewEmergency == EmergencyPreviewState.CoolingDown;
+        display.EmergencyReady = previewEmergency == EmergencyPreviewState.Ready;
+
         Display(display, false);
 
         if (display.AbilityCharging) SetAbilityCharge(previewChargeProgress, previewSecondsLeft);
+        if (display.EmergencyCooling) SetEmergencyCooldown(previewChargeProgress, previewSecondsLeft);
     }
 #endif
 }

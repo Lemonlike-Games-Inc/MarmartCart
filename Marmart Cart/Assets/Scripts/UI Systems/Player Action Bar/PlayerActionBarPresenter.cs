@@ -24,6 +24,9 @@ public class PlayerActionBarPresenter : MonoBehaviour
     [FormerlySerializedAs("hudProfile")]
     [SerializeField] private PlayerActionBarProfile profile;
 
+    [Tooltip("Optional. Found in the scene when empty. Without one the Emergency card stays hidden.")]
+    [SerializeField] private EmergencyCartDeliverySystem emergencySystem;
+
     [Header("Late Binding")]
     [Min(0.02f)]
     [SerializeField] private float bindingRetryInterval = 0.1f;
@@ -35,12 +38,14 @@ public class PlayerActionBarPresenter : MonoBehaviour
     private readonly PlayerAbilityController[] abilities = new PlayerAbilityController[MaxPlayerSlots];
     private readonly PlayerActionBarView[] bars = new PlayerActionBarView[MaxPlayerSlots];
     private readonly bool[] abilityCharging = new bool[MaxPlayerSlots];
+    private readonly bool[] emergencyCooling = new bool[MaxPlayerSlots];
     private readonly CanvasGroup[] darknessGroups = new CanvasGroup[MaxPlayerSlots];
     private readonly bool[] missingPrefabLogged = new bool[MaxPlayerSlots];
     private readonly List<ItemDefinition> missingIconLogged = new List<ItemDefinition>(4);
 
     private PowerupRuntimeSystem subscribedRuntimeSystem;
     private ViewportCanvasSystem subscribedViewportCanvasSystem;
+    private EmergencyCartDeliverySystem subscribedEmergencySystem;
     private Coroutine bindingRoutine;
     private bool missingProfileLogged;
 
@@ -95,11 +100,20 @@ public class PlayerActionBarPresenter : MonoBehaviour
         {
             ApplyDarknessAlpha(i);
 
+            PlayerActionBarView bar = bars[i];
+            if (bar == null) continue;
+
+            if (emergencyCooling[i] && emergencySystem != null)
+            {
+                bar.SetEmergencyCooldown(
+                    emergencySystem.GetCooldownProgress01(i + 1),
+                    emergencySystem.GetCooldownSecondsLeft(i + 1));
+            }
+
             if (!abilityCharging[i]) continue;
 
             PlayerAbilityController ability = abilities[i];
-            PlayerActionBarView bar = bars[i];
-            if (ability == null || bar == null) continue;
+            if (ability == null) continue;
 
             bar.SetAbilityCharge(ability.ChargeProgress01, ability.RemainingChargeSeconds);
         }
@@ -171,6 +185,23 @@ public class PlayerActionBarPresenter : MonoBehaviour
         RefreshAll(false);
     }
 
+    private void HandleEmergencyStateChanged(int playerIndex)
+    {
+        int slot = playerIndex - 1;
+        if (slot < 0 || slot >= MaxPlayerSlots) return;
+
+        Refresh(slot, true);
+
+        PlayerActionBarView bar = bars[slot];
+
+        if (bar != null &&
+            bar.gameObject.activeInHierarchy &&
+            emergencySystem.GetState(playerIndex) == EmergencyCartDeliverySystem.CallState.Ready)
+        {
+            bar.PlayEmergencyReadyPop();
+        }
+    }
+
     private void RefreshHand(PlayerItemHand hand, bool abilityBecameReady)
     {
         if (hand == null) return;
@@ -210,6 +241,7 @@ public class PlayerActionBarPresenter : MonoBehaviour
         if (bar == null)
         {
             abilityCharging[slot] = false;
+            emergencyCooling[slot] = false;
             return;
         }
 
@@ -218,13 +250,20 @@ public class PlayerActionBarPresenter : MonoBehaviour
         AbilitySampleDefinition sample = ability != null ? ability.Sample : null;
         ItemDefinition mapItem = hand != null && hand.MapSlot.IsLoaded ? hand.MapSlot.Item : null;
 
+        EmergencyCartDeliverySystem.CallState emergencyState = emergencySystem != null
+            ? emergencySystem.GetState(slot + 1)
+            : EmergencyCartDeliverySystem.CallState.None;
+
+        bool hasEmergency = emergencyState != EmergencyCartDeliverySystem.CallState.None;
+
+        // With Emergency Cart Delivery the bar always shows: the player who holds nothing needs that card most.
         bool visible =
             hand != null &&
             profile != null &&
             viewportCanvasSystem != null &&
             viewportCanvasSystem.IsPlayerViewActive(slot + 1) &&
             PlayerHudVisibility.IsShown(slot + 1, PlayerHudPart.ActionBar) &&
-            (mapItem != null || sample != null);
+            (mapItem != null || sample != null || hasEmergency);
 
         bool wasVisible = bar.gameObject.activeSelf;
 
@@ -232,6 +271,10 @@ public class PlayerActionBarPresenter : MonoBehaviour
             visible &&
             sample != null &&
             ability.State == PlayerAbilityController.ChargeState.Charging;
+
+        emergencyCooling[slot] =
+            visible &&
+            emergencyState == EmergencyCartDeliverySystem.CallState.CoolingDown;
 
         if (wasVisible != visible) bar.gameObject.SetActive(visible);
         if (!visible) return;
@@ -254,7 +297,10 @@ public class PlayerActionBarPresenter : MonoBehaviour
             AbilityLoaded = hand.AbilitySlot.IsLoaded,
             AbilityCharging = abilityCharging[slot],
             AbilityTier = sample != null ? sample.Tier : AbilitySampleTier.Silver,
-            Equipped = hand.EquippedSlotId
+            Equipped = hand.EquippedSlotId,
+            HasEmergency = hasEmergency,
+            EmergencyCooling = emergencyCooling[slot],
+            EmergencyReady = emergencyState == EmergencyCartDeliverySystem.CallState.Ready
         };
 
         bar.Display(display, animate && wasVisible);
@@ -262,6 +308,13 @@ public class PlayerActionBarPresenter : MonoBehaviour
         if (abilityCharging[slot])
         {
             bar.SetAbilityCharge(ability.ChargeProgress01, ability.RemainingChargeSeconds);
+        }
+
+        if (emergencyCooling[slot])
+        {
+            bar.SetEmergencyCooldown(
+                emergencySystem.GetCooldownProgress01(slot + 1),
+                emergencySystem.GetCooldownSecondsLeft(slot + 1));
         }
     }
 
@@ -417,6 +470,7 @@ public class PlayerActionBarPresenter : MonoBehaviour
         hands[slot] = null;
         abilities[slot] = null;
         abilityCharging[slot] = false;
+        emergencyCooling[slot] = false;
     }
 
     private void UnbindAllPlayers()
@@ -439,6 +493,7 @@ public class PlayerActionBarPresenter : MonoBehaviour
     {
         if (runtimeSystem == null) runtimeSystem = FindFirstObjectByType<PowerupRuntimeSystem>();
         if (viewportCanvasSystem == null) viewportCanvasSystem = FindFirstObjectByType<ViewportCanvasSystem>();
+        if (emergencySystem == null) emergencySystem = FindFirstObjectByType<EmergencyCartDeliverySystem>();
     }
 
     private void EnsureSubscriptions()
@@ -474,6 +529,21 @@ public class PlayerActionBarPresenter : MonoBehaviour
                 subscribedViewportCanvasSystem.LayoutChanged += HandleViewportLayoutChanged;
             }
         }
+
+        if (subscribedEmergencySystem != emergencySystem)
+        {
+            if (subscribedEmergencySystem != null)
+            {
+                subscribedEmergencySystem.StateChanged -= HandleEmergencyStateChanged;
+            }
+
+            subscribedEmergencySystem = emergencySystem;
+
+            if (subscribedEmergencySystem != null)
+            {
+                subscribedEmergencySystem.StateChanged += HandleEmergencyStateChanged;
+            }
+        }
     }
 
     private void UnsubscribeFromSystems()
@@ -489,8 +559,14 @@ public class PlayerActionBarPresenter : MonoBehaviour
             subscribedViewportCanvasSystem.LayoutChanged -= HandleViewportLayoutChanged;
         }
 
+        if (subscribedEmergencySystem != null)
+        {
+            subscribedEmergencySystem.StateChanged -= HandleEmergencyStateChanged;
+        }
+
         subscribedRuntimeSystem = null;
         subscribedViewportCanvasSystem = null;
+        subscribedEmergencySystem = null;
     }
 
     private void StartBindingIfNeeded()

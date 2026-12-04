@@ -201,6 +201,16 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""EmergencyCall"",
+                    ""type"": ""Button"",
+                    ""id"": ""b49e332f-ed1f-4693-8683-62b45f2b33eb"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -619,6 +629,28 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard_WASD"",
                     ""action"": ""SwapItem"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2bcb124e-fa86-48d7-b339-2d4744ba144d"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Controller"",
+                    ""action"": ""EmergencyCall"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""230e6b6e-aba1-48fc-803e-5d0f3ad755ec"",
+                    ""path"": ""<Keyboard>/h"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard_WASD"",
+                    ""action"": ""EmergencyCall"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1238,6 +1270,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_TutorialNext = m_Player.FindAction("TutorialNext", throwIfNotFound: true);
         m_Player_Drift = m_Player.FindAction("Drift", throwIfNotFound: true);
         m_Player_SwapItem = m_Player.FindAction("SwapItem", throwIfNotFound: true);
+        m_Player_EmergencyCall = m_Player.FindAction("EmergencyCall", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1342,6 +1375,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_TutorialNext;
     private readonly InputAction m_Player_Drift;
     private readonly InputAction m_Player_SwapItem;
+    private readonly InputAction m_Player_EmergencyCall;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1397,6 +1431,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/SwapItem".
         /// </summary>
         public InputAction @SwapItem => m_Wrapper.m_Player_SwapItem;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/EmergencyCall".
+        /// </summary>
+        public InputAction @EmergencyCall => m_Wrapper.m_Player_EmergencyCall;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1456,6 +1494,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @SwapItem.started += instance.OnSwapItem;
             @SwapItem.performed += instance.OnSwapItem;
             @SwapItem.canceled += instance.OnSwapItem;
+            @EmergencyCall.started += instance.OnEmergencyCall;
+            @EmergencyCall.performed += instance.OnEmergencyCall;
+            @EmergencyCall.canceled += instance.OnEmergencyCall;
         }
 
         /// <summary>
@@ -1500,6 +1541,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @SwapItem.started -= instance.OnSwapItem;
             @SwapItem.performed -= instance.OnSwapItem;
             @SwapItem.canceled -= instance.OnSwapItem;
+            @EmergencyCall.started -= instance.OnEmergencyCall;
+            @EmergencyCall.performed -= instance.OnEmergencyCall;
+            @EmergencyCall.canceled -= instance.OnEmergencyCall;
         }
 
         /// <summary>
@@ -1890,6 +1934,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSwapItem(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "EmergencyCall" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnEmergencyCall(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

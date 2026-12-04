@@ -346,6 +346,7 @@ MonoBehaviour:
   readyIconColor: {r: 1, g: 1, b: 1, a: 1}
   chargingIconColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
   emptyAlpha: 0.3
+  lockedAlpha: 0.4
 --- !u!225 &3927003740012653312
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2232,6 +2233,7 @@ MonoBehaviour:
   readyIconColor: {r: 1, g: 1, b: 1, a: 1}
   chargingIconColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
   emptyAlpha: 0.3
+  lockedAlpha: 0.4
 --- !u!225 &1607891540924337140
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2504,6 +2506,15 @@ MonoBehaviour:
   resizeSeconds: 0.12
   readyPopScale: 1.25
   readyPopSeconds: 0.3
+  emergencyPromptSprite: {fileID: 21300000, guid: 19f4365fadbadc2489daed1a841a0e84, type: 3}
+  emergencyReadyScale: 0.85
+  emergencyIdleScale: 0.35
+  emergencyStyle:
+    rim: {r: 0.03, g: 0.03, b: 0.04, a: 1}
+    body: {r: 0.11, g: 0.11, b: 0.13, a: 1}
+    innerLine: {r: 1, g: 1, b: 1, a: 0.22}
+    motion: 0
+    selectGlow: {r: 0, g: 0, b: 0, a: 0}
   powerupStyle:
     rim: {r: 1, g: 1, b: 1, a: 1}
     body: {r: 0.97, g: 0.94, b: 0.86, a: 1}
@@ -2528,6 +2539,7 @@ MonoBehaviour:
   previewAbilityTier: 2
   previewChargeProgress: 0.6
   previewSecondsLeft: 12
+  previewEmergency: 0
 --- !u!1 &5092052630598565486
 GameObject:
   m_ObjectHideFlags: 0
@@ -4370,6 +4382,7 @@ MonoBehaviour:
   readyIconColor: {r: 1, g: 1, b: 1, a: 1}
   chargingIconColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
   emptyAlpha: 0.3
+  lockedAlpha: 0.4
 --- !u!225 &1501931979155220295
 CanvasGroup:
   m_ObjectHideFlags: 0

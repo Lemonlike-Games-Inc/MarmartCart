@@ -16999,7 +16999,7 @@ MonoBehaviour:
   profile: {fileID: 11400000, guid: 92b451168365c8743b86a838eed5a31a, type: 2}
   viewportCanvas: {fileID: 0}
   courses: []
-  showTestTimer: 1
+  showTestTimer: 0
   analogPressThreshold: 0.35
 --- !u!114 &793213919
 MonoBehaviour:
@@ -33079,6 +33079,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hideDuringPreRound: 1
+  shownDuringPreRound: 256
   gameTimeManager: {fileID: 0}
   hiddenMask: 0
 --- !u!43 &1698675728
@@ -36249,6 +36250,9 @@ MonoBehaviour:
   markerProfile: {fileID: 11400000, guid: 0e61dca3ef271124da3e9c6f36615146, type: 2}
   playerIdentity: {fileID: 11400000, guid: 9db96f6f8347eaf4baaa6a0c29af28b8, type: 2}
   drawingEnabled: 1
+  introMarkerScale: 1
+  introPopSeconds: 0.25
+  introPopOvershoot: 2.5
 --- !u!1001 &1829825946
 PrefabInstance:
   m_ObjectHideFlags: 0

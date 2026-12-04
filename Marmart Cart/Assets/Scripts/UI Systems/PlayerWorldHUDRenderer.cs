@@ -255,6 +255,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         if (showHype) DrawHypeBurnWarningIcon(cam, renderAnchorWorld, hudState);
         if (showCargo) DrawLowSpeedWarningIcon(cam, renderAnchorWorld, hudState);
         if (showPrompts) DrawMoveBackwardPrompt(cam, renderAnchorWorld, hudState);
+        if (showPrompts) DrawEmergencyCartsPrompt(cam, renderAnchorWorld, hudState);
         if (showHype) DrawHypeRewardPops(cam, renderAnchorWorld, playerIndex);
     }
 
@@ -380,6 +381,70 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
                 anchorScreen.z,
                 groupCenter + (layoutProfile.MoveBackwardPromptTextOffsetPixels * drawScale),
                 layoutProfile.MoveBackwardPromptText,
+                (layoutProfile.MoveBackwardPromptFontSizePixels * drawScale),
+                layoutProfile.MoveBackwardPromptTextColor
+            );
+        }
+    }
+
+    // Same look as the Move Backward Prompt; only its place, width, circle and text differ.
+    private void DrawEmergencyCartsPrompt(
+        Camera cam,
+        Vector3 renderAnchorWorld,
+        PlayerWorldHUDState state)
+    {
+        if (state == null ||
+            !state.CanCallEmergencyCarts ||
+            !layoutProfile.ShowEmergencyCartsPrompt)
+        {
+            return;
+        }
+
+        Vector3 anchorScreen =
+            cam.WorldToScreenPoint(
+                renderAnchorWorld
+            );
+
+        Vector2 groupCenter =
+            new Vector2(
+                anchorScreen.x,
+                anchorScreen.y
+            ) +
+            (layoutProfile.EmergencyCartsPromptOffsetPixels * drawScale);
+
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            HudShapes.DrawRoundedScreenRectangle(
+                cam,
+                anchorScreen.z,
+                groupCenter,
+                (layoutProfile.EmergencyCartsPromptBackgroundSizePixels * drawScale),
+                (layoutProfile.MoveBackwardPromptCornerRadiusPixels * drawScale),
+                layoutProfile.MoveBackwardPromptBackgroundColor
+            );
+        }
+
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            DrawPromptCircle(
+                cam,
+                anchorScreen.z,
+                groupCenter + (layoutProfile.EmergencyCartsPromptCircleOffsetPixels * drawScale),
+                (layoutProfile.MoveBackwardPromptCircleRadiusPixels * drawScale),
+                layoutProfile.EmergencyCartsPromptCircleColor
+            );
+        }
+
+        using (Draw.Command(cam, drawPass))
+        {
+            HudShapes.ApplyHudDrawState();
+            HudShapes.DrawCenteredScreenText(
+                cam,
+                anchorScreen.z,
+                groupCenter + (layoutProfile.EmergencyCartsPromptTextOffsetPixels * drawScale),
+                layoutProfile.EmergencyCartsPromptText,
                 (layoutProfile.MoveBackwardPromptFontSizePixels * drawScale),
                 layoutProfile.MoveBackwardPromptTextColor
             );

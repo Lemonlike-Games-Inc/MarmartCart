@@ -12,6 +12,7 @@ public enum PlayerWorldHUDStateChange
     Streak = 1 << 4,
     DriftPenalty = 1 << 5,
     MoveBackward = 1 << 6,
+    EmergencyCarts = 1 << 7,
 
     All =
         Hype |
@@ -20,7 +21,8 @@ public enum PlayerWorldHUDStateChange
         Load |
         Speed |
         Streak |
-        MoveBackward
+        MoveBackward |
+        EmergencyCarts
 }
 
 /// <summary>What paid a player Hype. The HUD names it in the Hype reward pop.</summary>
@@ -328,6 +330,30 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
         OnStateChanged?.Invoke(
             playerIndex,
             PlayerWorldHUDStateChange.MoveBackward
+        );
+    }
+
+    public void SetCanCallEmergencyCarts(
+        int playerIndex,
+        bool canCall)
+    {
+        if (!TryGetStateIndex(playerIndex, out int index))
+        {
+            return;
+        }
+
+        PlayerWorldHUDState state = playerStates[index];
+
+        if (state.CanCallEmergencyCarts == canCall)
+        {
+            return;
+        }
+
+        state.SetCanCallEmergencyCarts(canCall);
+
+        OnStateChanged?.Invoke(
+            playerIndex,
+            PlayerWorldHUDStateChange.EmergencyCarts
         );
     }
 

@@ -153,6 +153,10 @@ public sealed class ActionBarCardView : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float emptyAlpha = 0.3f;
 
+    [Tooltip("Alpha of the whole card while it is locked: it holds something that cannot be used right now.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float lockedAlpha = 0.4f;
+
     private ActionBarCardTimings timings;
     private ActionBarCardMotion motion;
     private ActionBarCardMotion displayMotion;
@@ -294,6 +298,18 @@ public sealed class ActionBarCardView : MonoBehaviour
 
         // A one-shot motion finishes first, then hands over to this motion.
         if (oneShotLeft < 0f) SetMotion(displayMotion, displayRim);
+    }
+
+    /// <summary>
+    /// Greys the card out: off cooldown, but not usable right now. Call it after
+    /// Display, which always shows the card at full strength.
+    /// </summary>
+    public void SetLocked(bool locked)
+    {
+        if (!locked) return;
+
+        if (canvasGroup != null) canvasGroup.alpha = lockedAlpha;
+        if (icon != null) icon.color = chargingIconColor;
     }
 
     /// <summary>
