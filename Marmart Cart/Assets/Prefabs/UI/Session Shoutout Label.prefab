@@ -98,6 +98,12 @@ MonoBehaviour:
         rid: -2
       defaultParameter: 
       disabled: 0
+    - modifier:
+        rid: 4743193193057353812
+      source:
+        rid: -2
+      defaultParameter: 
+      disabled: 0
   stylePresets:
     items: []
   useGlobalStylePreset: 1
@@ -107,6 +113,51 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 4743193193057353812
+      type: {class: RevealModifier, ns: LightSide, asm: LightSide.UniText}
+      data:
+        modifierNodeId:
+          high: 5452630858377004215
+          low: 4654143558885675686
+        provider:
+          rid: 4743193193057353813
+        handlerName: 
+        front:
+          value: 100
+          unit: 1
+        unit: 0
+        collapse: 0
+        reserveFor: 
+        clock: 1
+        perRange: 0
+    - rid: 4743193193057353813
+      type: {class: InlineRevealHandlerProvider, ns: LightSide, asm: LightSide.UniText}
+      data:
+        entries:
+          items:
+          - name: 
+            handler:
+              rid: 4743193193057353814
+            hideHandler:
+              rid: 4743193193057353815
+    - rid: 4743193193057353814
+      type: {class: PopRevealHandler, ns: LightSide, asm: LightSide.UniText}
+      data:
+        duration: 0.26
+        overshoot: 3.5
+        pivot: {x: 0.5, y: 0.25}
+    - rid: 4743193193057353815
+      type: {class: FadeRevealHandler, ns: LightSide, asm: LightSide.UniText}
+      data:
+        duration: 0
+        easing:
+          kind: 0
+          type: 1
+          controls: {x: 0, y: 0, z: 0, w: 0}
+          keys: []
+          authoredControls: {x: 0, y: 0, z: 0, w: 0}
+          authoredKeys: []
+        startOpacity: 0
     - rid: 6266108407671160917
       type: {class: BoldModifier, ns: LightSide, asm: LightSide.UniText}
       data:

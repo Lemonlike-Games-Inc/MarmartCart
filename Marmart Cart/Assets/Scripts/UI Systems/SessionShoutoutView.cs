@@ -10,6 +10,11 @@ using UnityEngine.Events;
 /// Presentation only: MatchFlowDirector raises the phase change; this view
 /// shows one label per player for a moment. A session type with an empty
 /// text has no shoutout. The label look lives in the label prefab.
+///
+/// Entry animation: the letters pop in one after another. This view only
+/// moves the front of the label's UniText Reveal style from 0 to 100%; how
+/// one letter pops (length, overshoot) is that style's Pop effect, on the
+/// label prefab. A label without a Reveal style just appears.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SessionShoutoutView : MonoBehaviour
@@ -37,15 +42,12 @@ public sealed class SessionShoutoutView : MonoBehaviour
     [SerializeField] private string tutorialZoneLootText = "FLASH SALE!";
 
     [Header("Timing")]
-    [Tooltip("Seconds the text stays on screen.")]
+    [Tooltip("Seconds the text stays on screen, counted from the moment it starts to pop in.")]
     [Min(0.1f)]
-    [SerializeField] private float showSeconds = 1.2f;
-    [Tooltip("The text starts this much bigger and settles to its normal size.")]
-    [Min(1f)]
-    [SerializeField] private float popScale = 1.35f;
-    [Tooltip("Seconds the settle takes.")]
-    [Min(0.01f)]
-    [SerializeField] private float popSeconds = 0.18f;
+    [SerializeField] private float showSeconds = 2f;
+    [Tooltip("Seconds for the letters to pop in one after another, first to last. 0 = all letters pop together. How one letter pops is the Reveal style on the label prefab.")]
+    [Min(0f)]
+    [SerializeField] private float letterCascadeSeconds = 0.22f;
 
     [Header("Hooks")]
     [Tooltip("Raised once per shoutout, for a sound.")]
@@ -54,9 +56,12 @@ public sealed class SessionShoutoutView : MonoBehaviour
     [SerializeField] private bool logShoutouts = true;
 
     private readonly UniText[] labels = new UniText[MaxViews];
+    private readonly RevealModifier[] reveals = new RevealModifier[MaxViews];
     private string currentText;
     private bool visible;
+    private bool cascading;
     private float shownAtTime;
+    private int shownAtFrame;
 
     #region Unity
 
@@ -111,7 +116,12 @@ public sealed class SessionShoutoutView : MonoBehaviour
             return;
         }
 
-        if (elapsed <= popSeconds + Time.unscaledDeltaTime) ApplyScale(ScaleAt(elapsed));
+        // The text must be drawn once at front 0 first, or the first letters appear without their pop.
+        if (!cascading || Time.frameCount <= shownAtFrame + 1) return;
+
+        float front = letterCascadeSeconds > 0f ? Mathf.Clamp01(elapsed / letterCascadeSeconds) : 1f;
+        SetRevealFront(front * 100f);
+        if (front >= 1f) cascading = false;
     }
 
     #endregion
@@ -152,28 +162,25 @@ public sealed class SessionShoutoutView : MonoBehaviour
         currentText = text;
         visible = true;
         shownAtTime = Time.unscaledTime;
+        shownAtFrame = Time.frameCount;
+        cascading = true;
 
         Refresh();
-        ApplyScale(ScaleAt(0f));
+        SetRevealFront(0f);
 
         if (logShoutouts) Debug.Log($"[UI] Session shoutout: {text}", this);
 
         onShoutout?.Invoke();
     }
 
-    private float ScaleAt(float elapsed)
+    // How much of the text is revealed, 0 to 100. Letters the front passes play the label's Pop effect.
+    private void SetRevealFront(float percent)
     {
-        float t = Mathf.Clamp01(elapsed / popSeconds);
-        return Mathf.Lerp(popScale, 1f, 1f - (1f - t) * (1f - t));
-    }
-
-    private void ApplyScale(float scale)
-    {
-        Vector3 localScale = new Vector3(scale, scale, 1f);
+        UnitValue front = UnitValue.Percent(percent);
 
         for (int i = 0; i < MaxViews; i++)
         {
-            if (labels[i] != null) labels[i].transform.localScale = localScale;
+            if (reveals[i] != null) reveals[i].Front = front;
         }
     }
 
@@ -205,6 +212,7 @@ public sealed class SessionShoutoutView : MonoBehaviour
         UniText label = Instantiate(labelPrefab, layer, false);
         label.name = $"P{slot + 1} Session Shoutout";
         labels[slot] = label;
+        reveals[slot] = label.GetModifier<RevealModifier>();
         return label;
     }
 
