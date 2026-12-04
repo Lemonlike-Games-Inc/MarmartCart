@@ -24,6 +24,36 @@ MonoBehaviour:
     zone: 0
     checkoutStations: 0
   - label: end c4
+    type: 5
+    duration: 5
+    telegraphDuration: 0
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 20
+    batchSize: 1
+    zone: 1
+    checkoutStations: -1
+  - label: end c4
+    type: 2
+    duration: 10
+    telegraphDuration: 1
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 30
+    batchSize: 1
+    zone: 0
+    checkoutStations: -1
+  - label: end c4
+    type: 5
+    duration: 99
+    telegraphDuration: 5
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 10
+    batchSize: 1
+    zone: 1
+    checkoutStations: -1
+  - label: end c4
     type: 4
     duration: 1
     telegraphDuration: 5
