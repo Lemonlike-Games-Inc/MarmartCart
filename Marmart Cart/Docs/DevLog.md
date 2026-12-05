@@ -3,6 +3,46 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-05 00:47 (UTC-8): Demo final prep 2: Emergency Cart Delivery, double-point final Round, Block Hype, SFX; laptop set-up
+- Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 80
+- Summary: The last features and the sound pass for the booth build, and the move to Liang's laptop. This entry was written on the laptop from the git history; the build sessions ran on the desktop, so nothing below was run or seen by this session.
+- Changed (branch `cl_VGX_demoTest`):
+  - Emergency Cart Delivery (14eae0ca, 53c13cc6): a player with fewer than 3 follower carts presses X (keyboard H) and 5 empty carts drop in front of them. 60 s cooldown, 20 s at Round start, counted only while the match plays. Blocked in a checkout and outside the match; not in the tutorial scenes. New `EmergencyCall` input action, `CartControlScript.OnEmergencyCallPressed`, and `EmergencyCartDeliverySystem` with `EmergencyCartWorldHUDAdapter` on an `Emergency Cart Delivery` object in `Gameplay Scene 2P` and `4P`. Action bar: a black Emergency card with its own icon; the bar now always shows in the gameplay scenes. Cart HUD: "X for Emergency Carts" above "B to Reverse".
+  - Icons (53c13cc6): new art for the Powerup, Ability Sample and Policy icons; icon slots 15% bigger (the compact Policy banner stays at 32).
+  - Main Menu (14eae0ca): "PRESS A FOR 2 PLAYERS / PRESS B FOR 4 PLAYERS". Tutorial scenes: test timer off; 4P Debug Start Section back to 0.
+  - Final Round (bca37818): worth 2 Match Points (`MatchSession.FinalRoundPoints`). Each view shows "DOUBLE POINTS!" and the Match Points so far under the Round title; texts on `RoundResultTextProfile`. The live leaderboard is hidden for the whole post-game (`MatchViewportOverlayRenderer`, Show Leaderboard In Results).
+  - Block Hype reward (c8417918): new `CartBlockHypeReward` on `Leading Cart Base` pays 50 Hype and a "BLOCK!" pop when a rival crashes into this player's chain or leading cart, from `OnCausedCrash`.
+  - Build settings (11405b65): the old `Gameplay Scene Tutorial 2P` and `4P` are disabled in the build list. Company name `Lemonlike Games`, product name `Marmart Carts`.
+  - Mercer (merge of `Mercer-lighting` 1ef4f921, 096314c4): his MarmartFX lighting scripts (`MarmartFXStoreLighting` replaces `MarmartFXLightMood`) and his scene work in `Gameplay Scene 2P`, `VGX Tutorial 2P` and `VGX Tutorial 4P`.
+  - SFX, Liang's own pass (ed79f2f5, 0c1e3b38):
+    - New `Docs/sfx-edit-map.md`: where each sound is set. Its values are from before the pass below.
+    - `SFXManager.asset`: new `ActionBar_Equip`, `Card_Reveal`, `Cart_Speedup`; a new clip for `CollectGroceryItem`; volumes retuned (`CrashWalls` 0.5, `CheckoutOpen` 0.5, `CheckoutSingle` 0.01; the checkout beep on `CheckoutStation_Base` 1 to 0.2).
+    - Music: `BackgroundMusic` now starts at pre-game, not at match start; new `DrumLoop` plays in post-game (`GameTimeManager`, `MusicManager.asset`).
+    - `GroceryLootPickup` plays `CollectGroceryItem` on collect, through a new `sfxManager` field set on `GroceryLoot_Empty`.
+    - `Cart Feedback` prefab: speedup start and stop play and stop `Cart_Speedup`; Cola boost adds `CokeBubbling`. Their placeholder calls are gone.
+    - `Chain of Carts Base`, `PlayerItemSfxRelay`: collected plays `CollectPowerup`; equipped, swapped and Ability ready play `ActionBar_Equip`; swap failed is silent.
+    - Gameplay scenes: the Ability pick's card flip and highlight, and the Policy reveal's card flip, play `Card_Reveal`.
+    - `Leading Cart Base`, wall hit sound: Min Impact Speed 1 to 0.01.
+    - `GameplayDebugger`: the teleport keys moved from 1-4 to U, I, O, P; `Gameplay Scene 2P` got debug respawn point objects. `MatchFlowProfile_ShortForTest` is shorter.
+  - Laptop (this session): Unity CLI 1.3.0 installed with `winget install Unity.CLI`. It reaches the open Editor (port 7800, Pipeline package 1.0.0); Console and compile status reads work without sign-in. The install changed no project file.
+  - Speedup sound fix (this session, 00:53; Liang tested it in the Editor): `SfxManager.StopSFX(name)` stops the whole shared SFX source, so each speedup stop cut every other sound playing. The `Cart Feedback` prefab now has two child objects, `Speedup Audio` and `Cola Boost Audio`, each a looping 2D AudioSource with the speedup clip (volume 1, Play On Awake off). The speedup and Cola boost events call their Play and Stop in place of `PlaySFX` / `StopSFX("Cart_Speedup")`. The `Cart_Speedup` entry in `SFXManager.asset` is no longer used. Made with a one-off Editor script through the CLI.
+- Why:
+  - Booth demo on 2026-12-05.
+  - Losing every cart is the game's worst dead state (GDD 5.7); Emergency Cart Delivery lets that player play again.
+  - No leaderboard in post-game so the score reveal is a surprise.
+  - The commits do not record the reasons for the double-point final Round or the Block reward.
+- Decisions:
+  - Emergency Cart Delivery is its own action on its own button, not an Ability and not automatic. This settles the question open since 2026-11-15.
+  - Tied winners of the final Round all get the 2 Match Points.
+  - A mutual crash (both players crash into each other within 0.1 s) pays no Block Hype. Hype that does not fit in the meter is lost.
+- Open questions:
+  - `Gameplay Scene 4P`: the Round 1 slot still holds `MatchFlowProfile_ShortForTest`; Rounds 2 and 3 use the 2P Round 2 and 3 profiles.
+  - `Listen For Return To Menu` (`GameplayDebugger`) is still on in both gameplay scenes.
+  - A Cola end still calls `StopSFX("CokeBubbling")`, from the Cola relay in each scene and from `Cart Feedback`, so it still cuts every other sound playing at that moment. `CokeBubbling` also plays twice at a Cola start, for the same reason.
+  - `GroceryLootPickup` calls `sfxManager.PlaySFX` with no null check. The live loot prefabs get the reference from `GroceryLoot_Empty`; the three unused `Prototype Debugs` prefabs do not have it.
+  - `CLAUDE.md` is behind the code: the milestone section, the build scene list, "no comeback system" and the bindings.
+  - Laptop: the CLI is not signed in (`unity auth login`) and Unity's skill for Claude Code is not installed. A Pipeline package update is offered; the project stays on 1.0.0.
+
 ## 2026-12-04 04:54 (UTC-7): Demo final prep: readability and fixes for the booth build
 - Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 80
 - Summary: Two days of small fixes and readability work on the booth build, one item at a time. Liang tested each in the Editor before its commit. Nothing was run in a built player.
