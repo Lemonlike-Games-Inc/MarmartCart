@@ -160,6 +160,8 @@ public class GameTimeManager : MonoBehaviour
             if (preGameRoutine != null) StopCoroutine(preGameRoutine);
             preGameRoutine = StartCoroutine(AutoBeginMatchAfterDelay());
         }
+        musicManager?.StopMusic();
+        musicManager?.PlayMusic("BackgroundMusic");
     }
 
     private IEnumerator AutoBeginMatchAfterDelay()
@@ -240,7 +242,7 @@ public class GameTimeManager : MonoBehaviour
             return;
         }
 
-        musicManager?.PlayMusic("BackgroundMusic");
+        
 
         OnMatchStarted?.Invoke();
     }
@@ -257,6 +259,7 @@ public class GameTimeManager : MonoBehaviour
         sessionState = GameSessionState.PostGame;
 
         musicManager?.StopMusic();
+        musicManager?.PlayMusic("DrumLoop");
 
         SetWorldPaused(pauseWorldDuringPostGame);
 

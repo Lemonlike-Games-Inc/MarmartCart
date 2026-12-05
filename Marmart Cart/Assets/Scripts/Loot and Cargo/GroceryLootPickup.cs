@@ -35,7 +35,7 @@ public class GroceryLootPickup : MonoBehaviour
     public bool IsCollected => collected;
 
     public event Action<GroceryLootPickup, CargoCapacityController> OnCollected;
-
+    [SerializeField] private SfxManager sfxManager;
     public void Initialize(GroceryLootDefinition definition)
     {
         lootDefinition = definition;
@@ -133,6 +133,7 @@ public class GroceryLootPickup : MonoBehaviour
         collected = true;
         collectionArmed = false;
         CancelInvoke(nameof(SelfClean));
+        sfxManager.PlaySFX("CollectGroceryItem");
 
         if (pickupCollider != null) pickupCollider.enabled = false;
 

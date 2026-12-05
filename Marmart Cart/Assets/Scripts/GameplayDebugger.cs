@@ -130,19 +130,19 @@ public sealed class GameplayDebugger : MonoBehaviour
 
         if (!listenForPlayerTeleport) return;
 
-        if (keyboard.digit1Key.wasPressedThisFrame)
+        if (keyboard.uKey.wasPressedThisFrame)
         {
             TeleportAndRecoverPlayer(1);
         }
-        else if (keyboard.digit2Key.wasPressedThisFrame)
+        else if (keyboard.iKey.wasPressedThisFrame)
         {
             TeleportAndRecoverPlayer(2);
         }
-        else if (keyboard.digit3Key.wasPressedThisFrame)
+        else if (keyboard.oKey.wasPressedThisFrame)
         {
             TeleportAndRecoverPlayer(3);
         }
-        else if (keyboard.digit4Key.wasPressedThisFrame)
+        else if (keyboard.pKey.wasPressedThisFrame)
         {
             TeleportAndRecoverPlayer(4);
         }

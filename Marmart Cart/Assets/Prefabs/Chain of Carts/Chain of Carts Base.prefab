@@ -63,6 +63,7 @@ MonoBehaviour:
   recoveryHingeRestoreSpeed: 5
   moveBackwardController: {fileID: 7301706362411791999}
   physicalJointProbe: {fileID: 8147838864649264086}
+  makeWholeChainVulnerable: 1
   vulnerableFollowerCount: 999
   vulnerabilitySessionActive: 0
   currentVulnerableFollowerCount: 0
@@ -495,12 +496,24 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CheckoutSingle
+          m_StringArgument: CollectPowerup
           m_BoolArgument: 0
         m_CallState: 2
   onItemEquipped:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: ActionBar_Equip
+          m_BoolArgument: 0
+        m_CallState: 2
   onSwapped:
     m_PersistentCalls:
       m_Calls:
@@ -513,24 +526,12 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CheckoutSingle
+          m_StringArgument: ActionBar_Equip
           m_BoolArgument: 0
         m_CallState: 2
   onSwapFailed:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
-        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
-        m_MethodName: PlaySFX
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: CheckoutComplete
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onAbilityReady:
     m_PersistentCalls:
       m_Calls:
@@ -543,7 +544,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CheckoutSingle
+          m_StringArgument: ActionBar_Equip
           m_BoolArgument: 0
         m_CallState: 2
   logHooks: 0

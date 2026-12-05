@@ -25579,6 +25579,7 @@ MonoBehaviour:
   viewPlayerCount: 2
   drawingEnabled: 1
   resultsMode: 0
+  showLeaderboardInResults: 0
 --- !u!1001 &1102587847
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -136574,7 +136575,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CollectPowerup
+          m_StringArgument: Card_Reveal
           m_BoolArgument: 0
         m_CallState: 2
   revealOncePerFlip: 0
@@ -136590,7 +136591,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CollectPowerup
+          m_StringArgument: Card_Reveal
           m_BoolArgument: 0
         m_CallState: 2
   onPicked:
@@ -142773,7 +142774,19 @@ MonoBehaviour:
       m_Calls: []
   onCardRevealed:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 11400000, guid: 8fd27797f1f8cee4a8ba78b38ba9e656, type: 2}
+        m_TargetAssemblyTypeName: SfxManager, Assembly-CSharp
+        m_MethodName: PlaySFX
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Card_Reveal
+          m_BoolArgument: 0
+        m_CallState: 2
   onCollapseStarted:
     m_PersistentCalls:
       m_Calls: []
