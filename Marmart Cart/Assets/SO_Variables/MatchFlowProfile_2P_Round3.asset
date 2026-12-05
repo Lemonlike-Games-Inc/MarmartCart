@@ -15,7 +15,7 @@ MonoBehaviour:
   sessions:
   - label: Game Start
     type: 0
-    duration: 3
+    duration: 1
     telegraphDuration: 0
     freePlayDuration: 0
     closingDuration: 0
@@ -27,8 +27,8 @@ MonoBehaviour:
     type: 5
     duration: 12
     telegraphDuration: 0
-    freePlayDuration: 3
-    closingDuration: 5
+    freePlayDuration: 0
+    closingDuration: 3
     resourceBudget: 12
     batchSize: 2
     zone: 0
@@ -38,7 +38,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 24
     batchSize: 12
     zone: 0
@@ -48,7 +48,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 16
     batchSize: 4
     zone: 0
@@ -57,8 +57,8 @@ MonoBehaviour:
     type: 2
     duration: 30
     telegraphDuration: 5
-    freePlayDuration: 10
-    closingDuration: 5
+    freePlayDuration: 7
+    closingDuration: 3
     resourceBudget: 40
     batchSize: 10
     zone: 1
@@ -68,7 +68,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 20
     batchSize: 4
     zone: 1
@@ -78,7 +78,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 30
     batchSize: 15
     zone: 2
@@ -88,7 +88,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 30
     batchSize: 15
     zone: 3
@@ -98,7 +98,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 24
     batchSize: 4
     zone: 3
@@ -108,7 +108,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 36
     batchSize: 12
     zone: 0
@@ -118,7 +118,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 16
     batchSize: 4
     zone: 0
@@ -128,7 +128,7 @@ MonoBehaviour:
     duration: 15
     telegraphDuration: 5
     freePlayDuration: 0
-    closingDuration: 5
+    closingDuration: 3
     resourceBudget: 45
     batchSize: 15
     zone: 1
@@ -145,7 +145,7 @@ MonoBehaviour:
     checkoutStations: -1
   - label: end
     type: 4
-    duration: 2
+    duration: 1
     telegraphDuration: 5
     freePlayDuration: 0
     closingDuration: 3

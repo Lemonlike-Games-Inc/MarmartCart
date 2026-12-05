@@ -447,6 +447,14 @@ public sealed class PlayerSessionGuideSystem : MonoBehaviour
         MatchFlowSession session = cachedProfile.Sessions[sessionIndex];
         if (!IsMajorSession(session)) return false;
 
+        // A Checkout + Restock that opens no station is a plain cart drop:
+        // nothing opens, so there is no "checkouts opening" reminder.
+        if (session.type == MatchFlowSessionType.CheckoutRestock &&
+            session.checkoutStations == CheckoutStationMask.None)
+        {
+            return false;
+        }
+
         return ApplyGuideState(
             session,
             PlayerSessionGuideIndicationPhase.Active,

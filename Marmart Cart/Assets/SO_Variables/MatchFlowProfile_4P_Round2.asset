@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8621e3863411024cb130f9889c0e112, type: 3}
+  m_Name: MatchFlowProfile_4P_Round2
+  m_EditorClassIdentifier: Assembly-CSharp::MatchFlowProfile
+  sessions:
+  - label: Game Start
+    type: 0
+    duration: 1
+    telegraphDuration: 0
+    freePlayDuration: 0
+    closingDuration: 0
+    resourceBudget: 0
+    batchSize: 0
+    zone: 0
+    checkoutStations: 0
+  - label: Cart drop
+    type: 5
+    duration: 10
+    telegraphDuration: 0
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 24
+    batchSize: 4
+    zone: 0
+    checkoutStations: 0
+  - label: loot 1 (Zone B)
+    type: 2
+    duration: 15
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 54
+    batchSize: 18
+    zone: 1
+    checkoutStations: 0
+  - label: checkout 1 + restock
+    type: 5
+    duration: 15
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 21
+    batchSize: 5
+    zone: 1
+    checkoutStations: -1
+  - label: loot 2 (Zone C)
+    type: 2
+    duration: 15
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 63
+    batchSize: 21
+    zone: 2
+    checkoutStations: 0
+  - label: checkout 2 + restock
+    type: 5
+    duration: 15
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 24
+    batchSize: 6
+    zone: 2
+    checkoutStations: -1
+  - label: loot 3 (Zone D)
+    type: 2
+    duration: 15
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 72
+    batchSize: 24
+    zone: 3
+    checkoutStations: 0
+  - label: final checkout
+    type: 5
+    duration: 18
+    telegraphDuration: 4
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 0
+    batchSize: 1
+    zone: 3
+    checkoutStations: -1
+  - label: end
+    type: 4
+    duration: 1
+    telegraphDuration: 5
+    freePlayDuration: 0
+    closingDuration: 3
+    resourceBudget: 0
+    batchSize: 1
+    zone: 1
+    checkoutStations: -1

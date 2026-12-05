@@ -9,7 +9,8 @@ using UnityEngine.Events;
 ///
 /// Presentation only: MatchFlowDirector raises the phase change; this view
 /// shows one label per player for a moment. A session type with an empty
-/// text has no shoutout. The label look lives in the label prefab.
+/// text has no shoutout, and neither has a checkout session that opens no
+/// station (the opening cart drop). The label look lives in the label prefab.
 ///
 /// Entry animation: the letters pop in one after another. This view only
 /// moves the front of the label's UniText Reveal style from 0 to 100%; how
@@ -132,10 +133,20 @@ public sealed class SessionShoutoutView : MonoBehaviour
     {
         if (session == null || phase != MatchFlowSessionPhase.Active) return;
 
+        // A checkout session that opens no station is a plain cart drop: nothing opens, nothing to shout.
+        if (OpensNoStation(session)) return;
+
         string text = TextFor(session.type);
         if (string.IsNullOrEmpty(text)) return;
 
         Show(text);
+    }
+
+    private static bool OpensNoStation(MatchFlowSession session)
+    {
+        return (session.type == MatchFlowSessionType.CheckoutWindow ||
+                session.type == MatchFlowSessionType.CheckoutRestock) &&
+               session.checkoutStations == CheckoutStationMask.None;
     }
 
     private string TextFor(MatchFlowSessionType type)
