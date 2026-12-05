@@ -69,7 +69,21 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
             m_SpeedBlur.Setup(m_SpeedBlurMaterial, sb, hf);
             renderer.EnqueuePass(m_SpeedBlur);
         }
-        if (drawOverlay && m_Overlay != null) renderer.EnqueuePass(m_Overlay);
+        EnqueueStylePass(renderer, ref renderingData);
+
+        // The overlay normally draws after post-processing. While this camera's view is dark (the game's
+        // Blackout, PlayerViewDarkness) it draws before it instead: the darkness layer comes right after
+        // HudShapes.HudPass, so it then covers the overlay (loot bubbles, outlines, trails) like the rest
+        // of the world. Enqueued after the style pass, so the style filters still do not touch it.
+        if (drawOverlay && m_Overlay != null)
+        {
+            m_Overlay.renderPassEvent = IsViewDark(cam) ? HudShapes.HudPass : RenderPassEvent.AfterRenderingPostProcessing;
+            renderer.EnqueuePass(m_Overlay);
+        }
+    }
+
+    void EnqueueStylePass(ScriptableRenderer renderer, ref RenderingData renderingData)
+    {
         if (m_Material == null) return;
         if (!renderingData.cameraData.postProcessEnabled) return;
 
@@ -79,6 +93,11 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
         m_Pass.Setup(m_Material, settings);
         m_Pass.SetExclude(m_MaskMaterial, excludeLayers);
         renderer.EnqueuePass(m_Pass);
+    }
+
+    static bool IsViewDark(Camera cam)
+    {
+        return HudShapes.TryGetViewPlayer(cam, out int playerIndex) && PlayerViewDarkness.StrengthFor(playerIndex) > 0f;
     }
 
     protected override void Dispose(bool disposing)
@@ -263,6 +282,7 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
 
     /// Draws renderers whose shader has a LightMode=MarmartFXOverlay pass on top of the final
     /// post-processed image, depth-tested (and stencil-tested) against the scene.
+    /// AddRenderPasses moves it before post-processing while the camera's view is dark.
     class OverlayPass : ScriptableRenderPass
     {
         static readonly ShaderTagId s_Tag = new ShaderTagId("MarmartFXOverlay");
