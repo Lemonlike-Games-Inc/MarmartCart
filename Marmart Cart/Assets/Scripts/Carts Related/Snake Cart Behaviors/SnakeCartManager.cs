@@ -4,6 +4,22 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
+/// Why a player's owned follower carts changed. Presentation (VFX, audio) reads
+/// it from SnakeCartManager.LastFollowerChangeCause inside OnOwnedFollowersChanged.
+/// </summary>
+public enum FollowerChangeCause
+{
+    /// <summary>Normal play: a cart was collected, or carts were lost to a crash or a cut.</summary>
+    Gameplay,
+
+    /// <summary>A checkout removed and banked the cart.</summary>
+    Checkout,
+
+    /// <summary>A debug or tutorial reset dropped the carts. Not a player event.</summary>
+    Reset
+}
+
+/// <summary>
 /// Owns the player's cart chain, distance-path following, cart creation/removal,
 /// stall vulnerability, owned-follower topology, and MoveBackward handoff.
 /// </summary>
@@ -170,6 +186,16 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
     /// front-to-tail order remain unchanged.
     /// </summary>
     public event System.Action OnOwnedFollowersChanged;
+
+    /// <summary>
+    /// The cause of the change OnOwnedFollowersChanged was last raised for.
+    /// Listeners read it inside their handler to tell a crash from a checkout
+    /// or a reset.
+    /// </summary>
+    public FollowerChangeCause LastFollowerChangeCause { get; private set; }
+
+    // True only while DetachAllFollowersForReset runs.
+    private bool detachingForReset;
 
     #endregion
 
@@ -1273,6 +1299,25 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
     }
 
     /// <summary>
+    /// DetachAllFollowers for a debug or tutorial reset. The carts become loose
+    /// in the same way, but the change is reported as FollowerChangeCause.Reset
+    /// so presentation does not play its cart-loss feedback.
+    /// </summary>
+    public int DetachAllFollowersForReset()
+    {
+        detachingForReset = true;
+
+        try
+        {
+            return DetachAllFollowers();
+        }
+        finally
+        {
+            detachingForReset = false;
+        }
+    }
+
+    /// <summary>
     /// Cuts the defender's chain starting AT the vulnerable follower that was hit.
     /// The hit vulnerable cart, every active cart behind it, and every pending
     /// cart behind the active tail become loose. A cart collected during the
@@ -1711,8 +1756,9 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         }
     }
 
-    private void NotifyOwnedFollowersChanged()
+    private void NotifyOwnedFollowersChanged(FollowerChangeCause cause = FollowerChangeCause.Gameplay)
     {
+        LastFollowerChangeCause = detachingForReset ? FollowerChangeCause.Reset : cause;
         OnOwnedFollowersChanged?.Invoke();
     }
 
@@ -1789,7 +1835,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
         if (cart != null) Destroy(cart);
 
-        NotifyOwnedFollowersChanged();
+        NotifyOwnedFollowersChanged(FollowerChangeCause.Checkout);
 
         if (pendingFollowers.Count > 0 &&
             (moveBackwardController == null || !moveBackwardController.IsMovingBackward))
@@ -1818,7 +1864,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         }
 
         followerScaleDirty = true;
-        NotifyOwnedFollowersChanged();
+        NotifyOwnedFollowersChanged(FollowerChangeCause.Checkout);
 
         if (moveBackwardController != null && moveBackwardController.IsMovingBackward)
         {

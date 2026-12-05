@@ -233,7 +233,8 @@ public sealed class GameplayDebugger : MonoBehaviour
         }
 
         // The followers stay where they are as loose carts, with their cargo.
-        int cartsLeftBehind = snake.DetachAllFollowers();
+        // Reported as a reset, so the cart-loss VFX does not play.
+        int cartsLeftBehind = snake.DetachAllFollowersForReset();
 
         Rigidbody[] leaderBodies =
             leader.GetComponentsInChildren<Rigidbody>(true);

@@ -58,6 +58,7 @@ MonoBehaviour:
     maxProductSize: 0.9
     minProductSize: 0.06
     itemScale: 1
+    convexColliders: 1
     paintHighlight: 0
     paintWidth: 5
     paintBlotch: 0.6
@@ -140,125 +141,36 @@ MonoBehaviour:
     enabled: 1
     flickeringLamps: 1
     seed: 7
-    mainLightScale: 0.02
-    ambientScale: 0.1
-    storeDarkness: 0.85
-    ambientProbe: 0
-    reflections: 0
-    fog: 0
-    lightSoftness: 1
-    lampBrightness: 2.5
-    lampsAsMask: 1
-    disableOtherLights: 1
-    keepLightsNamed: OutlineHighlight
-    specialLightGain: 1
     darkLevel: 0.18
     maskGain: 2
     maskTint: 0.55
-    lightMaskStrength: 0
-    lightMaskScale: 6
-    lightMaskSpeed: 0.05
-    groundLayer: 6
-    followMatchFlow: 1
-    offLevel: 0
-    unzonedLevel: 0.03
-    warningLevel: 0.6
-    warningBlinkRate: 1.5
-    fadeOnSpeed: 3
-    fadeOffSpeed: 1.2
-    startupFlicker: 0.6
+    lightSoftness: 1
+    fog: 0
+    areaLightRoots:
+    - Center Zone Lights
+    - Fresh Zone Lights
+    - Cold Storage Lights
+    - Fun and Fizz Lights
+    - HomeEssentials Lights
+    - OutlineHighlight
+    areaTint: 0.6
+    centerColor: {r: 1, g: 0.97, b: 0.9, a: 1}
+    zoneAColor: {r: 1, g: 0.85, b: 0.6, a: 1}
+    zoneBColor: {r: 0.6, g: 0.82, b: 1, a: 1}
+    zoneCColor: {r: 1, g: 0.78, b: 0.55, a: 1}
+    zoneDColor: {r: 1, g: 0.6, b: 0.85, a: 1}
     arenaPadding: 4
+    previewFirstSession: 1
+    previewFadeSpeed: 2
+    specialLightGain: 1
+    flickerLampCount: 4
+    flickerLampIntensity: 1.5
+    flickerLampRange: 7
+    flickerLampHeight: 5
+    flickerLampSpacing: 12
+    flickerLampColor: {r: 0.9, g: 0.95, b: 1, a: 1}
     flickerInterval: {x: 2, y: 9}
     flickerDuration: {x: 0.15, y: 1.1}
-    tubeHeight: 5.95
-    spotHeight: 7.22
-    spotRadius: 10.36
-    spotBrightness: {x: 2.82, y: 3.33}
-    spotSoftness: 1
-    spotIrregularity: 0
-    spotPatternScale: 4
-    spotDrift: 2
-    spotFlickerChance: 0.681
-    spotsUseZoneColor: 1
-    zones:
-    - key: Cold Storage
-      color: {r: 0.55, g: 0.78, b: 1, a: 1}
-      brightness: 1.25
-      brightnessJitter: 0.35
-      deadChance: 0.05
-      flickerChance: 0.12
-      buzzChance: 0.45
-      pulse: 0
-      pulseSpeed: 1
-      spotCount: 3
-      spotColors:
-      - {r: 0.6, g: 0.9, b: 1, a: 1}
-      - {r: 0.85, g: 0.97, b: 1, a: 1}
-    - key: Fresh
-      color: {r: 1, g: 0.76, b: 0.48, a: 1}
-      brightness: 1.15
-      brightnessJitter: 0.3
-      deadChance: 0.02
-      flickerChance: 0.05
-      buzzChance: 0.1
-      pulse: 0
-      pulseSpeed: 1
-      spotCount: 3
-      spotColors:
-      - {r: 1, g: 0.85, b: 0.55, a: 1}
-      - {r: 0.85, g: 1, b: 0.6, a: 1}
-    - key: Fun and Fizz
-      color: {r: 1, g: 0.62, b: 0.9, a: 1}
-      brightness: 1
-      brightnessJitter: 0.6
-      deadChance: 0.05
-      flickerChance: 0.3
-      buzzChance: 0.2
-      pulse: 0.35
-      pulseSpeed: 1.6
-      spotCount: 4
-      spotColors:
-      - {r: 1, g: 0.4, b: 0.75, a: 1}
-      - {r: 0.45, g: 0.85, b: 1, a: 1}
-      - {r: 1, g: 0.9, b: 0.3, a: 1}
-    - key: HomeEssentials
-      color: {r: 1, g: 0.82, b: 0.62, a: 1}
-      brightness: 0.6
-      brightnessJitter: 0.7
-      deadChance: 0.22
-      flickerChance: 0.3
-      buzzChance: 0.3
-      pulse: 0
-      pulseSpeed: 1
-      spotCount: 2
-      spotColors:
-      - {r: 1, g: 0.75, b: 0.45, a: 1}
-    - key: Center
-      color: {r: 0.97, g: 0.98, b: 1, a: 1}
-      brightness: 1.4
-      brightnessJitter: 0.25
-      deadChance: 0
-      flickerChance: 0.05
-      buzzChance: 0.1
-      pulse: 0.1
-      pulseSpeed: 0.6
-      spotCount: 0
-      spotColors:
-      - {r: 1, g: 0.97, b: 0.9, a: 1}
-      - {r: 1, g: 0.9, b: 0.7, a: 1}
-    fallback:
-      key: 
-      color: {r: 0.9, g: 0.95, b: 1, a: 1}
-      brightness: 0.8
-      brightnessJitter: 0.5
-      deadChance: 0.08
-      flickerChance: 0.15
-      buzzChance: 0.25
-      pulse: 0
-      pulseSpeed: 1
-      spotCount: 0
-      spotColors:
-      - {r: 1, g: 1, b: 1, a: 1}
   juice:
     collisionFx: 1
     collisionMinSpeed: 4
@@ -273,6 +185,7 @@ MonoBehaviour:
     lossFlashStrength: 0.5
     lossFlashTime: 0.4
     lossBlur: 0.2
+    checkoutShake: 0.9
     shakeMaxOffset: 0.7
     shakeMaxAngle: 2.5
     shakeFrequency: 22

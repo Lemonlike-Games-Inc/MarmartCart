@@ -354,6 +354,11 @@ public class MarmartFXVFXSettings : ScriptableObject
         [Tooltip("掉车瞬间的径向模糊冲击强度。")]
         [Range(0, 0.5f)] public float lossBlur = 0.2f;
 
+        [Header("结账 (Checkout)")]
+        [Tooltip("结账时每结掉一辆车的镜头震动强度（0-1，0 = 关）。被撞掉车是 1。只有震动，没有闪色和爆点。\n" +
+                 "Camera shake for each cart banked at checkout (0 = off). A crash loss is 1. Shake only: no flash, no bursts.")]
+        [Range(0, 1)] public float checkoutShake = 0.8f;
+
         [Header("镜头震动")]
         [Tooltip("最大位移（米）。")]
         public float shakeMaxOffset = 1.8f;

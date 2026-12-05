@@ -283,7 +283,7 @@ public sealed class TutorialCourse : MonoBehaviour
         if (refillGroceries) EmptyCourseCarts();
 
         RememberOwnedCarts();
-        chain.DetachAllFollowers();
+        chain.DetachAllFollowersForReset();
 
         TeleportLeadingCart(spot);
 
@@ -350,7 +350,7 @@ public sealed class TutorialCourse : MonoBehaviour
         RefreshHud();
 
         RememberOwnedCarts();
-        chain.DetachAllFollowers();
+        chain.DetachAllFollowersForReset();
         TeleportLeadingCart(spot);
 
         if (cartRowRoutine != null) StopCoroutine(cartRowRoutine);

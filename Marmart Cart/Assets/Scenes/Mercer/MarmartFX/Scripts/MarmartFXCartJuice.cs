@@ -358,7 +358,18 @@ public class MarmartFXCartJuice : MonoBehaviour
         int now = p.snake.GetOwnedFollowerCount();
         int lost = p.lastFollowers - now;
         p.lastFollowers = now;
-        if (lost <= 0 || !S.lossFx || p.leader == null) return;
+        if (lost <= 0 || p.leader == null) return;
+
+        // SnakeCartManager says why the carts left. Only a real loss (crash or cut) gets the
+        // full effect: a debug/tutorial reset gets nothing, a checkout gets a lighter shake only.
+        var cause = p.snake.LastFollowerChangeCause;
+        if (cause == FollowerChangeCause.Reset) return;
+        if (cause == FollowerChangeCause.Checkout)
+        {
+            p.trauma = Mathf.Max(p.trauma, S.checkoutShake);
+            return;
+        }
+        if (!S.lossFx) return;
 
         // Which carts fell off: in the last snapshot but no longer in the body.
         var body = p.snake.GetSnakeBody();
