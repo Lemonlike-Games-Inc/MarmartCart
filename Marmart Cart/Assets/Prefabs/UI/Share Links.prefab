@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2552978361897313423
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 260297867454878870}
+  - component: {fileID: 6255394517304551393}
+  m_Layer: 0
+  m_Name: Share Links
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &260297867454878870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2552978361897313423}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -147.46622, y: 302.71225, z: 204.21207}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6255394517304551393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2552978361897313423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd9f4ddd9bfa2cc439eed0165c255aac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roundController: {fileID: 0}
+  viewportCanvas: {fileID: 0}
+  captionPrefab: {fileID: 1091274326107055509, guid: a8da3ee2d714eee4da534feb3bb5ff57, type: 3}
+  logo: {fileID: 21300000, guid: 9b3a4773a4e97fc42921a65c64d342c6, type: 3}
+  links:
+  - code: {fileID: 21300000, guid: 5b4a376cfb4150844a016796b91c8b96, type: 3}
+    caption: DISCORD
+  - code: {fileID: 21300000, guid: 8ef18f5173a0c7942b6e9970fadbacd6, type: 3}
+    caption: INSTAGRAM
+  - code: {fileID: 21300000, guid: e796435d80a21d3488c9a048a9116a88, type: 3}
+    caption: SURVEY
+  showOnRoundResults: 0
+  anchor: 1
+  offset: {x: 0, y: 24}
+  scale: 1
+  codeWidth: 150
+  logoHeight: 170
+  captionHeight: 30
+  spacing: 16
+  padding: 16
+  panelColor: {r: 0.11, g: 0.17, b: 0.29, a: 0.9}
+  panelSprite: {fileID: 0}
