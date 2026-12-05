@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 /// Gameplay-scene debug shortcuts.
 ///
 /// Keyboard only:
-/// - 1..4 : teleport/recover that player to the assigned debug point.
+/// - U / I / O / P : safe reset of Player 1 / 2 / 3 / 4. The leading cart goes
+///   back to that player's debug point; its followers stay behind as loose carts.
 /// Restart Round (scene reload) is F2 in MetaRoundController.
 ///
 /// Controller only:
@@ -37,13 +38,14 @@ public sealed class GameplayDebugger : MonoBehaviour
     [SerializeField] private PlayerInputManager playerInputManager;
 
     [Header("Teleport Targets")]
+    [Tooltip("The leading cart is put at this point's position and rotation (its forward is the cart's forward).")]
     [SerializeField] private Transform p1TeleportPoint;
     [SerializeField] private Transform p2TeleportPoint;
     [SerializeField] private Transform p3TeleportPoint;
     [SerializeField] private Transform p4TeleportPoint;
 
     [Header("Teleport Recovery")]
-    [Tooltip("Zero every Rigidbody under the player's runtime root after teleport.")]
+    [Tooltip("Zero the velocity of the leading cart's Rigidbody before and after the teleport.")]
     [SerializeField] private bool clearRigidBodyVelocity = true;
 
     [Tooltip("Reset all LeadingCartBehaviour wheel speeds after teleport.")]
@@ -67,8 +69,8 @@ public sealed class GameplayDebugger : MonoBehaviour
     [SerializeField] private bool clearStallState = true;
 
     [Tooltip(
-        "After moving a cart chain, rebuild its path history from the teleported chain pose " +
-        "so followers do not chase the pre-teleport world-space trail."
+        "Restart the chain's hinge probe and path history at the new spot, so carts " +
+        "collected afterwards line up behind the cart and not along the old trail."
     )]
     [SerializeField] private bool rebuildChainPath = true;
 
@@ -152,6 +154,12 @@ public sealed class GameplayDebugger : MonoBehaviour
 
     #region Teleport / Recovery
 
+    /// <summary>
+    /// Safe reset: the leading cart is put at its debug point as if it had just
+    /// spawned there, with no followers, no speed, a fresh path and its normal
+    /// controls. The followers become loose carts where they are, the same as a
+    /// Tutorial restart.
+    /// </summary>
     private void TeleportAndRecoverPlayer(int playerIndex)
     {
         ResolveReferences();
@@ -190,25 +198,55 @@ public sealed class GameplayDebugger : MonoBehaviour
             return;
         }
 
+        SnakeCartManager snake =
+            playerRoot.GetComponentInChildren<SnakeCartManager>(true);
+
+        Transform leader = GetLeadingCart(snake);
+
+        if (leader == null)
+        {
+            Debug.LogWarning(
+                $"[GameplayDebugger] P{playerIndex} has no leading cart yet.",
+                playerRoot
+            );
+            return;
+        }
+
+        // A reverse owns the cart for a short time and moves it along its own
+        // path. Do not fight it.
+        if (snake.IsMovingBackward())
+        {
+            Debug.LogWarning(
+                $"[GameplayDebugger] P{playerIndex} is moving backward. Press the key again when it stops.",
+                playerRoot
+            );
+            return;
+        }
+
         CartControlScript control =
             playerInputManager.GetBoundCartControl(playerIndex);
 
         if (control == null)
         {
             control =
-                playerRoot.GetComponentInChildren<CartControlScript>(true);
+                leader.GetComponentInChildren<CartControlScript>(true);
         }
 
-        SnakeCartManager snake =
-            playerRoot.GetComponentInChildren<SnakeCartManager>(true);
+        // The followers stay where they are as loose carts, with their cargo.
+        int cartsLeftBehind = snake.DetachAllFollowers();
 
-        // Clear active physical motion before changing the hierarchy pose.
+        Rigidbody[] leaderBodies =
+            leader.GetComponentsInChildren<Rigidbody>(true);
+
         if (clearRigidBodyVelocity)
         {
-            ClearRigidbodies(playerRoot);
+            ClearVelocity(leaderBodies);
         }
 
-        playerRoot.transform.SetPositionAndRotation(
+        // The leading cart itself, never the Chain of Carts root: the cart
+        // drives away from that root, so moving the root does not put the
+        // cart on the point.
+        leader.SetPositionAndRotation(
             target.position,
             target.rotation
         );
@@ -217,7 +255,7 @@ public sealed class GameplayDebugger : MonoBehaviour
 
         if (clearRigidBodyVelocity)
         {
-            ClearRigidbodies(playerRoot);
+            ClearVelocity(leaderBodies);
         }
 
         if (control != null)
@@ -235,7 +273,7 @@ public sealed class GameplayDebugger : MonoBehaviour
         if (restoreWheelMovement)
         {
             LeadingCartBehaviour[] wheels =
-                playerRoot.GetComponentsInChildren<LeadingCartBehaviour>(true);
+                leader.GetComponentsInChildren<LeadingCartBehaviour>(true);
 
             for (int i = 0; i < wheels.Length; i++)
             {
@@ -249,7 +287,7 @@ public sealed class GameplayDebugger : MonoBehaviour
         if (clearStallState)
         {
             LeadingCartStallController[] stalls =
-                playerRoot.GetComponentsInChildren<LeadingCartStallController>(true);
+                leader.GetComponentsInChildren<LeadingCartStallController>(true);
 
             for (int i = 0; i < stalls.Length; i++)
             {
@@ -264,28 +302,62 @@ public sealed class GameplayDebugger : MonoBehaviour
             }
         }
 
-        if (rebuildChainPath &&
-            snake != null &&
-            snake.GetSnakeBody() != null &&
-            snake.GetSnakeBody().Count >= 2)
+        if (rebuildChainPath)
         {
-            if (!snake.CompleteMoveBackwardRecovery())
-            {
-                Debug.LogWarning(
-                    $"[GameplayDebugger] P{playerIndex} teleported, but chain path recovery failed.",
-                    snake
-                );
-            }
+            RestartChainPath(snake, playerIndex);
         }
-
-        Physics.SyncTransforms();
 
         lastTeleportedPlayer = playerIndex;
 
         Debug.Log(
-            $"[GameplayDebugger] Teleported and recovered Player {playerIndex}.",
+            $"[GameplayDebugger] Player {playerIndex} reset to '{target.name}' at {target.position}. " +
+            $"Carts left behind as loose carts: {cartsLeftBehind}.",
             playerRoot
         );
+    }
+
+    // SnakeCartManager spawns the leading cart at runtime as the first cart of the chain.
+    private static Transform GetLeadingCart(SnakeCartManager snake)
+    {
+        if (snake == null) return null;
+
+        List<GameObject> body = snake.GetSnakeBody();
+
+        return body != null && body.Count > 0 && body[0] != null
+            ? body[0].transform
+            : null;
+    }
+
+    // The hinge probe and the path it records are separate objects left at the
+    // old spot. These are the same two calls SnakeCartManager makes when it
+    // spawns the leading cart, so the chain starts again from the new pose.
+    private static void RestartChainPath(SnakeCartManager snake, int playerIndex)
+    {
+        PhysicalChainJointProbe probe = snake.GetComponent<PhysicalChainJointProbe>();
+        SnakePathHistory history = snake.GetComponent<SnakePathHistory>();
+
+        if (probe == null || history == null || probe.LeaderRearHitch == null)
+        {
+            Debug.LogWarning(
+                $"[GameplayDebugger] P{playerIndex} reset, but its chain path could not be restarted " +
+                "(probe, path history or RearHitch missing).",
+                snake
+            );
+            return;
+        }
+
+        probe.Initialize(probe.LeaderRearHitch);
+
+        if (probe.ProbeTransform == null)
+        {
+            Debug.LogWarning(
+                $"[GameplayDebugger] P{playerIndex} reset, but the hinge probe was not rebuilt.",
+                snake
+            );
+            return;
+        }
+
+        history.Initialize(probe.ProbeTransform);
     }
 
     private void RecoverCartControl(CartControlScript control)
@@ -325,17 +397,12 @@ public sealed class GameplayDebugger : MonoBehaviour
         }
     }
 
-    private static void ClearRigidbodies(GameObject root)
+    private static void ClearVelocity(Rigidbody[] bodies)
     {
-        if (root == null) return;
-
-        Rigidbody[] bodies =
-            root.GetComponentsInChildren<Rigidbody>(true);
-
         for (int i = 0; i < bodies.Length; i++)
         {
             Rigidbody body = bodies[i];
-            if (body == null) continue;
+            if (body == null || body.isKinematic) continue;
 
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
