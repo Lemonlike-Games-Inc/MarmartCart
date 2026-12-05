@@ -1,34 +1,59 @@
-=== Play started 2026-12-05 12:19:30 AM ===
+=== Play started 2026-12-05 3:19:43 AM ===
 [0.00] PlayerFX start: settings=True additive=True highlight=True
-[0.00] PlayerFX scan: 2 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[0.00] ShelfSpill hooked 37 new cart rigidbodies (relays seen 45)
-[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
-[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.00, width:1.00, height:1.00)
-[0.00] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[0.00] PlayerFX scan: 2 SnakeCartManager | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True
+[0.00] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
 [0.00] CartJuice P2: camera Camera P2 rect=(x:0.50, y:0.00, width:0.50, height:1.00)
-[0.00] StoreLighting: 'HomeEssentials Lights' -> ZoneC
-[0.00] StoreLighting: 'Fun and Fizz Lights' -> ZoneD
-[0.00] StoreLighting: 'Cold Storage Lights' -> ZoneB
-[0.00] StoreLighting: 'Fresh Zone Lights' -> ZoneA
-[0.00] StoreLighting: 'Center Zone Lights' -> Center
-[0.00] StoreLighting: area lights=97 other lights off=100 special=0 flicker lamps=4
-[0.00] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=-1 running=False preview=True [True,False,False,False,False]
-[0.00] Warning: Ran out of Graphics Ring Buffer space. Consider using the -gfx-ring-buffer-size command line option to increase the size.
-[0.00] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=0 running=True preview=True [True,False,False,False,False]
-[3.10] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=1 running=True preview=False [True,False,False,False,False]
-[4.20] Warning: Setting linear velocity of a kinematic body is not supported.
-[4.20] Warning: Setting angular velocity of a kinematic body is not supported.
-[4.20] P2 followers changed → 1 (gained 1)
-[4.38] PlayerFX scan: 2 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True
-[7.22] Cart hit 'Collider' layer=Obstacles(9) speed=11.0 shelfLayer=True
-[7.22] ShelfSpill products of 'OpenFridgeShelf02_Meat02': 2 (Food objects)
-[7.22] ShelfSpill 'Collider' unit h=6.22 cartH=2.00 → front
-[7.22] Cart hit 'Collider' layer=Obstacles(9) speed=11.0 shelfLayer=True
-[7.38] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
-[7.38] ShelfSpill products of 'GeneralShelf01_Goods01 (3)': 4 (Food objects)
-[7.38] ShelfSpill 'Collider' unit h=6.11 cartH=2.02 → front
-[7.38] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
-[7.50] Cart hit 'Collider' layer=Obstacles(9) speed=5.1 shelfLayer=True
-[7.84] Cart hit 'Collider' layer=Obstacles(9) speed=1.0 shelfLayer=True
-[13.24] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=2 running=True preview=False [True,False,False,False,False]
-[31.45] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=3 running=True preview=False [True,False,False,False,False]
+[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
+[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.00, width:0.50, height:1.00)
+[0.00] StoreLighting: no area lights, no flicker lamps
+[0.00] StoreLighting: area lights=0 other lights off=100 special=0 flicker lamps=0
+[22.83] Log: 1 URP assets included in build
+- PC_RPAsset - Assets/Settings/PC_RPAsset.asset
+	 - PC_Renderer - Assets/Settings/PC_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
+	 - FX_Renderer - Assets/Scenes/Mercer/MarmartFX/Settings/FX_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
+
+[22.83] Warning: Assets\ImportedAssests\AllIn1VfxToolkit\Scripts\AllIn1VfxComponent.cs(20,22): warning CS0414: The field 'AllIn1VfxComponent.matAssigned' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Protoprototype\PTCollectible.cs(9,21): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(63,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelFinalGrip' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\AI Shoppers\DinoBehaviour.cs(27,36): warning CS0414: The field 'DinoBehaviour.moveDistance' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\DinoIndictor.cs(6,35): warning CS0414: The field 'DinoIndictor.isForPlayer1' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Player Action Bar\PlayerActionBarView.cs(130,52): warning CS0414: The field 'PlayerActionBarView.previewEmergency' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Snake Cart Behaviors\SnakePathHistory.cs(102,35): warning CS0414: The field 'SnakePathHistory.acceptedMovementThisTick' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Chained Carts\ChainedCartBehaviour.cs(9,18): warning CS0414: The field 'ChainedCartBehaviour.isGrounded' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Snake Cart Behaviors\SnakeCartManager.cs(168,35): warning CS0414: The field 'SnakeCartManager.pendingFollowersDockedToTail' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\PowerupsSystem\Ice Cube Scripts\IceVisualFadeController.cs(37,35): warning CS0414: The field 'IceVisualFadeController.materialResolved' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Player Action Bar\PlayerActionBarView.cs(121,43): warning CS0414: The field 'PlayerActionBarView.previewState' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\PlayerSessionGuideSystem.cs(71,35): warning CS0414: The field 'PlayerSessionGuideSystem.monitorRunning' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(61,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelBaseGrip' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Player Action Bar\PlayerActionBarView.cs(125,36): warning CS0414: The field 'PlayerActionBarView.previewChargeProgress' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(60,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelLateralVelocity' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\PlayerSessionGuideRenderer.cs(35,35): warning CS0414: The field 'PlayerSessionGuideRenderer.lastRaindropWasVisible' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Chained Carts\MarkerManager.cs(22,28): warning CS0414: The field 'MarkerManager.cartMaxSpeed' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\LeaderboardUIs\LeaderboardEntryUI.cs(32,36): warning CS0414: The field 'LeaderboardEntryUI.minFillPx' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\PlayerSessionGuideRenderer.cs(34,35): warning CS0414: The field 'PlayerSessionGuideRenderer.lastArrowWasVisible' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Player Action Bar\PlayerActionBarView.cs(128,36): warning CS0414: The field 'PlayerActionBarView.previewSecondsLeft' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Ability Pick\AbilityPickView.cs(101,43): warning CS0414: The field 'AbilityPickView.previewState' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Ability Pick\AbilityPickView.cs(115,34): warning CS0414: The field 'AbilityPickView.previewHighlight' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Collectibles\GroceryItemBehavior.cs(7,35): warning CS0414: The field 'GroceryItemBehavior.isExpensiveItem' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Game Process and Spawners\RandomGroundSpawnArea.cs(69,35): warning CS0414: The field 'RandomGroundSpawnArea.lastCandidateWasValid' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(62,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelDriftMultiplier' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Collectibles\ItemGenerationManager.cs(53,36): warning CS0414: The field 'ItemGenerationManager.yOffset' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(64,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelForce' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\WheelSuspensionScript.cs(29,28): warning CS0414: The field 'WheelSuspensionScript.reverseSpeedCap' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\UI Systems\Player Action Bar\PlayerActionBarView.cs(122,48): warning CS0414: The field 'PlayerActionBarView.previewAbilityTier' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\BalancingCartPickupEntry\MatchBalanceManager.cs(13,35): warning CS0414: The field 'MatchBalanceManager.verboseLogging' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Carts Related\Leading Cart Movement Scripts\CartDriftDebugVisualizer.cs(53,35): warning CS0414: The field 'CartDriftDebugVisualizer.showWheelGripText' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\LeaderboardUIs\DynamicLeaderboardUI.cs(19,34): warning CS0414: The field 'DynamicLeaderboardUI.maxScore' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Tutorial\NewForSummit\TutorialSceneManager.cs(73,35): warning CS0414: The field 'TutorialSceneManager.skipTriggered' is assigned but its value is never used
+[22.83] Warning: Assets\Scripts\Tutorial\CheckoutTask.cs(6,34): warning CS0414: The field 'CheckoutTask.playerIndex' is assigned but its value is never used
+[0.00] Assert: 'Shapes.ShapesImportState' is missing the class attribute 'ExtensionOfNativeClass'!
+[0.00] Warning: Script attached to '!ftraceLightmaps' in scene 'Assets/Scenes/Liang/Full Indie Summit 2026/VGX Tutorial 2P.unity' is missing or no valid script is attached.
+[0.00] Warning: Script attached to '!ftraceLightmaps' in scene 'Assets/Scenes/Liang/Full Indie Summit 2026/VGX Tutorial 4P.unity' is missing or no valid script is attached.
+[0.00] Warning: Script attached to '!ftraceLightmaps' in scene 'Assets/Scenes/Liang/Full Indie Summit 2026/Gameplay Scene 2P.unity' is missing or no valid script is attached.
+[0.00] Warning: Script attached to '!ftraceLightmaps' in scene 'Assets/Scenes/Liang/Full Indie Summit 2026/Gameplay Scene 4P.unity' is missing or no valid script is attached.
+[0.00] Assert: 'Shapes.ShapesImportState' is missing the class attribute 'ExtensionOfNativeClass'!
+[0.00] Warning: Shader warning in 'Vefects/SH_Vefects_VFX_URP_Trail_Distortion': pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them at URP/VFX/Shaders/SH_Vefects_VFX_URP_Trail_Distortion.shader(513) (on d3d11)
+
+Compiling Subshader: 0, Pass: Forward, Fragment program with <no keywords>
+Platform defines: SHADER_API_DESKTOP UNITY_ENABLE_DETAIL_NORMALMAP UNITY_ENABLE_REFLECTION_BUFFERS UNITY_LIGHTMAP_FULL_HDR UNITY_LIGHT_PROBE_PROXY_VOLUME UNITY_PBS_USE_BRDF1 UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH UNITY_SPECCUBE_BLENDING UNITY_SPECCUBE_BOX_PROJECTION UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS
+Disabled keywords: DEBUG_DISPLAY DIRLIGHTMAP_COMBINED DOTS_INSTANCING_ON DYNAMICLIGHTMAP_ON FOG_EXP FOG_EXP2 FOG_LINEAR INSTANCING_ON LIGHTMAP_ON LOD_FADE_CROSSFADE SHADER_API_GLES30 SHADER_API_GLES31 SHADER_API_GLES32 UNITY_ASTC_NORMALMAP_ENCODING UNITY_COLORSPACE_GAMMA UNITY_FRAMEBUFFER_FETCH_AVAILABLE UNITY_HARDWARE_TIER1 UNITY_HARDWARE_TIER2 UNITY_HARDWARE_TIER3 UNITY_LIGHTMAP_DLDR_ENCODING UNITY_LIGHTMAP_RGBM_ENCODING UNITY_METAL_SHADOWS_USE_POINT_FILTERING UNITY_NO_DXT5nm UNITY_NO_SCREENSPACE_SHADOWS UNITY_PBS_USE_BRDF2 UNITY_PBS_USE_BRDF3 UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION UNITY_UNIFIED_SHADER_PRECISION_MODEL UNITY_VIRTUAL_TEXTURING _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3 _GBUFFER_NORMALS_OCT _SCREEN_SPACE_OCCLUSION _WRITE_RENDERING_LAYERS
