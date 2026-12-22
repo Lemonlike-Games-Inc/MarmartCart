@@ -8,12 +8,14 @@ Shader "MarmartFX/VFX/Additive"
         _Softness ("Edge Softness", Range(0.01, 1)) = 0.5
         _RingWidth ("Ring Width", Range(0.01, 0.5)) = 0.12
         _MainTex ("Texture (optional)", 2D) = "white" {}
+        // One = glow (default). OneMinusSrcAlpha = solid: keeps its colour on a bright floor.
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Destination Blend", Float) = 1
     }
 
     SubShader
     {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+10" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
-        Blend SrcAlpha One
+        Blend SrcAlpha [_DstBlend]
         ZWrite Off
         Cull Off
 

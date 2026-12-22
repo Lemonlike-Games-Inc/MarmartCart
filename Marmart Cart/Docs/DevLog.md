@@ -3,6 +3,33 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-22 16:36 (UTC-7): Post-VGX prototype: Hype refills, faster reverse, drift burst, and a cleanup of Mercer's cart FX
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort high (low for the drift burst tuning and FX work)
+- Summary: Crashing into a rival or losing carts to one now pays Hype back, reverse is quicker, and drifting far enough gives a speed burst with three levels. Mercer's Speed Up and drift effects were fixed, tied to the burst levels and trimmed. Liang tested every step in the Editor.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`):
+  - Revenge refill (8592df6e): a player who crashes into a rival and loses carts gets Hype back, 30% for 1 cart up to 50% for 5 or more. `CartRevengeHypeReward`, numbers and toggle on `HypeProfile`.
+  - Chain-cut refill (350c2674): the same refill, once, for a player whose chain a rival cuts. The cut carts now fly apart like in a crash.
+  - Faster reverse (1825a064): new `CartReverseProfile` with Liang's curve (8 m in 0.65 s), an early B press counts, and the reverse goes on after a cut.
+  - Drift burst (35a0a999): new `CartDriftBurst` on `Leading Cart Base`. Turning 55, 125 or 230 degrees in one drift reaches level 1, 2 or 3; letting go kicks the cart to 20, 22 or 24 m/s. Numbers, toggle and kick toggle on `CartMovementProfile`. New level and burst events on `LeadingCartFeedbackRelay` and `CartFeedbackEvents`.
+  - Mercer's cart FX (this commit), settings on `MarmartFX_VFX`:
+    - Speed Up zoom goes through `CameraManager.AddZoomOffset` (new `GetBaseOrthographicSize`), and the blur is drawn before the HUD.
+    - Drift sparks follow the burst level: white, then blue, orange, pink, with a pop at each level and a bigger one on release (Drift Pops toggle). The tyre lines are back to normal.
+    - Removed, all switched off or unused: cart highlight, "+1" pickup effect, shelf shake, paint outline, three trail styles. His debug log is off.
+- Why:
+  - A drift costs about half the speed, and the engine needed most of the burst to win it back. The kick makes the burst feel strong at a low top speed.
+  - The HUD slid and shrank during Speed Up because the camera was zoomed after the HUD had worked out its positions.
+  - Spark colours turned white because particle colours are 8-bit and were multiplied above 1.
+- Decisions:
+  - Drifting gives no Hype. Only a real button release gives the burst, and Speed Up replaces it and stays the fastest (25 m/s).
+  - Burst levels depend on turn angle, not time; time felt too slow. No launch without steering.
+  - Drift colours are the same for every player; Speed Up will use the player colour.
+- Open questions:
+  - The Speed Up look is postponed. Its trail sits behind the leading cart.
+  - The speed blur, hit flash and painted loot bubble shaders are only found by name, so a built game may leave them out. Not tested in a build.
+  - `MarmartFXPlayerHighlight`, `MarmartFXHighlightMask` and `MarmartFXPaintDrip` are now unused shaders.
+  - `Docs/Design/cart-feedback-hooks.md` does not list the new drift events yet.
+  - 4P and a built player are not recorded as tested.
+
 ## 2026-12-22 03:16 (UTC-7): Post-VGX prototype: whole-player ghost mode and a new crash effect
 - Model: Claude Opus 5.6 (`claude-opus-5-6`), effort high
 - Summary: Ghost mode now covers the whole player, and a crash throws the chain apart with a force that depends on the impact speed. Liang tested and tuned both in the Editor. The numbers were also checked with Editor physics simulations of the real prefabs.

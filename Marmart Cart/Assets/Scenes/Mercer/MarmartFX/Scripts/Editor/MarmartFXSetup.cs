@@ -140,10 +140,9 @@ public static class MarmartFXSetup
         var fx = go.GetComponent<MarmartFXPlayerFX>() ?? go.AddComponent<MarmartFXPlayerFX>();
         fx.settings = settings;
         fx.additiveShader = Shader.Find("MarmartFX/VFX/Additive");
-        fx.highlightShader = Shader.Find("MarmartFX/VFX/PlayerHighlight");
         EditorUtility.SetDirty(spill);
         EditorUtility.SetDirty(fx);
-        Debug.Log("[MarmartFX] 特效已加入 FX_TestScene：撞货架掉商品、加速轨迹、玩家高亮、吃车特效。");
+        Debug.Log("[MarmartFX] 特效已加入 FX_TestScene：撞货架掉商品、加速轨迹。");
         return go;
     }
 

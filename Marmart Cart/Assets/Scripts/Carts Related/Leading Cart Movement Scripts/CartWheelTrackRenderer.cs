@@ -67,27 +67,8 @@ public class CartWheelTrackRenderer : MonoBehaviour
     [SerializeField] private int lineCapVertices = 2;
     [SerializeField] private Gradient trailGradient;
 
-    [Header("Drift Burst Look (temporary, until the drift sparks show it)")]
-    [Tooltip("Line colour for each burst level, lowest first. Also used during the burst.")]
-    [ColorUsage(false, true)]
-    [SerializeField] private Color[] burstLevelColors =
-    {
-        new Color(0.1f, 0.6f, 2.4f),
-        new Color(2.6f, 0.8f, 0.05f),
-        new Color(1.5f, 0.15f, 2.6f)
-    };
-
-    [Tooltip("Line width once a level is reached, as a multiple of Line Width.")]
-    [Min(1f)]
-    [SerializeField] private float burstLevelWidthMultiplier = 1.6f;
-
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = false;
-
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
-    private CartDriftBurst driftBurst;
-    private MaterialPropertyBlock lineProperties;
 
     private float sampleTimer = 0f;
     private bool wasRenderingLastFrame = false;
@@ -96,9 +77,6 @@ public class CartWheelTrackRenderer : MonoBehaviour
     private void Awake()
     {
         EnsureDefaultGradient();
-
-        lineProperties = new MaterialPropertyBlock();
-        if (driftController != null) driftBurst = driftController.GetComponent<CartDriftBurst>();
     }
 
     private void OnValidate()
@@ -148,27 +126,6 @@ public class CartWheelTrackRenderer : MonoBehaviour
 
         PruneAllExpiredPoints();
         UpdateAllLineRenderers();
-        UpdateBurstLevelLook();
-    }
-
-    // Only the lines being drawn change; older ones keep the look they ended with.
-    private void UpdateBurstLevelLook()
-    {
-        if (driftBurst == null || burstLevelColors.Length == 0) return;
-
-        int level = driftBurst.IsBursting ? driftBurst.BurstLevel : driftBurst.Level;
-        if (level <= 0) return;
-
-        lineProperties.SetColor(BaseColorId, burstLevelColors[Mathf.Min(level, burstLevelColors.Length) - 1]);
-
-        for (int i = 0; i < wheelTracks.Length; i++)
-        {
-            TrailSegment segment = wheelTracks[i]?.activeSegment;
-            if (segment == null || segment.lineRenderer == null) continue;
-
-            segment.lineRenderer.SetPropertyBlock(lineProperties);
-            segment.lineRenderer.widthMultiplier = lineWidth * burstLevelWidthMultiplier;
-        }
     }
 
     private bool ShouldRenderNow()
@@ -179,7 +136,7 @@ public class CartWheelTrackRenderer : MonoBehaviour
                 return true;
 
             case RenderCondition.OnlyWhileDrifting:
-                return driftController != null && (driftController.IsDrifting || (driftBurst != null && driftBurst.IsBursting));
+                return driftController != null && driftController.IsDrifting;
 
             case RenderCondition.OnlyWhileNotDrifting:
                 return driftController == null || !driftController.IsDrifting;

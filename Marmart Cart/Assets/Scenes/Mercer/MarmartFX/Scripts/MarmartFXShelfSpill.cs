@@ -43,56 +43,9 @@ public class MarmartFXShelfSpill : MonoBehaviour
         m_Staging.gameObject.SetActive(false);
     }
 
-    Material m_PaintMat;
-    static readonly int[] ID_Paint = { Shader.PropertyToID("_Color0"), Shader.PropertyToID("_Color1"), Shader.PropertyToID("_Color2"), Shader.PropertyToID("_Color3"), Shader.PropertyToID("_Color4") };
-
-    Material PaintMaterial()
-    {
-        if (m_PaintMat == null)
-        {
-            var sh = Shader.Find("MarmartFX/VFX/PaintDrip");
-            if (sh == null) return null;
-            m_PaintMat = new Material(sh) { name = "MFX PaintDrip" };
-        }
-        var m = m_PaintMat;
-        m.SetFloat("_Width", S.paintWidth);
-        m.SetFloat("_Blotch", S.paintBlotch);
-        m.SetFloat("_PatchScale", S.paintPatchScale);
-        m.SetFloat("_DripLength", S.dripLength);
-        m.SetFloat("_DripDensity", S.dripDensity);
-        m.SetFloat("_DripSpeed", S.dripSpeed);
-        m.SetFloat("_BoilFps", S.paintBoilFps);
-        if (S.paintColors != null)
-            for (int i = 0; i < 5 && i < S.paintColors.Length; i++) m.SetColor(ID_Paint[i], S.paintColors[i]);
-        return m;
-    }
-
-    /// Visual-only child copies of every mesh in the item, drawn with the paint-drip outline.
-    void AddPaintHighlight(GameObject go)
-    {
-        var mat = PaintMaterial();
-        if (mat == null) return;
-        foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
-        {
-            if (mf.sharedMesh == null || mf.name == "MFX_Paint") continue;
-            var c = new GameObject("MFX_Paint");
-            c.layer = mf.gameObject.layer;
-            c.transform.SetParent(mf.transform, false);
-            c.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
-            var r = c.AddComponent<MeshRenderer>();
-            var mats = new Material[mf.sharedMesh.subMeshCount];
-            for (int i = 0; i < mats.Length; i++) mats[i] = mat;
-            r.sharedMaterials = mats;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
-        }
-    }
-
     void Update()
     {
         if (settings == null) return;
-        if (m_PaintMat != null) PaintMaterial(); // live-tweak from the control panel
-        foreach (var it in m_Alive) if (it != null) it.SetPaintVisible(S.paintHighlight);
         if (Time.unscaledTime >= m_NextHookScan)
         {
             m_NextHookScan = Time.unscaledTime + 1f;
@@ -164,8 +117,6 @@ public class MarmartFXShelfSpill : MonoBehaviour
         if (outDir.sqrMagnitude < 1e-4f) { outDir = cart.position - sb.center; outDir.y = 0f; }
         outDir = outDir.sqrMagnitude > 1e-4f ? outDir.normalized : Vector3.forward;
         if (logHits) Debug.Log($"[MarmartFX] Shelf hit '{shelf.name}' speed {speed:0.0} → {count} items", shelf);
-
-        if (S.shelfShake) ShakeShelf(shelf, outDir, speed > 0f ? k : 0f);
 
         if (S.hitBurst)
         {
@@ -333,7 +284,6 @@ public class MarmartFXShelfSpill : MonoBehaviour
         rb.angularVelocity = Random.insideUnitSphere * S.spinSpeed;
 
         var item = go.AddComponent<MarmartFXSpilledItem>();
-        AddPaintHighlight(go);
         box.hasModifiableContacts = true;
         MarmartFXOneWayContacts.Register(box);
         item.Init(finalScale, S.popInTime);
@@ -342,127 +292,6 @@ public class MarmartFXShelfSpill : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-
-    // ------------------------------------------------------------------
-    // Shelf shake. Shelves are static (often static-batched), so moving them does nothing visually and
-    // would touch the scene. Instead: hide the shelf's renderers, wobble a visual-only clone of its prefab
-    // in the same spot, then remove the clone and show the originals again.
-    // ------------------------------------------------------------------
-
-    readonly HashSet<Transform> m_Shaking = new HashSet<Transform>();
-
-    readonly Dictionary<Transform, float> m_LastShake = new Dictionary<Transform, float>();
-
-    void ShakeShelf(Transform shelf, Vector3 outDir, float strength)
-    {
-        if (shelf == null) return;
-        Transform root = shelf;
-        GameObject src = null;
-#if UNITY_EDITOR
-        var inst = UnityEditor.PrefabUtility.GetNearestPrefabInstanceRoot(shelf.gameObject);
-        if (inst != null)
-        {
-            src = UnityEditor.PrefabUtility.GetCorrespondingObjectFromSource(inst);
-            if (src != null) root = inst.transform;
-        }
-#endif
-        // Not a prefab instance (unpacked in the scene, or a build): shake a copy of the scene object itself.
-        if (src == null) { src = shelf.gameObject; root = shelf; }
-        // Never shake a whole section of the level (when the hit collider sits under a big parent).
-        var rr = root.GetComponentsInChildren<Renderer>();
-        if (rr.Length == 0 || rr.Length > 80) return;
-        Bounds rb = rr[0].bounds; foreach (var r0 in rr) rb.Encapsulate(r0.bounds);
-        if (Mathf.Max(rb.size.x, rb.size.z) > 25f) return;
-        if (m_Shaking.Contains(root)) return;
-        // One shake per unit for a while, however many contacts the cart makes.
-        if (m_LastShake.TryGetValue(root, out float last) && Time.time - last < S.shakeCooldown) return;
-        m_LastShake[root] = Time.time;
-
-        var clone = Instantiate(src, m_Staging, false);
-        clone.name = root.name + " (shake)";
-        StripToVisual(clone, false);
-
-        // Match each original renderer to its clone counterpart: same materials (keeps the F8 toy swap)
-        // and same lightmap, then hide the original.
-        var hidden = new List<Renderer>();
-        foreach (var r in root.GetComponentsInChildren<Renderer>())
-        {
-            if (!r.enabled) continue;
-            string path = RelativePath(root, r.transform);
-            var ct = path.Length == 0 ? clone.transform : clone.transform.Find(path);
-            var cr = ct != null ? ct.GetComponent<Renderer>() : null;
-            if (cr == null) continue;
-            cr.sharedMaterials = r.sharedMaterials;
-            cr.lightmapIndex = r.lightmapIndex;
-            cr.lightmapScaleOffset = r.lightmapScaleOffset;
-            cr.shadowCastingMode = r.shadowCastingMode;
-            r.enabled = false;
-            hidden.Add(r);
-        }
-        // Clone renderers with no original counterpart (removed in the scene via overrides) stay hidden.
-        foreach (var cr in clone.GetComponentsInChildren<Renderer>(true))
-        {
-            string path = RelativePath(clone.transform, cr.transform);
-            var ot = path.Length == 0 ? root : root.Find(path);
-            var or = ot != null ? ot.GetComponent<Renderer>() : null;
-            if (or == null || !hidden.Contains(or)) cr.enabled = false;
-        }
-        if (hidden.Count == 0) { Destroy(clone); MarmartFXDebugLog.Write($"ShelfShake '{root.name}': no matching renderers, skipped"); return; }
-        MarmartFXDebugLog.Write($"ShelfShake '{root.name}': {hidden.Count} renderers");
-
-        clone.transform.SetParent(m_Container, false);
-        clone.transform.SetPositionAndRotation(root.position, root.rotation);
-        clone.transform.localScale = root.lossyScale;
-        clone.SetActive(true);
-        m_Shaking.Add(root);
-        StartCoroutine(ShakeRoutine(root, clone.transform, hidden, outDir, Mathf.Lerp(0.5f, 1f, strength)));
-    }
-
-    System.Collections.IEnumerator ShakeRoutine(Transform root, Transform clone, List<Renderer> hidden, Vector3 outDir, float strength)
-    {
-        // Juicy hit reaction: a quick squash on impact, a little hop, then a springy wobble
-        // (squash & stretch + tilt away from the cart) that settles. The pivot is the unit's base.
-        Vector3 basePos = root.position;
-        Quaternion baseRot = root.rotation;
-        Vector3 baseScale = root.lossyScale;
-        Vector3 tiltAxis = Vector3.Cross(Vector3.up, -outDir); // tips away from the cart first
-        float T = Mathf.Max(0.05f, S.shakeTime);
-        float omega = S.shakeFrequency * Mathf.PI * 2f;
-        float damp = 4.6f / T;                        // ~1% left at the end
-        float hopT = Mathf.Min(T * 0.45f, 0.22f);
-        for (float t = 0f; t < T; t += Time.deltaTime)
-        {
-            if (clone == null) break;
-            float spring = Mathf.Exp(-damp * t);
-            float w = Mathf.Sin(omega * t) * spring * strength;            // wobble / tilt
-            float sq = -Mathf.Cos(omega * 1.3f * t) * spring * strength;   // starts squashed, then stretches
-            float hop = t < hopT ? Mathf.Sin(t / hopT * Mathf.PI) : 0f;
-            hop *= S.shakeHop * strength;
-            float sy = 1f + S.shakeSquash * sq;
-            float sxz = 1f - S.shakeSquash * 0.5f * sq;
-            clone.localScale = new Vector3(baseScale.x * sxz, baseScale.y * sy, baseScale.z * sxz);
-            clone.position = basePos - outDir * (S.shakeDistance * w) + Vector3.up * hop;
-            clone.rotation = Quaternion.AngleAxis(S.shakeAngle * w, tiltAxis) * baseRot;
-            yield return null;
-        }
-        if (clone != null) Destroy(clone.gameObject);
-        foreach (var r in hidden) if (r != null) r.enabled = true;
-        m_Shaking.Remove(root);
-    }
-
-    static string RelativePath(Transform root, Transform t)
-    {
-        if (t == root) return "";
-        string path = t.name;
-        for (var p = t.parent; p != null && p != root; p = p.parent) path = p.name + "/" + path;
-        return path;
-    }
-
-    void OnDisable()
-    {
-        StopAllCoroutines();
-        m_Shaking.Clear();
-    }
 
     /// Works out where a shelf is open. Lying freezers (low and wide) open upward; upright units open on
     /// the side of their thin axis where the products sit (or toward the cart for double-sided islands).
@@ -798,22 +627,6 @@ public class MarmartFXSpilledItem : MonoBehaviour
     Collider m_Self;
     Collider[] m_Ignored;
     float m_IgnoreUntil = -1f;
-
-    List<Renderer> m_Paint;
-    bool m_PaintVisible = true;
-
-    public void SetPaintVisible(bool on)
-    {
-        if (m_Paint == null)
-        {
-            m_Paint = new List<Renderer>();
-            foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.name == "MFX_Paint") m_Paint.Add(r);
-            m_PaintVisible = !on;
-        }
-        if (on == m_PaintVisible) return;
-        m_PaintVisible = on;
-        foreach (var r in m_Paint) if (r != null) r.enabled = on;
-    }
 
     public void IgnoreFor(Collider self, Collider[] others, float seconds)
     {

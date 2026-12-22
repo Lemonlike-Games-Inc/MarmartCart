@@ -336,6 +336,17 @@ public class CameraManager : MonoBehaviour
         }
     }
 
+    /// <summary>This player's camera size without any zoom offset. 0 for an unknown player or before a profile is active.</summary>
+    public float GetBaseOrthographicSize(int playerIndex)
+    {
+        if (activeProfile == null || playerIndex < 1 || playerIndex > MaxPlayers) return 0f;
+
+        return activeProfile.GetOrthographicSizeForCartCount(
+            configuredPlayerCount,
+            playerFollowerCartCounts[playerIndex - 1]
+        );
+    }
+
     private void ApplyPlayerLens(int playerIndex)
     {
         if (activeProfile == null) return;
@@ -343,13 +354,7 @@ public class CameraManager : MonoBehaviour
         CinemachineCamera camera = GetCinemachineCamera(playerIndex);
         if (camera == null) return;
 
-        int followerCartCount = playerFollowerCartCounts[playerIndex - 1];
-        float size = activeProfile.GetOrthographicSizeForCartCount(
-            configuredPlayerCount,
-            followerCartCount
-        );
-
-        size = Mathf.Max(MinOrthographicSize, size + GetZoomOffset(playerIndex));
+        float size = Mathf.Max(MinOrthographicSize, GetBaseOrthographicSize(playerIndex) + GetZoomOffset(playerIndex));
 
         camera.Lens.OrthographicSize = size;
         SetRuntimeOrthographicSize(playerIndex, size);

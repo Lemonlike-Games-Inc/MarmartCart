@@ -13,23 +13,21 @@ public class MarmartFXEffectsPanel : EditorWindow
     static readonly (string label, string path, string tip)[] Switches =
     {
         ("撞货架掉落",   "spill.enabled",            "撞到货架时掉出商品。"),
-        ("货架抖动",     "spill.shelfShake",         "被撞的货架抖一下。"),
         ("加速轨迹",     "trail.enabled",            "加速时车后的彩色轨迹。"),
-        ("玩家高亮",     "highlight.enabled",        "玩家车的手绘描边和发光。"),
-        ("吃到新车",     "eat.enabled",              "吃到新车时的爆点、冲击波和弹字。"),
         ("商品泡泡",     "bubble.enabled",           "地上商品泡泡的手绘滴颜料样式。"),
         ("车车相撞",     "juice.collisionFx",        "两车相撞的火花、冲击环和镜头震动。"),
         ("被撞掉车",     "juice.lossFx",             "身上的车被撞掉时的屏幕闪色和爆点。"),
         ("加速特效",     "juice.boostFx",            "加速时后轮的火花。"),
-        ("加速镜头",     "juice.boostCamera",        "加速时镜头 FOV 拉伸、径向模糊和轻微震动。"),
-        ("漂移火花",     "juice.driftSparks",        "漂移时后轮火花（按时长升级颜色）。"),
+        ("加速镜头",     "juice.boostCamera",        "加速时镜头拉远、径向模糊和轻微震动。"),
+        ("漂移火花",     "juice.driftSparks",        "漂移时后轮火花（按漂移爆发等级变色）。"),
+        ("漂移升级爆点", "juice.driftPops",          "漂移升级时的爆点，和松开时的星星爆发。"),
         ("超市灯光",     "lights.enabled",           "关店般的暗场景，区域指示灯跟着比赛流程把正在抢的区域照亮，并按区域上色。"),
         ("闪烁的灯",     "lights.flickeringLamps",   "几盏偶尔抖一下的暗灯。关掉后它们稳定常亮。"),
         ("Debug 日志",   "debugLog",                 "把运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，merge 前建议关掉）。"),
     };
 
-    static readonly string[] Tabs = { "撞货架掉落", "加速轨迹", "玩家高亮", "吃到新车", "商品泡泡", "超市灯光", "撞车·加速·漂移", "玩家颜色" };
-    static readonly string[] TabProps = { "spill", "trail", "highlight", "eat", "bubble", "lights", "juice", "playerColors" };
+    static readonly string[] Tabs = { "撞货架掉落", "加速轨迹", "商品泡泡", "超市灯光", "撞车·加速·漂移", "玩家颜色" };
+    static readonly string[] TabProps = { "spill", "trail", "bubble", "lights", "juice", "playerColors" };
 
     SerializedObject m_SO;
     int m_Tab;
@@ -131,7 +129,7 @@ public class MarmartFXEffectsPanel : EditorWindow
     void DrawTabs()
     {
         EditorGUILayout.LabelField("参数", EditorStyles.boldLabel);
-        m_Tab = GUILayout.SelectionGrid(m_Tab, Tabs, 4, GUILayout.Height(48));
+        m_Tab = GUILayout.SelectionGrid(Mathf.Min(m_Tab, Tabs.Length - 1), Tabs, 4, GUILayout.Height(48));
         EditorGUILayout.Space(4);
 
         var prop = m_SO.FindProperty(TabProps[m_Tab]);

@@ -2,8 +2,8 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// All gameplay-VFX settings for the MarmartFX test scene (shelf spill, boost trail, player highlight,
-/// "ate a new cart" effect). Stored as an asset so tweaks made in Play mode are kept.
+/// All gameplay-VFX settings for MarmartFX (shelf spill, boost trail, loot bubbles, store lighting,
+/// cart juice). Stored as an asset so tweaks made in Play mode are kept.
 /// Edited from Tools > MarmartFX > 特效面板.
 /// </summary>
 [CreateAssetMenu(menuName = "MarmartFX/VFX Settings", fileName = "MarmartFX_VFX")]
@@ -12,7 +12,7 @@ public class MarmartFXVFXSettings : ScriptableObject
     [Tooltip("把 MarmartFX 的运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，平时关掉）。")]
     public bool debugLog = false;
 
-    [Tooltip("玩家 1~4 的颜色（轨迹、高亮、吃车特效都用这个）。")]
+    [Tooltip("玩家 1~4 的颜色（轨迹、火花、撞车特效都用这个）。")]
     public Color[] playerColors =
     {
         new Color(0.20f, 0.62f, 1.00f, 1f), // P1 blue
@@ -23,8 +23,6 @@ public class MarmartFXVFXSettings : ScriptableObject
 
     public SpillSettings spill = new SpillSettings();
     public TrailSettings trail = new TrailSettings();
-    public HighlightSettings highlight = new HighlightSettings();
-    public EatSettings eat = new EatSettings();
     public BubbleSettings bubble = new BubbleSettings();
     public StoreLightSettings lights = new StoreLightSettings();
     public JuiceSettings juice = new JuiceSettings();
@@ -77,24 +75,6 @@ public class MarmartFXVFXSettings : ScriptableObject
         [Tooltip("比小车矮（高度 < 小车高度 × 这个倍数）的架子当作开口朝上：水果摊、矮冰柜、展示台，物品从正上方爆出。")]
         [Range(0f, 5f)] public float lowUnitCartRatio = 1.8f;
 
-        [Header("货架抖动 (Shelf Shake)")]
-        [Tooltip("被撞的货架晃一下（用一个临时的可动副本来晃，原货架不会被移动）。")]
-        public bool shelfShake = true;
-        [Tooltip("晃动位移（米）。")]
-        public float shakeDistance = 0.12f;
-        [Tooltip("前后倾斜角度（度）。")]
-        public float shakeAngle = 6f;
-        [Tooltip("晃动持续时间（秒）。")]
-        public float shakeTime = 0.6f;
-        [Tooltip("晃动频率（每秒来回次数）。")]
-        public float shakeFrequency = 7f;
-        [Tooltip("挤压拉伸幅度（0 = 不变形）：撞上先压扁，再弹高，Q 弹的感觉。")]
-        [Range(0f, 0.5f)] public float shakeSquash = 0.18f;
-        [Tooltip("撞到时货架往上跳的高度（米）。")]
-        [Range(0f, 1f)] public float shakeHop = 0.15f;
-        [Tooltip("同一个货架两次抖动之间的最短间隔（秒），短时间内连续撞只抖一次。")]
-        [Range(0f, 10f)] public float shakeCooldown = 2f;
-
         [Header("物理 (Physics)")]
         [Tooltip("掉落物图层。Default 会和车、地面、货架都碰撞；不要用 Collectibles。")]
         public int itemLayer = 0;
@@ -113,38 +93,12 @@ public class MarmartFXVFXSettings : ScriptableObject
         public float itemScale = 1f;
         [Tooltip("掉落物用贴合模型形状的碰撞体（凸包）。关掉 = 用包围盒，形状不规则的蔬菜会显得碰撞体过大、浮在地上。")]
         public bool convexColliders = true;
-
-        [Header("物品高亮：彩色滴颜料 (Paint Drip)")]
-        [Tooltip("掉落物品外面一圈五颜六色的滴颜料描边（后处理之后画，不受场景滤镜影响）。")]
-        public bool paintHighlight = false;
-        [Range(0, 20)] public float paintWidth = 5f;
-        [Tooltip("描边粗细不均匀的程度。")]
-        [Range(0, 1)] public float paintBlotch = 0.6f;
-        [Tooltip("颜色色块大小，越大色块越碎。")]
-        [Range(0.5f, 40)] public float paintPatchScale = 6f;
-        [Tooltip("颜料往下滴的长度。")]
-        [Range(0, 60)] public float dripLength = 18f;
-        [Tooltip("滴落的密度。")]
-        [Range(1, 60)] public float dripDensity = 14f;
-        [Tooltip("滴落重新生长的速度。")]
-        [Range(0, 3)] public float dripSpeed = 0.4f;
-        [Tooltip("每秒重画几次（手绘抖动），0 = 不抖。")]
-        [Range(0, 24)] public float paintBoilFps = 6f;
-        [Tooltip("五种颜料颜色。")]
-        public Color[] paintColors =
-        {
-            new Color(1f, 0.15f, 0.35f), new Color(1f, 0.8f, 0.05f), new Color(0.1f, 0.85f, 0.35f),
-            new Color(0.15f, 0.55f, 1f), new Color(0.75f, 0.25f, 1f)
-        };
     }
-
-    public enum TrailStyle { 丝带 = 0, 霓虹 = 1, 速度线 = 2, 残影 = 3 }
 
     [Serializable]
     public class TrailSettings
     {
         public bool enabled = true;
-        public TrailStyle style = TrailStyle.霓虹;
         [Tooltip("轨迹持续时间（秒）。")]
         public float time = 0.45f;
         public float width = 0.35f;
@@ -155,56 +109,10 @@ public class MarmartFXVFXSettings : ScriptableObject
         [Tooltip("从车中心往后、往下偏移（米）。")]
         public float backOffset = 0.6f;
         public float heightOffset = 0.15f;
-        [Tooltip("两条轮迹的左右间距（丝带 / 霓虹）。")]
+        [Tooltip("两条轮迹的左右间距。")]
         public float sideSpacing = 0.45f;
-        [Tooltip("速度线条数。")]
-        public int speedLineCount = 6;
-        [Tooltip("残影生成间隔（秒）。")]
-        public float ghostInterval = 0.05f;
-        public float ghostLifetime = 0.3f;
         [Tooltip("可乐曼妥思道具加速时也显示轨迹。")]
         public bool includeColaBoost = true;
-    }
-
-    public enum HighlightStyle { 描边 = 0, 边缘发光 = 1, 描边加发光 = 2, 脚下光圈 = 3, 手绘描边 = 4 }
-
-    [Serializable]
-    public class HighlightSettings
-    {
-        public bool enabled = true;
-        public HighlightStyle style = HighlightStyle.手绘描边;
-        [Range(0, 20)] public float outlineWidth = 6f;
-        [Header("手绘描边")]
-        [Tooltip("描边粗细的抖动程度，越大越像手涂得不均匀。")]
-        [Range(0, 1)] public float sketchWobble = 0.6f;
-        [Tooltip("每秒重画几次（越低越像逐帧手绘的抖动）。")]
-        [Range(1, 24)] public float sketchFps = 8f;
-        [Tooltip("粗细变化的密度。")]
-        [Range(0.5f, 30)] public float sketchNoiseScale = 6f;
-        [Tooltip("整条描边每帧偏出车身的距离，像涂色涂出界。")]
-        [Range(0, 5)] public float sketchOffset = 1.5f;
-        [Tooltip("描边用玩家颜色的满饱和、满亮度版本。")]
-        public bool vividOutline = true;
-        [Tooltip("只描车的外轮廓，车内部（轮子、车筐等零件之间）不画线。")]
-        public bool silhouetteOnly = true;
-        [Tooltip("把车身遮罩向外扩多少，用来填住铁丝网车筐的空隙，避免整台车被涂满。描边会画在扩出来的这圈外面。")]
-        [Range(0, 40)] public float gapFill = 10f;
-        [Tooltip("用平滑法线，避免硬边处描边断开。")]
-        public bool smoothNormals = true;
-        [Header("发光")]
-        [Range(0, 5)] public float glowIntensity = 1.2f;
-        [Range(0.5f, 8)] public float glowPower = 2.5f;
-        [Range(0, 1)] public float fillIntensity = 0.05f;
-        [Range(0, 1)] public float pulseAmount = 0.25f;
-        public float pulseSpeed = 3f;
-        [Tooltip("加速时高亮变亮的倍数。")]
-        public float boostMultiplier = 1.8f;
-        [Tooltip("光圈大小（米）。")]
-        public float ringRadius = 1.3f;
-        [Tooltip("跟随的车也一起高亮。")]
-        public bool includeFollowers = true;
-        [Tooltip("被捡到的小车保持车本身的颜色（游戏默认会把它染成玩家色；这里只在测试场景运行时改回来）。")]
-        public bool keepFollowerOwnColor = true;
     }
 
     [Serializable]
@@ -300,29 +208,6 @@ public class MarmartFXVFXSettings : ScriptableObject
         public string bubbleObjectName = "Fresnel Sphere Outline";
     }
 
-    [Serializable]
-    public class EatSettings
-    {
-        public bool enabled = true;
-        [Tooltip("新车位置爆出星星粒子。")]
-        public bool burst = true;
-        public int burstCount = 24;
-        public float burstSpeed = 5f;
-        [Tooltip("地面冲击波光环。")]
-        public bool shockRing = true;
-        public float ringRadius = 2.5f;
-        public float ringTime = 0.4f;
-        [Tooltip("新车和车头弹一下（只缩放模型，不影响物理）。")]
-        public bool punch = true;
-        public float punchScale = 0.35f;
-        public float punchTime = 0.3f;
-        [Tooltip("头顶冒出 +1。")]
-        public bool popupText = true;
-        public float popupHeight = 2.2f;
-        [Tooltip("HDR 亮度。")]
-        public float intensity = 3f;
-    }
-
     // ------------------------------------------------------------------
 
     [Serializable]
@@ -380,7 +265,8 @@ public class MarmartFXVFXSettings : ScriptableObject
 
         [Header("加速镜头")]
         public bool boostCamera = true;
-        [Tooltip("加速时镜头视野张开多少（度，正交相机按比例放大）。")]
+        [Tooltip("加速时镜头拉远多少（60 = 视野放大一倍，9 = 放大 15%）。\n" +
+                 "How far the camera zooms out while speeding up (60 = twice the view, 9 = 15% more).")]
         public float boostFovKick = 4f;
         [Tooltip("张开 / 收回的速度。")]
         public float boostFovIn = 6f;
@@ -399,12 +285,39 @@ public class MarmartFXVFXSettings : ScriptableObject
         public float driftSparkRate = 70f;
         public float driftSparkSize = 0.22f;
         public float driftSparkSpeed = 5f;
-        [Tooltip("漂移多久（秒）火花升级成第二、第三段颜色。")]
-        public Vector2 driftTierTimes = new Vector2(0.8f, 1.8f);
-        public Color driftTier1 = new Color(1f, 0.85f, 0.35f, 1f);
-        public Color driftTier2 = new Color(1f, 0.45f, 0.1f, 1f);
-        [Tooltip("第三段用玩家颜色。")]
-        public bool driftTier3PlayerColor = true;
-        public float driftIntensity = 3.5f;
+        [Tooltip("漂移爆发每一级的火花颜色（1、2、3 级）。未到 1 级时是白色。每个分量不要超过 1，否则会变白。\n" +
+                 "Spark colour for each drift burst level (1, 2, 3). White before level 1. Keep every channel at 1 or below, or it turns white.")]
+        public Color[] driftLevelColors =
+        {
+            new Color(0.10f, 0.50f, 1.00f, 1f), // blue
+            new Color(1.00f, 0.42f, 0.05f, 1f), // orange
+            new Color(1.00f, 0.20f, 0.75f, 1f), // pink
+        };
+        [Tooltip("每升一级，火花和爆点变大变多的比例（0 = 每级一样）。\n" +
+                 "How much bigger and denser the sparks and pops get per level (0 = the same at every level).")]
+        [Range(0, 1)] public float driftLevelGrowth = 0.25f;
+
+        [Header("漂移升级 / 爆发 (Drift Level Pop / Burst)")]
+        [Tooltip("升级时后轮的爆点，以及松开漂移时的星星爆发和彩色火花。\n" +
+                 "The pop at the rear wheels at each new level, and the stars and coloured sparks of the burst.")]
+        public bool driftPops = true;
+        public float driftPopStarSize = 0.5f;
+        [Tooltip("升级时每个后轮的星星数量。Stars per rear wheel at a new level.")]
+        [Range(0, 60)] public int driftLevelPopStars = 8;
+        [Tooltip("升级时光环大小（0 = 关）。Ring size at a new level (0 = off).")]
+        public float driftLevelPopRing = 1.3f;
+        [Tooltip("松开爆发时每个后轮的星星数量。Stars per rear wheel when the burst starts.")]
+        [Range(0, 60)] public int driftBurstStars = 14;
+        [Tooltip("松开爆发时光环大小（0 = 关）。Ring size when the burst starts (0 = off).")]
+        public float driftBurstRing = 2.2f;
+
+        /// <summary>Level 1 = the first colour. Higher levels than there are colours use the last one.</summary>
+        public Color DriftLevelColor(int level)
+        {
+            if (driftLevelColors == null || driftLevelColors.Length == 0) return Color.white;
+            return driftLevelColors[Mathf.Clamp(level, 1, driftLevelColors.Length) - 1];
+        }
+
+        public float DriftLevelScale(int level) => 1f + driftLevelGrowth * Mathf.Max(0, level);
     }
 }
