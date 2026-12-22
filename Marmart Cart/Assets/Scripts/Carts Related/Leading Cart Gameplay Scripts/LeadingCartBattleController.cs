@@ -42,6 +42,7 @@ public class LeadingCartBattleController : MonoBehaviour
     private SnakeCartManager snakeCartManager;
     private SnakeMoveBackwardController moveBackwardController;
     private CartCrashEffect crashEffect;
+    private CartControlScript cartControl;
 
     #endregion
 
@@ -90,6 +91,7 @@ public class LeadingCartBattleController : MonoBehaviour
     [SerializeField] private bool crashStopActive;
 
     private Coroutine stopRoutine;
+    private int crashStopSpeedupLock;
 
     // Who this player last crashed into (0 = nobody), for the head-on rule.
     private int lastCrashRivalIndex;
@@ -112,6 +114,9 @@ public class LeadingCartBattleController : MonoBehaviour
 
     /// <summary>True from the crash until the wheels drive again.</summary>
     public bool IsInCrashStop => crashStopActive;
+
+    /// <summary>How long the wheels stay off after a crash.</summary>
+    public float CrashStopSeconds => stopDuration;
 
     public bool IsBattleDetectionSuppressed =>
         checkoutBattleSuppressed ||
@@ -150,7 +155,11 @@ public class LeadingCartBattleController : MonoBehaviour
             cartMaterialManager = cartBody.GetComponentInChildren<CartMaterialManager>(true);
         }
 
-        if (cartBody != null) crashEffect = cartBody.GetComponent<CartCrashEffect>();
+        if (cartBody != null)
+        {
+            crashEffect = cartBody.GetComponent<CartCrashEffect>();
+            cartControl = cartBody.GetComponentInChildren<CartControlScript>(true);
+        }
 
         frontBoxes = GetComponents<BoxCollider>();
         CacheSolidColliders();
@@ -468,6 +477,7 @@ public class LeadingCartBattleController : MonoBehaviour
     private IEnumerator StopCartRoutine(Vector3 knockbackDirection)
     {
         crashStopActive = true;
+        LockSpeedup(true);
         StopWheelMovement();
 
         cartBody.linearVelocity = Vector3.zero;
@@ -490,8 +500,24 @@ public class LeadingCartBattleController : MonoBehaviour
     private void EndCrashStop()
     {
         crashStopActive = false;
+        LockSpeedup(false);
         if (crashEffect != null) crashEffect.EndKnockback();
         ResetWheelMovement();
+    }
+
+    // Speed Up cannot move a stopped cart, so it must not spend Hype either.
+    private void LockSpeedup(bool locked)
+    {
+        if (cartControl == null || locked == (crashStopSpeedupLock != 0)) return;
+
+        if (locked)
+        {
+            crashStopSpeedupLock = cartControl.AddControlLock(CartControlPart.Speedup);
+            return;
+        }
+
+        cartControl.RemoveControlLock(crashStopSpeedupLock);
+        crashStopSpeedupLock = 0;
     }
 
     private void StopWheelMovement()

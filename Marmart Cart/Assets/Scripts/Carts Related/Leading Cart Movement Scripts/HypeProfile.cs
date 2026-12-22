@@ -165,11 +165,43 @@ public class HypeProfile : ScriptableObject
     [Range(0f, 100f)]
     public float blockRewardPercent = 10f;
 
+    [Header("Revenge Refill")]
+    [Tooltip(
+        "Pays a player who crashed into a rival's chain or leading cart and lost carts, just as they can drive again. " +
+        "A crash into the own chain pays nothing."
+    )]
+    public bool enableRevengeRefill = true;
+
+    [Tooltip("Fewest carts the player must lose to get the refill.")]
+    [Min(1)]
+    public int revengeMinimumCarts = 1;
+
+    [Tooltip("Percent of Max Hype paid for losing 1 cart. It rises evenly up to the full refill.")]
+    [Range(0f, 100f)]
+    public float revengePercentForOneCart = 30f;
+
+    [Tooltip("Losing this many carts or more pays the full refill.")]
+    [Min(2)]
+    public int revengeFullRefillCarts = 5;
+
+    [Tooltip("Percent of Max Hype paid for losing Revenge Full Refill Carts or more.")]
+    [Range(0f, 100f)]
+    public float revengeFullPercent = 50f;
+
     #endregion
 
     #region Queries
 
     public float BlockRewardHype => maxHype * blockRewardPercent / 100f;
+
+    /// <summary>The refill for losing this many carts at once. 0 when it does not pay.</summary>
+    public float GetRevengeHype(int cartsLost)
+    {
+        if (!enableRevengeRefill || cartsLost < Mathf.Max(1, revengeMinimumCarts)) return 0f;
+
+        float t = Mathf.InverseLerp(1f, revengeFullRefillCarts, cartsLost);
+        return maxHype * Mathf.Lerp(revengePercentForOneCart, revengeFullPercent, t) / 100f;
+    }
 
     public float GetRegenPerSecond(int carts)
     {

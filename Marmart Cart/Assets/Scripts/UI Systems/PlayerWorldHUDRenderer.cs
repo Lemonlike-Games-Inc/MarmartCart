@@ -1658,6 +1658,9 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     [ContextMenu("Test Hype Reward Pop: Block")]
     private void TestHypeRewardPopBlock() => TestHypeRewardPop(50f, PlayerHypeRewardSource.Block);
 
+    [ContextMenu("Test Hype Reward Pop: Revenge")]
+    private void TestHypeRewardPopRevenge() => TestHypeRewardPop(50f, PlayerHypeRewardSource.Revenge);
+
     // Play Mode only. Shows a pop for every player without changing anyone's Hype.
     private void TestHypeRewardPop(float amount, PlayerHypeRewardSource source)
     {

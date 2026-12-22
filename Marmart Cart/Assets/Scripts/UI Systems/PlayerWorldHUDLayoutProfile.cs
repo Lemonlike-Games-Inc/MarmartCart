@@ -451,6 +451,9 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     [Tooltip("Text before the amount when the Hype came from a block (a rival crashed into this player).")]
     [SerializeField] private string hypeRewardPopBlockLabel = "BLOCK!";
 
+    [Tooltip("Text before the amount when the Hype is the refill after a crash into a rival.")]
+    [SerializeField] private string hypeRewardPopRevengeLabel = "REVENGE!";
+
     [Tooltip(
         "Where the text starts (its left edge), relative to the central HUDWorldAnchor screen position. " +
         "Positive X = right, positive Y = up. The default is just inside the Hype ring's outer edge, " +
@@ -894,8 +897,15 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     public Vector2 HypeRewardPopShadowOffsetPixels => hypeRewardPopShadowOffsetPixels * masterScale;
 
     /// <summary>Text before the amount for this reward source.</summary>
-    public string GetHypeRewardPopLabel(PlayerHypeRewardSource source) =>
-        source == PlayerHypeRewardSource.Block ? hypeRewardPopBlockLabel : hypeRewardPopDriftLabel;
+    public string GetHypeRewardPopLabel(PlayerHypeRewardSource source)
+    {
+        switch (source)
+        {
+            case PlayerHypeRewardSource.Block: return hypeRewardPopBlockLabel;
+            case PlayerHypeRewardSource.Revenge: return hypeRewardPopRevengeLabel;
+            default: return hypeRewardPopDriftLabel;
+        }
+    }
 
     /// <summary>0 for the smallest reward of the Amount Range, 1 for the biggest.</summary>
     public float GetHypeRewardPopStrength(float hypeAmount) =>

@@ -31,7 +31,10 @@ public enum PlayerHypeRewardSource
     Drift = 0,
 
     /// <summary>A rival crashed into this player's chain or leading cart.</summary>
-    Block = 1
+    Block = 1,
+
+    /// <summary>This player crashed into a rival and lost carts.</summary>
+    Revenge = 2
 }
 
 /// <summary>

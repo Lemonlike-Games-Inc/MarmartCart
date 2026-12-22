@@ -406,6 +406,7 @@ GameObject:
   - component: {fileID: 3594244716909788299}
   - component: {fileID: 704003045199173649}
   - component: {fileID: 8123194721047859683}
+  - component: {fileID: -7406085913268741187}
   m_Layer: 7
   m_Name: Cart Movement Controllers
   m_TagString: Untagged
@@ -786,6 +787,23 @@ MonoBehaviour:
   rewardLeadingCartBlocks: 1
   mutualCrashWindow: 0.1
   debugReward: 1
+--- !u!114 &-7406085913268741187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040688800904011672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc74d9d1e267f634e9de5e06447662bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cartController: {fileID: 5901886544005484465}
+  battleController: {fileID: 462242460035479424}
+  debugReward: 1
+  pendingHype: 0
+  payTime: 0
 --- !u!1 &2124143889757510336
 GameObject:
   m_ObjectHideFlags: 0
@@ -12072,6 +12090,8 @@ MonoBehaviour:
   profile: {fileID: 11400000, guid: 4f9deae68040ff74da19e969a9466d38, type: 2}
   bodyBox: {fileID: 1760133054057362376}
   knockbackActive: 0
+  lastImpactSpeed: 0
+  lastPower: 0
 --- !u!1 &8102452254402786791
 GameObject:
   m_ObjectHideFlags: 0

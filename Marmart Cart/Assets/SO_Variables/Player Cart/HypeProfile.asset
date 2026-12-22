@@ -56,6 +56,16 @@ MonoBehaviour:
   rewardFillSeconds: 0.5
   rewardTextFloatSeconds: 1
   rewardTextFadeStart: 0.35
+  costHoldSeconds: 0.1
+  costTextPopInSeconds: 0.15
+  costDrainSeconds: 0.4
+  costTextFloatSeconds: 0.6
+  costTextFadeStart: 0.35
   enableDriftHypePayout: 0
   enableBlockReward: 1
   blockRewardPercent: 10
+  enableRevengeRefill: 1
+  revengeMinimumCarts: 1
+  revengePercentForOneCart: 30
+  revengeFullRefillCarts: 5
+  revengeFullPercent: 50
