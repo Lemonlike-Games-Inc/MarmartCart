@@ -329,6 +329,9 @@ public class LeadingCartStallController : MonoBehaviour
         MaintainMoveBackwardPermission();
 
         OnStallStarted?.Invoke();
+
+        // After the event, so the chain is already vulnerable when the reverse starts.
+        if (moveBackwardController != null) cartControlInput.UseEarlyMoveBackwardPress(moveBackwardController.EarlyPressSeconds);
     }
 
     private void ClearStall(bool restoreRestrictionsNow)

@@ -1334,6 +1334,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         {
             detachedCount = snakeBody.Count - vulnerableIndex + pendingFollowers.Count;
             DetachChainFromIndex(vulnerableIndex);
+            if (moveBackwardController != null) moveBackwardController.NotifyChainCut();
         }
         else
         {
@@ -1408,7 +1409,7 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
     public bool CompleteMoveBackwardRecovery()
     {
-        if (snakeBody == null || snakeBody.Count < 2) return false;
+        if (snakeBody == null || snakeBody.Count == 0) return false;
         if (leadingRearHitch == null || physicalJointProbe == null || pathHistory == null) return false;
 
         Physics.SyncTransforms();
@@ -1418,6 +1419,15 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
         {
             Debug.LogError("[SnakeCartManager] Recovery probe rebuild failed.", this);
             return false;
+        }
+
+        // No followers left: start a new path behind the leading cart.
+        if (snakeBody.Count == 1)
+        {
+            pathHistory.Initialize(physicalJointProbe.ProbeTransform);
+            pathHistory.SetLeaderBody(leadingCartBody);
+            recoveryHingeBlend = 0f;
+            return true;
         }
 
         recoveryFollowerPositions.Clear();

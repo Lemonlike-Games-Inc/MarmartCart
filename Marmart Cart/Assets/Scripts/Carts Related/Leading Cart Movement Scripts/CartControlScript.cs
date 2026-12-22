@@ -358,11 +358,7 @@ public class CartControlScript : MonoBehaviour
 
         _inputActions.Player.MoveBackward.performed += ctx =>
         {
-            if (ctx.control.device == device && CanMoveBackward)
-            {
-                SetCanMoveBackward(false);
-                OnMoveBackwardPressed?.Invoke();
-            }
+            if (ctx.control.device == device) HandleMoveBackwardPressed();
         };
 
         _inputActions.Player.CheckOut.performed += ctx =>
@@ -496,11 +492,7 @@ public class CartControlScript : MonoBehaviour
 
         _inputActions.Player.MoveBackward.performed += ctx =>
         {
-            if (ctx.control.device == Keyboard.current && CanMoveBackward)
-            {
-                SetCanMoveBackward(false);
-                OnMoveBackwardPressed?.Invoke();
-            }
+            if (ctx.control.device == Keyboard.current) HandleMoveBackwardPressed();
         };
 
         _inputActions.Player.CheckOut.performed += ctx =>
@@ -664,6 +656,7 @@ public class CartControlScript : MonoBehaviour
         isDriftHeld = false;
         isSpeedingUp = false;
         menuStepHeld = 0;
+        earlyMoveBackwardPressTime = -1f;
     }
 
     #endregion
@@ -856,6 +849,40 @@ public class CartControlScript : MonoBehaviour
     public bool GetCanMoveBackward()
     {
         return CanMoveBackward;
+    }
+
+    // Time.time of a press that came too early, or -1.
+    private float earlyMoveBackwardPressTime = -1f;
+
+    private void HandleMoveBackwardPressed()
+    {
+        if (CanMoveBackward)
+        {
+            BeginMoveBackwardFromInput();
+            return;
+        }
+
+        if (controllable && !isInPit && !powerupFrozen) earlyMoveBackwardPressTime = Time.time;
+    }
+
+    /// <summary>
+    /// Called when the cart has just stalled: a press up to this many seconds ago
+    /// counts as a press now. Older presses are dropped.
+    /// </summary>
+    public void UseEarlyMoveBackwardPress(float maxAgeSeconds)
+    {
+        float pressTime = earlyMoveBackwardPressTime;
+        earlyMoveBackwardPressTime = -1f;
+
+        if (maxAgeSeconds <= 0f || pressTime < 0f || Time.time - pressTime > maxAgeSeconds) return;
+        if (CanMoveBackward) BeginMoveBackwardFromInput();
+    }
+
+    private void BeginMoveBackwardFromInput()
+    {
+        earlyMoveBackwardPressTime = -1f;
+        SetCanMoveBackward(false);
+        OnMoveBackwardPressed?.Invoke();
     }
 
     private void SetCanMoveBackward(bool canMove)

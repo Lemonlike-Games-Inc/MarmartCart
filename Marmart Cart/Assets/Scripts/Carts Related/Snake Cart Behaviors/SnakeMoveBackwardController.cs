@@ -24,6 +24,14 @@ using UnityEngine;
 /// </summary>
 public class SnakeMoveBackwardController : MonoBehaviour
 {
+    #region Profile
+
+    [Header("Faster Reverse")]
+    [Tooltip("The faster reverse and its toggle. Empty or switched off = the VGX numbers below.")]
+    [SerializeField] private CartReverseProfile reverseProfile;
+
+    #endregion
+
     #region Chain Reverse Settings
 
     [Header("Chain Move Backward")]
@@ -136,6 +144,15 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
     private int expectedSnakeCount;
 
+    // Set by a rival's cut, so the next tick knows why the chain got shorter.
+    private bool chainWasCut;
+
+    // Read when a reverse starts, so switching the profile never changes one that is running.
+    private bool useFasterReverse;
+    private float activeDuration;
+    private AnimationCurve activeMotionCurve;
+    private float turnFollowScale = 1f;
+
     private float elapsedTime;
     private float singleCartReverseElapsed;
     private float nextAllowedMoveBackwardTime;
@@ -164,6 +181,22 @@ public class SnakeMoveBackwardController : MonoBehaviour
     /// remain outside the temporary reverse-path follower arrays until recovery ends.
     /// </summary>
     public bool IsChainTopologyLocked => IsMovingBackward;
+
+    private bool IsFasterReverseEnabled => reverseProfile != null && reverseProfile.enableFasterReverse;
+
+    /// <summary>How early a press on MoveBackward may come before the cart is stalled. 0 = not at all.</summary>
+    public float EarlyPressSeconds => IsFasterReverseEnabled ? reverseProfile.earlyPressSeconds : 0f;
+
+    private float ReverseDistance => IsFasterReverseEnabled ? reverseProfile.distance : moveBackwardDistance;
+
+    /// <summary>
+    /// A rival cut carts off the tail. A reverse in progress goes on with the
+    /// carts that are left; any other change to the chain still ends it.
+    /// </summary>
+    public void NotifyChainCut()
+    {
+        if (isChainReversing) chainWasCut = true;
+    }
 
     public System.Action OnMoveBackwardStarted;
     public System.Action OnMoveBackwardFinished;
@@ -214,9 +247,11 @@ public class SnakeMoveBackwardController : MonoBehaviour
         List<GameObject> snakeBody = snakeManager.GetSnakeBody();
         if (snakeBody == null || snakeBody.Count == 0) return false;
 
+        ReadReverseSettings();
+
         if (snakeBody.Count == 1)
         {
-            BeginSingleCartReverse();
+            BeginSingleCartReverse(distance);
             return true;
         }
 
@@ -225,10 +260,21 @@ public class SnakeMoveBackwardController : MonoBehaviour
         return BeginChainMoveBackward(distance, snakeBody);
     }
 
+    private void ReadReverseSettings()
+    {
+        chainWasCut = false;
+        useFasterReverse = IsFasterReverseEnabled;
+        activeDuration = useFasterReverse ? reverseProfile.duration : moveBackwardDuration;
+        activeMotionCurve = useFasterReverse ? reverseProfile.motion : moveBackwardMotionCurve;
+
+        // The carts cover the same path in less time, so they must turn that much faster.
+        turnFollowScale = useFasterReverse ? Mathf.Max(1f, moveBackwardDuration / activeDuration) : 1f;
+    }
+
     [ContextMenu("TEST - Move Backward")]
     private void TestMoveBackward()
     {
-        PlayBackward(moveBackwardDistance);
+        PlayBackward(ReverseDistance);
     }
 
     #endregion
@@ -237,7 +283,7 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
     private void TryBeginMoveBackward()
     {
-        PlayBackward(moveBackwardDistance);
+        PlayBackward(ReverseDistance);
     }
 
     /// <summary>
@@ -322,9 +368,10 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
     #region Single Cart Reverse
 
-    private void BeginSingleCartReverse()
+    private void BeginSingleCartReverse(float distance)
     {
         singleCartReverseElapsed = 0f;
+        requestedMoveBackwardDistance = distance;
 
         BeginMoveBackwardControlLock();
 
@@ -334,8 +381,27 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
         if (debugMoveBackward)
         {
-            Debug.Log($"[MoveBackward] SINGLE START | speed:{singleCartReverseSpeed:F2} | duration:{singleCartReverseDuration:F2}", this);
+            Debug.Log($"[MoveBackward] SINGLE START | faster:{useFasterReverse} | duration:{SingleReverseDuration:F2}", this);
         }
+    }
+
+    private float SingleReverseDuration => useFasterReverse ? activeDuration : singleCartReverseDuration;
+
+    private float GetSingleReverseSpeed(float previousTime, float normalizedTime)
+    {
+        if (useFasterReverse)
+        {
+            float covered = EvaluateMotion(normalizedTime) - EvaluateMotion(previousTime);
+            return Mathf.Max(0f, covered) * requestedMoveBackwardDistance / Time.fixedDeltaTime;
+        }
+
+        float speedMultiplier = singleCartReverseSpeedCurve != null ? Mathf.Max(0f, singleCartReverseSpeedCurve.Evaluate(normalizedTime)) : 1f;
+        return singleCartReverseSpeed * speedMultiplier;
+    }
+
+    private float EvaluateMotion(float normalizedTime)
+    {
+        return activeMotionCurve != null ? Mathf.Clamp01(activeMotionCurve.Evaluate(normalizedTime)) : normalizedTime;
     }
 
     private void TickSingleCartReverse()
@@ -346,11 +412,12 @@ public class SnakeMoveBackwardController : MonoBehaviour
             return;
         }
 
+        float previousTime = Mathf.Clamp01(singleCartReverseElapsed / SingleReverseDuration);
+
         singleCartReverseElapsed += Time.fixedDeltaTime;
 
-        float normalizedTime = Mathf.Clamp01(singleCartReverseElapsed / singleCartReverseDuration);
-        float speedMultiplier = singleCartReverseSpeedCurve != null ? Mathf.Max(0f, singleCartReverseSpeedCurve.Evaluate(normalizedTime)) : 1f;
-        float reverseSpeed = singleCartReverseSpeed * speedMultiplier;
+        float normalizedTime = Mathf.Clamp01(singleCartReverseElapsed / SingleReverseDuration);
+        float reverseSpeed = GetSingleReverseSpeed(previousTime, normalizedTime);
 
         Vector3 forward = Vector3.ProjectOnPlane(leaderBody.transform.forward, Vector3.up);
 
@@ -373,6 +440,12 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
         isSingleCartReversing = false;
         nextAllowedMoveBackwardTime = Time.time + moveBackwardCooldown;
+
+        // Same as a chain reverse: the cart drives off from a stop.
+        if (useFasterReverse && leaderBody != null)
+        {
+            leaderBody.linearVelocity = Vector3.up * leaderBody.linearVelocity.y;
+        }
 
         EndMoveBackwardControlLock();
 
@@ -576,6 +649,20 @@ public class SnakeMoveBackwardController : MonoBehaviour
     {
         List<GameObject> snakeBody = snakeManager.GetSnakeBody();
 
+        if (chainWasCut)
+        {
+            chainWasCut = false;
+
+            if (snakeBody != null && snakeBody.Count == 1)
+            {
+                ContinueAsSingleCartReverse();
+                return;
+            }
+
+            // The carts that are left keep their places on the reverse path.
+            if (snakeBody != null && snakeBody.Count < expectedSnakeCount) expectedSnakeCount = snakeBody.Count;
+        }
+
         if (snakeBody == null || snakeBody.Count != expectedSnakeCount)
         {
             Debug.LogWarning(
@@ -590,8 +677,8 @@ public class SnakeMoveBackwardController : MonoBehaviour
 
         elapsedTime += Time.fixedDeltaTime;
 
-        float normalizedTime = Mathf.Clamp01(elapsedTime / moveBackwardDuration);
-        float curveValue = moveBackwardMotionCurve != null ? Mathf.Clamp01(moveBackwardMotionCurve.Evaluate(normalizedTime)) : normalizedTime;
+        float normalizedTime = Mathf.Clamp01(elapsedTime / activeDuration);
+        float curveValue = EvaluateMotion(normalizedTime);
         float desiredMovedDistance = Mathf.Max(movedTailDistance, requestedMoveBackwardDistance * curveValue);
 
         if (desiredMovedDistance > movedTailDistance + 0.00001f)
@@ -615,6 +702,21 @@ public class SnakeMoveBackwardController : MonoBehaviour
         {
             FinishChainMoveBackward();
         }
+    }
+
+    // The whole chain was cut off. The leading cart drives the rest of the reverse itself.
+    private void ContinueAsSingleCartReverse()
+    {
+        snakeManager.CompleteMoveBackwardRecovery();
+        leaderBody.isKinematic = leaderWasKinematic;
+        temporaryPath.Clear();
+
+        singleCartReverseElapsed = Mathf.Clamp01(elapsedTime / activeDuration) * SingleReverseDuration;
+
+        isChainReversing = false;
+        isSingleCartReversing = true;
+
+        TickSingleCartReverse();
     }
 
     private void MoveFollowerChain(List<GameObject> snakeBody)
@@ -646,7 +748,7 @@ public class SnakeMoveBackwardController : MonoBehaviour
                 // Temporary path tangent points in reverse-travel direction.
                 // The cart itself faces opposite that tangent while backing up.
                 Quaternion desiredRotation = Quaternion.LookRotation(-cartTangent, Vector3.up);
-                float rotationT = 1f - Mathf.Exp(-followerRotationFollowSpeed * Time.fixedDeltaTime);
+                float rotationT = 1f - Mathf.Exp(-followerRotationFollowSpeed * turnFollowScale * Time.fixedDeltaTime);
 
                 targetRotation = Quaternion.Slerp(
                     cart.transform.rotation,
@@ -720,7 +822,7 @@ public class SnakeMoveBackwardController : MonoBehaviour
                 );
 
                 float rotationT = 1f - Mathf.Exp(
-                    -leaderTowRotationFollowSpeed * Time.fixedDeltaTime
+                    -leaderTowRotationFollowSpeed * turnFollowScale * Time.fixedDeltaTime
                 );
 
                 leaderBody.MoveRotation(
