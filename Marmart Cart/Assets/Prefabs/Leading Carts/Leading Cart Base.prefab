@@ -407,6 +407,7 @@ GameObject:
   - component: {fileID: 704003045199173649}
   - component: {fileID: 8123194721047859683}
   - component: {fileID: -7406085913268741187}
+  - component: {fileID: -4288653199474652742}
   m_Layer: 7
   m_Name: Cart Movement Controllers
   m_TagString: Untagged
@@ -804,6 +805,28 @@ MonoBehaviour:
   debugReward: 1
   pendingHype: 0
   payTime: 0
+  cartsLostToCuts: 0
+--- !u!114 &-4288653199474652742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040688800904011672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c967932ed19ff57438598a9e64be30a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cartControl: {fileID: 5901886544005484465}
+  driftController: {fileID: 5516393899602412129}
+  movementProfile: {fileID: 11400000, guid: cfdd6c4e731faab4ca37cf80a6258ba3, type: 2}
+  battleController: {fileID: 462242460035479424}
+  logBursts: 1
+  level: 0
+  turnedDegrees: 0
+  burstLevel: 0
+  burstElapsed: 0
 --- !u!1 &2124143889757510336
 GameObject:
   m_ObjectHideFlags: 0
@@ -1546,6 +1569,11 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
+  burstLevelColors:
+  - {r: 0.1, g: 0.6, b: 2.4, a: 1}
+  - {r: 2.6, g: 0.8, b: 0.05, a: 1}
+  - {r: 1.5, g: 0.15, b: 2.6, a: 1}
+  burstLevelWidthMultiplier: 1.6
   showDebugLogs: 0
 --- !u!1 &4335611022443406309
 GameObject:

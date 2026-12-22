@@ -52,6 +52,13 @@ public class CartMovementProfile : ScriptableObject
 
     #endregion
 
+    #region Drift Burst
+
+    [Header("Drift Burst")]
+    public CartDriftBurstSettings driftBurst = new CartDriftBurstSettings();
+
+    #endregion
+
     #region Mode / Powerup Interaction
 
     [Header("Mode / Powerup Interaction")]
@@ -92,6 +99,95 @@ public class CartMovementProfile : ScriptableObject
         speedup?.OnValidate();
         driftFeel?.OnValidate();
     }
+}
+
+/// <summary>Drift charge and the burst on release. Used by CartDriftBurst.</summary>
+[System.Serializable]
+public class CartDriftBurstSettings
+{
+    [Tooltip("On = a charged drift gives a speed burst when the drift button is released.")]
+    public bool enableDriftBurst = true;
+
+    [Header("Levels")]
+    [Tooltip(
+        "The burst levels, lowest first. A drift reaches a level once the cart has turned that far. " +
+        "Turning back or loosening the drift never loses a level."
+    )]
+    public CartDriftBurstLevel[] levels =
+    {
+        new CartDriftBurstLevel { turnDegrees = 55f, extraSpeed = 0f, duration = 1.2f },
+        new CartDriftBurstLevel { turnDegrees = 125f, extraSpeed = 2f, duration = 1.5f },
+        new CartDriftBurstLevel { turnDegrees = 230f, extraSpeed = 4f, duration = 1.8f }
+    };
+
+    [Tooltip("Below this speed, in m/s, turning does not count.")]
+    [Min(0f)]
+    public float minimumChargeSpeed = 5f;
+
+    [Header("Instant Kick (every level)")]
+    [Tooltip("On = letting go jumps the cart straight to speed where it is facing. Off = the engine builds the speed up.")]
+    public bool enableKick = true;
+
+    [Tooltip("How much of the level's extra speed the kick gives at once. 0 = normal speed only, 1 = the full burst speed.")]
+    [Range(0f, 1f)]
+    public float kickStrength = 1f;
+
+    [Header("Burst (every level)")]
+    [Tooltip("Part of the extra speed left (up) over the burst (right: 0 = start, 1 = end).")]
+    public AnimationCurve fade = new AnimationCurve(
+        new Keyframe(0f, 1f, 0f, 0f),
+        new Keyframe(0.2f, 1f, 0f, 0f),
+        new Keyframe(1f, 0f, 0f, 0f)
+    );
+
+    [Tooltip("Engine strength during the burst. 1 = normal driving; higher reaches the burst speed sooner.")]
+    [Min(1f)]
+    public float pushMultiplier = 2f;
+
+    /// <summary>The level (1 = first) for turning this far. 0 = none.</summary>
+    public int GetLevel(float turnedDegrees)
+    {
+        int level = 0;
+
+        for (int i = 0; i < levels.Length; i++)
+        {
+            if (turnedDegrees >= levels[i].turnDegrees) level = i + 1;
+        }
+
+        return level;
+    }
+
+    /// <summary>Seconds the burst of this level lasts. 0 for a level that does not exist.</summary>
+    public float GetDuration(int level) => IsLevel(level) ? levels[level - 1].duration : 0f;
+
+    public float GetExtraSpeed(int level, float elapsed)
+    {
+        if (!IsLevel(level)) return 0f;
+
+        CartDriftBurstLevel settings = levels[level - 1];
+        return settings.extraSpeed * Mathf.Clamp01(fade.Evaluate(Mathf.Clamp01(elapsed / settings.duration)));
+    }
+
+    private bool IsLevel(int level) => level >= 1 && level <= levels.Length;
+}
+
+[System.Serializable]
+public class CartDriftBurstLevel
+{
+    [Tooltip("How far the cart must turn in one drift, in degrees.")]
+    [Min(1f)]
+    public float turnDegrees = 90f;
+
+    [Tooltip(
+        "Burst speed above normal speed, in m/s. Normal is 20 and Speed Up is 25, so keep it below 5. " +
+        "0 = only brings back the speed lost in the drift. Overload lowers it."
+    )]
+    [Min(0f)]
+    public float extraSpeed = 4f;
+
+    [Tooltip("Seconds until the burst is over.")]
+    [Min(0.05f)]
+    public float duration = 1.2f;
 }
 
 public enum CartDriveMode

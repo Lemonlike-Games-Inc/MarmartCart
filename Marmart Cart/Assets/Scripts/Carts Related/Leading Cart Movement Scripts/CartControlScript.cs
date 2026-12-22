@@ -708,8 +708,15 @@ public class CartControlScript : MonoBehaviour
         isDriftHeld = true;
     }
 
+    /// <summary>
+    /// The player let go of the drift button while drifting was allowed. Not raised
+    /// when something else ends the drift.
+    /// </summary>
+    public event System.Action OnDriftReleased;
+
     private void HandleDriftReleased()
     {
+        if (isDriftHeld) OnDriftReleased?.Invoke();
         isDriftHeld = false;
     }
 

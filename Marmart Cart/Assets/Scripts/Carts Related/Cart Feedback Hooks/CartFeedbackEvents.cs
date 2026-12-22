@@ -50,6 +50,14 @@ public class CartFeedbackEvents : MonoBehaviour
     [SerializeField] private UnityEvent onDriftRightStarted = new UnityEvent();
     [SerializeField] private UnityEvent onDriftRightStopped = new UnityEvent();
 
+    [Header("Drift burst")]
+    [Tooltip("The drift reached a new burst level. Argument: the level (1, 2 or 3).")]
+    [SerializeField] private UnityEvent<int> onDriftLevelReached = new UnityEvent<int>();
+
+    [Tooltip("Argument: the level (1, 2 or 3).")]
+    [SerializeField] private UnityEvent<int> onDriftBurstStarted = new UnityEvent<int>();
+    [SerializeField] private UnityEvent onDriftBurstStopped = new UnityEvent();
+
     #endregion
 
     #region Runtime
@@ -87,6 +95,9 @@ public class CartFeedbackEvents : MonoBehaviour
         relay.DriftStarted += HandleDriftStarted;
         relay.DriftSideChanged += HandleDriftSideChanged;
         relay.DriftStopped += HandleDriftStopped;
+        relay.DriftLevelReached += HandleDriftLevelReached;
+        relay.DriftBurstStarted += HandleDriftBurstStarted;
+        relay.DriftBurstStopped += HandleDriftBurstStopped;
     }
 
     private void OnDisable()
@@ -102,6 +113,9 @@ public class CartFeedbackEvents : MonoBehaviour
         relay.DriftStarted -= HandleDriftStarted;
         relay.DriftSideChanged -= HandleDriftSideChanged;
         relay.DriftStopped -= HandleDriftStopped;
+        relay.DriftLevelReached -= HandleDriftLevelReached;
+        relay.DriftBurstStarted -= HandleDriftBurstStarted;
+        relay.DriftBurstStopped -= HandleDriftBurstStopped;
     }
 
     private void LateUpdate()
@@ -169,6 +183,10 @@ public class CartFeedbackEvents : MonoBehaviour
         InvokeSideStopped(side);
         onDriftStopped.Invoke();
     }
+
+    private void HandleDriftLevelReached(int level) => onDriftLevelReached.Invoke(level);
+    private void HandleDriftBurstStarted(int level) => onDriftBurstStarted.Invoke(level);
+    private void HandleDriftBurstStopped() => onDriftBurstStopped.Invoke();
 
     private void InvokeSideStarted(CartDriftSide side)
     {

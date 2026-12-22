@@ -42,6 +42,8 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
     #region Runtime
 
     private SnakeCartManager snakeCartManager;
+    private CartDriftBurst driftBurst;
+    private bool isDriftBursting;
     private bool isSpeedingUp;
     private bool isColaBoostActive;
     private CartDriftSide driftSide;
@@ -62,6 +64,11 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
 
     /// <summary>0 = wide, 1 = tight. 0 while not drifting.</summary>
     public float DriftTightness => IsDrifting && driftController != null ? driftController.CurrentTightness : 0f;
+
+    /// <summary>The burst level this drift has reached (1 = first). 0 = releasing gives nothing.</summary>
+    public int DriftBurstLevel => driftBurst != null ? driftBurst.Level : 0;
+
+    public bool IsDriftBursting => isDriftBursting;
 
     public Transform CartVisualRoot => cartVisualRoot;
     public Transform RearLeftWheel => rearLeftWheel;
@@ -89,6 +96,13 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
 
     /// <summary>Arguments: the side that stopped, and whether it was interrupted (wall, stall, item) rather than released.</summary>
     public event Action<CartDriftSide, bool> DriftStopped;
+
+    /// <summary>The drift reached a new burst level. Argument: the level (1 = first).</summary>
+    public event Action<int> DriftLevelReached;
+
+    /// <summary>Argument: the level (1 = first).</summary>
+    public event Action<int> DriftBurstStarted;
+    public event Action DriftBurstStopped;
 
     #endregion
 
@@ -127,6 +141,7 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
         if (battleController == null) battleController = GetComponentInChildren<LeadingCartBattleController>(true);
         if (cartControl == null) cartControl = GetComponentInChildren<CartControlScript>(true);
         if (driftController == null) driftController = GetComponentInChildren<CartDriftController>(true);
+        driftBurst = GetComponentInChildren<CartDriftBurst>(true);
 
         if (battleController == null) Debug.LogError("[CartFeedback] LeadingCartBattleController not found.", this);
         if (cartControl == null) Debug.LogError("[CartFeedback] CartControlScript not found.", this);
@@ -155,6 +170,13 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
             driftController.OnDriftEndedClean += HandleDriftEndedClean;
             driftController.OnDriftInterrupted += HandleDriftInterrupted;
         }
+
+        if (driftBurst != null)
+        {
+            driftBurst.OnLevelReached += HandleDriftLevelReached;
+            driftBurst.OnBurstStarted += HandleDriftBurstStarted;
+            driftBurst.OnBurstEnded += HandleDriftBurstEnded;
+        }
     }
 
     private void OnDisable()
@@ -179,10 +201,18 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
             driftController.OnDriftInterrupted -= HandleDriftInterrupted;
         }
 
+        if (driftBurst != null)
+        {
+            driftBurst.OnLevelReached -= HandleDriftLevelReached;
+            driftBurst.OnBurstStarted -= HandleDriftBurstStarted;
+            driftBurst.OnBurstEnded -= HandleDriftBurstEnded;
+        }
+
         // Never leave a looping effect on when the cart is disabled or torn down.
         SetSpeedup(false);
         SetColaBoost(false);
         StopDrift(true);
+        SetDriftBurst(0);
     }
 
     #endregion
@@ -292,6 +322,24 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
         if (logEvents) Debug.Log($"[CartFeedback] P{PlayerIndex} drift stopped {side}{(interrupted ? " (interrupted)" : "")}", this);
 
         DriftStopped?.Invoke(side, interrupted);
+    }
+
+    private void HandleDriftLevelReached(int level) => DriftLevelReached?.Invoke(level);
+    private void HandleDriftBurstStarted(int level) => SetDriftBurst(level);
+    private void HandleDriftBurstEnded() => SetDriftBurst(0);
+
+    // 0 = no burst.
+    private void SetDriftBurst(int level)
+    {
+        bool active = level > 0;
+        if (isDriftBursting == active) return;
+
+        isDriftBursting = active;
+
+        if (logEvents) Debug.Log($"[CartFeedback] P{PlayerIndex} drift burst {(active ? $"level {level} started" : "stopped")}", this);
+
+        if (active) DriftBurstStarted?.Invoke(level);
+        else DriftBurstStopped?.Invoke();
     }
 
     private static CartDriftSide ToSide(float driftSign)

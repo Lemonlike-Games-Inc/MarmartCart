@@ -9,6 +9,7 @@ using UnityEngine;
 /// Movement design:
 /// - Normal Drive uses cargo-overload-adjusted base speed.
 /// - Drift uses cargo-overload-adjusted base speed with tight-drift dip and recoverable fatigue.
+/// - A drift burst (CartDriftBurst) raises the Normal Drive target for a moment.
 /// - Speedup is the Hype-funded speedup mode from CartControlScript.
 /// - Cola Mentos may temporarily replace all three with one fixed target speed.
 /// - Turn assist changes engine authority only; lateral grip remains independent.
@@ -35,6 +36,8 @@ public class LeadingCartBehaviour : MonoBehaviour
     [Tooltip("Current drift state and tightness.")]
     [SerializeField] private CartDriftController driftController;
     public CartDriftController DriftController => driftController;
+
+    private CartDriftBurst driftBurst;
 
     [Tooltip("Player cargo controller used to read the current GLOBAL overload movement multiplier.")]
     [SerializeField] private CargoCapacityController cargoCapacityController;
@@ -142,6 +145,7 @@ public class LeadingCartBehaviour : MonoBehaviour
         if (cartBody == null) Debug.LogError("[LeadingCartBehaviour] Cart Rigidbody is not assigned.", this);
         if (movementProfile == null) Debug.LogWarning("[LeadingCartBehaviour] CartMovementProfile is not assigned. Fallback movement values will be used.", this);
         if (driftController == null) Debug.LogError("[LeadingCartBehaviour] CartDriftController is not assigned.", this);
+        if (cartBody != null) driftBurst = cartBody.GetComponentInChildren<CartDriftBurst>(true);
     }
 
     private void Start()
@@ -258,16 +262,25 @@ public class LeadingCartBehaviour : MonoBehaviour
                 return Mathf.Max(0f, ComputeDriftTargetSpeed(cargoAdjustedBaseSpeed));
 
             default:
-                return Mathf.Max(0f, cargoAdjustedBaseSpeed);
+                return Mathf.Max(0f, cargoAdjustedBaseSpeed + GetBurstExtraSpeed());
         }
     }
 
     private float ComputeCargoAdjustedBaseSpeed()
     {
-        float baseSpeed = GetProfileBaseSpeed();
-        float overloadMultiplier = cargoCapacityController != null ? cargoCapacityController.MovementSpeedMultiplier : 1f;
+        return Mathf.Max(0f, GetProfileBaseSpeed() * GetOverloadMultiplier());
+    }
 
-        return Mathf.Max(0f, baseSpeed * overloadMultiplier);
+    private float GetOverloadMultiplier()
+    {
+        return cargoCapacityController != null ? cargoCapacityController.MovementSpeedMultiplier : 1f;
+    }
+
+    private bool IsBursting => driftBurst != null && driftBurst.IsBursting;
+
+    private float GetBurstExtraSpeed()
+    {
+        return IsBursting ? driftBurst.ExtraSpeed * GetOverloadMultiplier() : 0f;
     }
 
     #endregion
@@ -438,6 +451,9 @@ public class LeadingCartBehaviour : MonoBehaviour
 
     private float GetTurnAssistTorqueMultiplier()
     {
+        // The burst pushes the same in a turn as on a straight.
+        if (IsBursting && currentDriveMode == CartDriveMode.NormalDrive) return driftBurst.PushMultiplier;
+
         CartMovementModeSettings settings = GetModeSettings(currentDriveMode);
 
         if (!settings.enableTurnSpeedAssist) return 1f;

@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   normalDriftLoop: {fileID: 8300000, guid: aafb6e3c03556be489e213f7ceca48ce, type: 3}
   tightDriftLoop: {fileID: 8300000, guid: a6052e9dedc875c4f9c9bf7dcb765394, type: 3}
+  chargedClip: {fileID: 8300000, guid: ed4c2f55831f7ec4193388dbde5f27b5, type: 3}
+  chargedVolume: 0.6
+  chargedPitchPerLevel: 0.25
+  burstClip: {fileID: 8300000, guid: f30b8a5327f7bad48996995e92767848, type: 3}
+  burstVolume: 0.6
   outputMixerGroup: {fileID: 24300002, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
   normalLoopVolume: 0.75
   tightLoopVolume: 0.75

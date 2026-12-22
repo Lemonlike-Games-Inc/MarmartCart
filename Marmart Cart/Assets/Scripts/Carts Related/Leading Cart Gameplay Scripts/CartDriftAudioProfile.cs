@@ -22,6 +22,23 @@ public sealed class CartDriftAudioProfile : ScriptableObject
     [Tooltip("More aggressive loop faded in as Current Tightness approaches 1.")]
     [SerializeField] private AudioClip tightDriftLoop;
 
+    [Header("Drift Burst")]
+    [Tooltip("Short sound when the drift reaches a burst level.")]
+    [SerializeField] private AudioClip chargedClip;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float chargedVolume = 0.6f;
+
+    [Tooltip("Added to the pitch of that sound for each level above the first.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float chargedPitchPerLevel = 0.25f;
+
+    [Tooltip("Short sound when the burst starts.")]
+    [SerializeField] private AudioClip burstClip;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float burstVolume = 0.6f;
+
     [Header("Output Routing")]
     [Tooltip("Optional mixer group, normally the game's SFX bus.")]
     [SerializeField] private AudioMixerGroup outputMixerGroup;
@@ -127,6 +144,11 @@ public sealed class CartDriftAudioProfile : ScriptableObject
 
     public AudioClip NormalDriftLoop => normalDriftLoop;
     public AudioClip TightDriftLoop => tightDriftLoop;
+    public AudioClip ChargedClip => chargedClip;
+    public float ChargedVolume => chargedVolume;
+    public float GetChargedPitch(int level) => 1f + chargedPitchPerLevel * Mathf.Max(0, level - 1);
+    public AudioClip BurstClip => burstClip;
+    public float BurstVolume => burstVolume;
     public AudioMixerGroup OutputMixerGroup => outputMixerGroup;
     public float NormalLoopVolume => Mathf.Clamp01(normalLoopVolume);
     public float TightLoopVolume => Mathf.Clamp01(tightLoopVolume);

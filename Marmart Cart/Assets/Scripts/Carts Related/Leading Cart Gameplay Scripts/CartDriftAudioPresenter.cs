@@ -55,6 +55,8 @@ public sealed class CartDriftAudioPresenter : MonoBehaviour
 
     private Coroutine driftAudioRoutine;
     private Transform generatedSourceRoot;
+    private CartDriftBurst driftBurst;
+    private AudioSource oneShotSource;
     private bool subscribed;
     private bool configurationErrorLogged;
 
@@ -125,6 +127,15 @@ public sealed class CartDriftAudioPresenter : MonoBehaviour
         driftController.OnDriftStarted += HandleDriftStarted;
         driftController.OnDriftEndedClean += HandleDriftEndedClean;
         driftController.OnDriftInterrupted += HandleDriftInterrupted;
+
+        if (driftBurst == null) driftBurst = driftController.GetComponent<CartDriftBurst>();
+
+        if (driftBurst != null)
+        {
+            driftBurst.OnLevelReached += HandleLevelReached;
+            driftBurst.OnBurstStarted += HandleBurstStarted;
+        }
+
         subscribed = true;
     }
 
@@ -135,7 +146,41 @@ public sealed class CartDriftAudioPresenter : MonoBehaviour
         driftController.OnDriftStarted -= HandleDriftStarted;
         driftController.OnDriftEndedClean -= HandleDriftEndedClean;
         driftController.OnDriftInterrupted -= HandleDriftInterrupted;
+
+        if (driftBurst != null)
+        {
+            driftBurst.OnLevelReached -= HandleLevelReached;
+            driftBurst.OnBurstStarted -= HandleBurstStarted;
+        }
+
         subscribed = false;
+    }
+
+    private void HandleLevelReached(int level)
+    {
+        if (audioProfile != null) PlayOneShot(audioProfile.ChargedClip, audioProfile.ChargedVolume, audioProfile.GetChargedPitch(level));
+    }
+
+    private void HandleBurstStarted(int level)
+    {
+        if (audioProfile != null) PlayOneShot(audioProfile.BurstClip, audioProfile.BurstVolume, 1f);
+    }
+
+    // Its own voice: the loops change their pitch and volume all the time.
+    private void PlayOneShot(AudioClip clip, float volume, float pitch)
+    {
+        if (clip == null) return;
+
+        if (oneShotSource == null)
+        {
+            oneShotSource = GetOrCreateGeneratedSource();
+            ConfigureLoopSource(oneShotSource, null);
+            oneShotSource.loop = false;
+            oneShotSource.volume = 1f;
+        }
+
+        oneShotSource.pitch = pitch;
+        oneShotSource.PlayOneShot(clip, volume);
     }
 
     private void HandleDriftStarted()
