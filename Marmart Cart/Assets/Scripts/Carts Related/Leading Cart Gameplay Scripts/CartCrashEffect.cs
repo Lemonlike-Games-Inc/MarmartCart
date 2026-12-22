@@ -77,8 +77,24 @@ public class CartCrashEffect : MonoBehaviour
     /// </summary>
     public void PopChain(List<GameObject> carts, float chainSpeed)
     {
-        float energy = lastPower;
-        float limitScale = Mathf.Max(1f, lastPower);
+        PopCarts(carts, chainSpeed, lastPower);
+    }
+
+    /// <summary>
+    /// Pops carts this leading cart just cut off a rival's vulnerable chain. The
+    /// hit starts at this cart and its speed sets the power.
+    /// </summary>
+    public void PopCutCarts(List<GameObject> carts, float impactSpeed)
+    {
+        if (!IsNewCrashEnabled) return;
+
+        PopCarts(carts, 0f, profile.GetPower(impactSpeed));
+    }
+
+    private void PopCarts(List<GameObject> carts, float chainSpeed, float power)
+    {
+        float energy = power;
+        float limitScale = Mathf.Max(1f, power);
         float flySpeedCap = profile.maxFlySpeed * limitScale;
         float scatterLimit = profile.maxScatterDistance * limitScale;
         float delay = 0f;

@@ -1025,6 +1025,9 @@ public class SnakeCartManager : MonoBehaviour, IAssistPlayerDataSource, ICartCha
 
     #region Stall Vulnerability
 
+    /// <summary>True from the stall until the player is free or the reverse is finished.</summary>
+    public bool IsVulnerabilitySessionActive => vulnerabilitySessionActive;
+
     private void HandleLeaderStalled()
     {
         BeginVulnerabilitySession();

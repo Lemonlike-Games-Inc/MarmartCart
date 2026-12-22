@@ -135,6 +135,9 @@ public class LeadingCartBattleController : MonoBehaviour
     /// <summary>Raised on the rival whose leading cart or chain a crashing cart hit.</summary>
     public event System.Action<CartCrashInfo> OnCausedCrash;
 
+    /// <summary>Raised on the player whose vulnerable chain a rival cut. Argument: the carts lost.</summary>
+    public event System.Action<int> OnChainCutByRival;
+
     public int PlayerIndex => snakeCartManager != null ? snakeCartManager.GetPlayerId() : 0;
 
     #endregion
@@ -292,14 +295,20 @@ public class LeadingCartBattleController : MonoBehaviour
 
     private static bool IsGhost(SnakeCartManager player)
     {
-        if (player == null) return false;
+        LeadingCartBattleController controller = FindController(player);
+        return controller != null && controller.ghostActive;
+    }
+
+    private static LeadingCartBattleController FindController(SnakeCartManager player)
+    {
+        if (player == null) return null;
 
         for (int i = 0; i < activeControllers.Count; i++)
         {
-            if (activeControllers[i].snakeCartManager == player) return activeControllers[i].ghostActive;
+            if (activeControllers[i].snakeCartManager == player) return activeControllers[i];
         }
 
-        return false;
+        return null;
     }
 
     #endregion
@@ -322,9 +331,38 @@ public class LeadingCartBattleController : MonoBehaviour
 
         nextVulnerableHitTime = Time.time + vulnerableHitCooldown;
 
-        int detachedCount = defender.DetachFromVulnerableCart(vulnerableCart);
+        SnakeCartManager victim = defender as SnakeCartManager;
+        int detachedCount = CutChain(defender, victim, vulnerableCart);
 
         OnVulnerableCartHit?.Invoke(vulnerableCart, detachedCount);
+
+        if (detachedCount <= 0 || victim == null || victim == snakeCartManager) return;
+
+        LeadingCartBattleController victimController = FindController(victim);
+        if (victimController != null) victimController.OnChainCutByRival?.Invoke(detachedCount);
+    }
+
+    private int CutChain(ICartChainOwner defender, SnakeCartManager victim, ChainedCartManager vulnerableCart)
+    {
+        if (victim == null || !IsNewCrashEnabled) return defender.DetachFromVulnerableCart(vulnerableCart);
+
+        // Carts in front of the hit one stay in the chain; the rest fly off.
+        victim.FillOwnedFollowerCarts(followerBuffer);
+        int cutIndex = followerBuffer.IndexOf(vulnerableCart.gameObject);
+        int detachedCount = victim.DetachFromVulnerableCart(vulnerableCart);
+
+        if (cutIndex >= 0 && detachedCount > 0)
+        {
+            float impactSpeed = cartBody != null ? Vector3.ProjectOnPlane(cartBody.linearVelocity, Vector3.up).magnitude : 0f;
+
+            followerBuffer.RemoveRange(0, cutIndex);
+            crashEffect.PopCutCarts(followerBuffer, impactSpeed);
+
+            Debug.Log($"[Battle] P{PlayerIndex} cut {detachedCount} carts off P{victim.GetPlayerId()}, impact {impactSpeed:F1} m/s", this);
+        }
+
+        followerBuffer.Clear();
+        return detachedCount;
     }
 
     #endregion

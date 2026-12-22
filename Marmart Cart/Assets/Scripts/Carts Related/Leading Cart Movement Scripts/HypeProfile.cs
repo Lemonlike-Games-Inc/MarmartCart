@@ -172,6 +172,16 @@ public class HypeProfile : ScriptableObject
     )]
     public bool enableRevengeRefill = true;
 
+    [Tooltip(
+        "Pays a player whose chain a rival cut while they were stalled or reversing. All carts lost in that time count together. " +
+        "It is paid once, when they are no longer vulnerable and drive forward again."
+    )]
+    public bool enableChainCutRefill = true;
+
+    [Tooltip("Chain cut only: the forward speed, in m/s, that counts as driving forward again. Normal driving is 20.")]
+    [Min(0f)]
+    public float chainCutForwardSpeed = 3f;
+
     [Tooltip("Fewest carts the player must lose to get the refill.")]
     [Min(1)]
     public int revengeMinimumCarts = 1;
@@ -194,10 +204,10 @@ public class HypeProfile : ScriptableObject
 
     public float BlockRewardHype => maxHype * blockRewardPercent / 100f;
 
-    /// <summary>The refill for losing this many carts at once. 0 when it does not pay.</summary>
+    /// <summary>The refill for losing this many carts, for a crash and for a chain cut. The toggles are checked by the caller.</summary>
     public float GetRevengeHype(int cartsLost)
     {
-        if (!enableRevengeRefill || cartsLost < Mathf.Max(1, revengeMinimumCarts)) return 0f;
+        if (cartsLost < Mathf.Max(1, revengeMinimumCarts)) return 0f;
 
         float t = Mathf.InverseLerp(1f, revengeFullRefillCarts, cartsLost);
         return maxHype * Mathf.Lerp(revengePercentForOneCart, revengeFullPercent, t) / 100f;
