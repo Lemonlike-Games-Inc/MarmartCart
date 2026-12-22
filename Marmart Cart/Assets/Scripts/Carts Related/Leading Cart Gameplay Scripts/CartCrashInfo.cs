@@ -29,6 +29,12 @@ public struct CartCrashInfo
     /// <summary>Planar speed of the crashing cart just before the hit.</summary>
     public float SpeedBeforeHit;
 
+    /// <summary>
+    /// Speed of the impact. Same as SpeedBeforeHit against a chain; against a
+    /// leading cart driving toward this one, both speeds count.
+    /// </summary>
+    public float ImpactSpeed;
+
     /// <summary>Follower carts the crashing player lost.</summary>
     public int CartsLost;
 

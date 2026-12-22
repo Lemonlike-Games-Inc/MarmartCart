@@ -113,7 +113,8 @@ Camera calls (always this cart's own player):
 | `OtherPlayerIndex` | player whose cart or chain was hit; 0 for own chain / other |
 | `HitPoint` | closest point on the hit collider to the crashing cart (approximate contact) |
 | `HitDirection` | planar travel direction just before the hit (normalized) |
-| `SpeedBeforeHit` | planar speed just before the hit; use it to scale the effect |
+| `SpeedBeforeHit` | planar speed just before the hit |
+| `ImpactSpeed` | like `SpeedBeforeHit`, but a head-on crash counts both carts' speeds (about 40 instead of 20); use it to scale the effect |
 | `CartsLost` | follower carts the crasher lost (0 is common) |
 | `IsIntoRival` | `RivalChain` or `RivalLeadingCart` |
 

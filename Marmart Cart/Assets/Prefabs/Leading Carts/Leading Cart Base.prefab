@@ -725,7 +725,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cartController: {fileID: 5901886544005484465}
   driftHypeReward: {fileID: 8264941289741221997}
-  blockHypeReward: {fileID: 0}
   stateSystem: {fileID: 0}
   resolvedPlayerIndex: 0
 --- !u!114 &3594244716909788299
@@ -1141,10 +1140,14 @@ MonoBehaviour:
   ghostDuration: 4
   stopDuration: 2
   knockbackImpulse: 400
+  headOnCrashWindow: 0.1
   vulnerableHitCooldown: 0.12
+  ghostActive: 0
   ghostUntilTime: 0
+  ghostWaitingUntilClear: 0
   nextVulnerableHitTime: 0
   checkoutBattleSuppressed: 0
+  crashStopActive: 0
 --- !u!1 &3802168415017804326
 GameObject:
   m_ObjectHideFlags: 0
@@ -11950,6 +11953,7 @@ GameObject:
   - component: {fileID: 7702077170865368901}
   - component: {fileID: 6683664882425533173}
   - component: {fileID: 8719169811613511056}
+  - component: {fileID: 1159382817922628827}
   m_Layer: 7
   m_Name: Leading Cart Base
   m_TagString: Untagged
@@ -12053,6 +12057,21 @@ MonoBehaviour:
   rearLeftWheel: {fileID: 665919797246796519}
   rearRightWheel: {fileID: 6778991874298274214}
   logEvents: 1
+--- !u!114 &1159382817922628827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8009443748923827324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a487ba317d38a24a8cac179f3e02386, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 4f9deae68040ff74da19e969a9466d38, type: 2}
+  bodyBox: {fileID: 1760133054057362376}
+  knockbackActive: 0
 --- !u!1 &8102452254402786791
 GameObject:
   m_ObjectHideFlags: 0

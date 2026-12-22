@@ -41,6 +41,7 @@ public class LeadingCartBattleController : MonoBehaviour
 
     private SnakeCartManager snakeCartManager;
     private SnakeMoveBackwardController moveBackwardController;
+    private CartCrashEffect crashEffect;
 
     #endregion
 
@@ -55,7 +56,7 @@ public class LeadingCartBattleController : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float stopDuration = 2f;
 
-    [Tooltip("Single centralized knockback impulse applied to the leading Rigidbody.")]
+    [Tooltip("Old crash only: knockback impulse on the leading Rigidbody. The new crash uses the CartCrashProfile.")]
     [Min(0f)]
     [SerializeField] private float knockbackImpulse = 200f;
 
@@ -92,7 +93,8 @@ public class LeadingCartBattleController : MonoBehaviour
 
     // Who this player last crashed into (0 = nobody), for the head-on rule.
     private int lastCrashRivalIndex;
-    private float lastCrashTime;
+    private float lastCrashTime = float.NegativeInfinity;
+    private Vector3 velocityBeforeLastCrash;
 
     private BoxCollider[] frontBoxes;
     private Collider[] solidColliders;
@@ -147,6 +149,8 @@ public class LeadingCartBattleController : MonoBehaviour
         {
             cartMaterialManager = cartBody.GetComponentInChildren<CartMaterialManager>(true);
         }
+
+        if (cartBody != null) crashEffect = cartBody.GetComponent<CartCrashEffect>();
 
         frontBoxes = GetComponents<BoxCollider>();
         CacheSolidColliders();
@@ -205,8 +209,7 @@ public class LeadingCartBattleController : MonoBehaviour
             stopRoutine = null;
         }
 
-        crashStopActive = false;
-        ResetWheelMovement();
+        EndCrashStop();
     }
 
     #endregion
@@ -323,7 +326,7 @@ public class LeadingCartBattleController : MonoBehaviour
     {
         if (IsInGhostMode) return;
 
-        CartCrashInfo info = BuildCrashInfo(CartCrashCause.Other, null, null);
+        CartCrashInfo info = BuildCrashInfo(CartCrashCause.Other, null, null, null);
         TryLoseBattle(ref info);
     }
 
@@ -335,7 +338,7 @@ public class LeadingCartBattleController : MonoBehaviour
     {
         if (IsInGhostMode) return;
 
-        CartCrashInfo info = BuildCrashInfo(cause, hitCollider, otherOwner);
+        CartCrashInfo info = BuildCrashInfo(cause, hitCollider, otherOwner, otherBattleController);
 
         if (!TryLoseBattle(ref info)) return;
         if (otherOwner == null) return;
@@ -358,9 +361,11 @@ public class LeadingCartBattleController : MonoBehaviour
 
         lastCrashRivalIndex = info.OtherPlayerIndex;
         lastCrashTime = Time.time;
+        velocityBeforeLastCrash = cartBody != null ? cartBody.linearVelocity : Vector3.zero;
 
         EnterGhostMode(ghostDuration);
-        info.CartsLost = DetachOwnChain();
+        if (crashEffect != null) crashEffect.SetImpact(PlayerIndex, info.ImpactSpeed);
+        info.CartsLost = DetachOwnChain(info.SpeedBeforeHit);
         StopAndKnockBackCart();
 
         OnBattleLost?.Invoke();
@@ -370,7 +375,11 @@ public class LeadingCartBattleController : MonoBehaviour
     }
 
     /// <summary>Must run before StopAndKnockBackCart, which zeroes the velocity.</summary>
-    private CartCrashInfo BuildCrashInfo(CartCrashCause cause, Collider hitCollider, SnakeCartManager otherOwner)
+    private CartCrashInfo BuildCrashInfo(
+        CartCrashCause cause,
+        Collider hitCollider,
+        SnakeCartManager otherOwner,
+        LeadingCartBattleController otherLeadingCart)
     {
         Vector3 planarVelocity = cartBody != null
             ? Vector3.ProjectOnPlane(cartBody.linearVelocity, Vector3.up)
@@ -388,8 +397,32 @@ public class LeadingCartBattleController : MonoBehaviour
             HitPoint = GetHitPoint(hitCollider),
             HitDirection = direction,
             SpeedBeforeHit = planarVelocity.magnitude,
+            ImpactSpeed = GetImpactSpeed(planarVelocity, otherLeadingCart),
             CartsLost = 0
         };
+    }
+
+    // A chain counts as an obstacle: only this cart's speed matters. A leading cart
+    // driving toward this one adds its own speed; one driving away takes none off.
+    private float GetImpactSpeed(Vector3 planarVelocity, LeadingCartBattleController otherLeadingCart)
+    {
+        float ownSpeed = planarVelocity.magnitude;
+
+        if (otherLeadingCart == null || otherLeadingCart.cartBody == null || cartBody == null) return ownSpeed;
+
+        Vector3 toOther = Vector3.ProjectOnPlane(otherLeadingCart.cartBody.position - cartBody.position, Vector3.up);
+        float closingSpeed = Vector3.Dot(planarVelocity - otherLeadingCart.GetVelocityBeforeCrash(), toOther.normalized);
+
+        return Mathf.Max(ownSpeed, closingSpeed);
+    }
+
+    // In a head-on crash the first cart is already thrown back when the second
+    // crash is resolved, so its speed from before that crash is what counts.
+    private Vector3 GetVelocityBeforeCrash()
+    {
+        if (Time.time - lastCrashTime <= headOnCrashWindow) return velocityBeforeLastCrash;
+
+        return cartBody.linearVelocity;
     }
 
     private Vector3 GetHitPoint(Collider hitCollider)
@@ -407,12 +440,20 @@ public class LeadingCartBattleController : MonoBehaviour
         return hitCollider.ClosestPoint(origin);
     }
 
-    private int DetachOwnChain()
+    private int DetachOwnChain(float chainSpeed)
     {
         if (snakeCartManager == null) return 0;
+        if (!IsNewCrashEnabled) return snakeCartManager.DetachAllFollowers();
 
-        return snakeCartManager.DetachAllFollowers();
+        snakeCartManager.FillOwnedFollowerCarts(followerBuffer);
+        int detachedCount = snakeCartManager.DetachAllFollowers();
+        crashEffect.PopChain(followerBuffer, chainSpeed);
+        followerBuffer.Clear();
+
+        return detachedCount;
     }
+
+    private bool IsNewCrashEnabled => crashEffect != null && crashEffect.IsNewCrashEnabled;
 
     private void StopAndKnockBackCart()
     {
@@ -431,16 +472,26 @@ public class LeadingCartBattleController : MonoBehaviour
 
         cartBody.linearVelocity = Vector3.zero;
 
-        if (knockbackImpulse > 0f)
+        if (IsNewCrashEnabled)
+        {
+            crashEffect.BeginKnockback(knockbackDirection);
+        }
+        else if (knockbackImpulse > 0f)
         {
             cartBody.AddForce(knockbackDirection * knockbackImpulse, ForceMode.Impulse);
         }
 
         if (stopDuration > 0f) yield return new WaitForSeconds(stopDuration);
 
-        ResetWheelMovement();
-        crashStopActive = false;
+        EndCrashStop();
         stopRoutine = null;
+    }
+
+    private void EndCrashStop()
+    {
+        crashStopActive = false;
+        if (crashEffect != null) crashEffect.EndKnockback();
+        ResetWheelMovement();
     }
 
     private void StopWheelMovement()

@@ -3,6 +3,50 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-22 03:16 (UTC-7): Post-VGX prototype: whole-player ghost mode and a new crash effect
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort high
+- Summary: Ghost mode now covers the whole player, and a crash throws the chain apart with a force that depends on the impact speed. Liang tested and tuned both in the Editor. The numbers were also checked with Editor physics simulations of the real prefabs.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`):
+  - Ghost mode (60a0e09e): nobody can crash into, bump or cut a ghosted player, head or chain. It ends only when the player overlaps nobody they could crash with; 4 s after a crash and 2 s after a checkout are minimums. The chain blinks after a checkout too. Two players who crash into each other within 0.1 s still both lose. `LeadingCartBattleController`, `CartMaterialManager`, `ChainedCartManager`.
+  - Loose carts stop at walls (60a0e09e): Walls removed from Exclude Layers on the solid box of `FollowingCart` and `FollowingCart InfiniteLIfeTime`.
+  - Stall detection pauses during the 2 s crash stop, plus 0.35 s (`LeadingCartStallController`).
+  - New crash effect, all numbers and the on/off toggle on `SO_Variables/Player Cart/CartCrashProfile`:
+    - `CartCrashEffect` (on `Leading Cart Base`): short braked knock-back, and a kinematic plow that shoves loose carts but cannot be shoved back. The hit runs down the chain and fades per cart (Energy Passed On), with a random strength and side for each cart.
+    - `LooseCartMotion` (on `FollowingCart`): every loose cart is solid to other loose carts, rolls to a stop, and pops with a hop and spin. Uses a tall invisible bumper on the new layer 18, `LooseCart`.
+    - Crash power by impact speed, as a curve. A chain counts as an obstacle; a leading cart driving toward you adds its own speed. New `CartCrashInfo.ImpactSpeed`, also in the cart feedback docs.
+    - Max Scatter Distance: only a cart that would stop past the limit brakes harder.
+- Why:
+  - Rivals were blocked by, or crashed into, players who were still ghosts.
+  - The old crash deleted the chain's speed and added a weak random push, then carts glided through each other without ever stopping. The leading cart had no brake during the crash stop.
+- Decisions:
+  - Not a full physics simulation, and the snake itself is unchanged: this is an effect after the crash. With real links, the chain's momentum shoves the leading cart forward, so the knock-back stays scripted.
+  - Players and chains still drive through loose carts and collect them on touch, also in mid-air.
+  - The old crash stays behind Enable New Crash for a comparison video.
+  - The bumper is tall because overlapping carts with normal boxes separated upward.
+- Open questions:
+  - Next for the crash: a short freeze on impact, a visual tilt, and effects that follow the wave.
+  - A stalled chain that gets cut keeps the old weak push.
+  - The checks were done in `Gameplay Scene 2P`; 4P and a built player are not recorded as tested.
+  - Remove the old crash once the video is recorded.
+
+## 2026-12-21 17:39 (UTC-7): Post-VGX prototype: Hype economy
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort high
+- Summary: Hype now comes from time and combat instead of drifting. Entry written on 2026-12-22 from commit 73156c62.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`, from the VGX build `cl_vgx2026_baseline`):
+  - New `HypeProfile`, shared by all players, with a toggle per mechanic; the Hype numbers moved there from `Leading Cart Base`. It sits with `CartMovementProfile` in `SO_Variables/Player Cart`.
+  - Passive regeneration, faster for short chains and shaped by a curve. It pauses during Speed Up and for 0.5 s after.
+  - One burn rate for every chain length. Speed Up costs 5 Hype to start, which covers the first part of the boost; below 5 it takes what is left.
+  - Drift pays no Hype. The blocker reward is 10% of max Hype instead of 50.
+  - Every fixed reward goes through `CartControlScript.PayHypeReward`: a light preview bar and the text, then the fill. Speed Up shows a draining cost bar and a sinking text.
+  - `ArenaMapRevealStage` has Debug Skip Reveal (Editor only), on in `Gameplay Scene 2P`.
+- Why: Hype should reward fighting and help short chains, and drifting will get its own reward, a burst.
+- Decisions:
+  - No Hype from props or NPCs. Hype is passive regeneration plus the two combat rewards.
+  - The old drift payout and the length-based burn stay behind toggles.
+- Open questions:
+  - Known break: the tutorial's Hype section expects drifting to pay Hype.
+  - Next: a revenge Hype refill for the player who crashed (30% for 1 cart lost, up to 50% for 5 or more), then the drift charge and burst.
+
 ## 2026-12-05 00:47 (UTC-8): Demo final prep 2: Emergency Cart Delivery, double-point final Round, Block Hype, SFX; laptop set-up
 - Model: Claude Fable 5.2 (`claude-fable-5-2`), effort setting 80
 - Summary: The last features and the sound pass for the booth build, and the move to Liang's laptop. This entry was written on the laptop from the git history; the build sessions ran on the desktop, so nothing below was run or seen by this session.
