@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e7dd65d2553cb45993d7066389ff75, type: 3}
+  m_Name: HypeProfile
+  m_EditorClassIdentifier: 
+  maxHype: 100
+  startingHype: 20
+  enablePassiveRegen: 1
+  shortChainRegenPerSecond: 6.7
+  longChainRegenPerSecond: 2
+  shortChainCarts: 0
+  longChainCarts: 10
+  regenByChainLength:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -2.5551708
+      outSlope: -2.5551708
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.046590865
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  regenDelayAfterSpeedup: 0.5
+  burnPerSecond: 10
+  speedupStartCost: 5
+  enableLengthBasedBurn: 0
+  safeCarts: 10
+  firstPenalizedCartMultiplier: 1.5
+  multiplierPerExtraCart: 0.1
+  maxBurnMultiplier: 2.5
+  rewardPreviewSeconds: 0.5
+  rewardTextPopInSeconds: 0.25
+  rewardFillSeconds: 0.5
+  rewardTextFloatSeconds: 1
+  rewardTextFadeStart: 0.35
+  enableDriftHypePayout: 0
+  enableBlockReward: 1
+  blockRewardPercent: 10

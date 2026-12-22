@@ -449,13 +449,7 @@ MonoBehaviour:
   enableDriftSpeedupOverride: 1
   canAim: 0
   keyboardAimFullMagnitudePixels: 300
-  maxHype: 100
-  startingHype: 50
-  baseHypeBurnPerSecond: 10
-  safeOwnedFollowerCount: 10
-  firstPenalizedHypeBurnMultiplier: 1.5
-  hypeBurnMultiplierIncreasePerOwnedCart: 0.1
-  maxHypeBurnMultiplier: 2.5
+  hypeProfile: {fileID: 11400000, guid: 634c3de8549bfe4468ef2408016e3955, type: 2}
   snakeCartManager: {fileID: 0}
   canSpeedup: 1
   currentHype: 50
@@ -568,7 +562,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   driftController: {fileID: 5516393899602412129}
   cartController: {fileID: 5901886544005484465}
-  enableDriftHypeReward: 1
   minimumSuccessDuration: 0.5
   baseHypeGainPerSecond: 8
   maxHypeRewardPerDrift: 100
@@ -791,8 +784,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cartController: {fileID: 5901886544005484465}
   battleController: {fileID: 462242460035479424}
-  enableBlockHypeReward: 1
-  hypePerBlock: 50
   rewardLeadingCartBlocks: 1
   mutualCrashWindow: 0.1
   debugReward: 1

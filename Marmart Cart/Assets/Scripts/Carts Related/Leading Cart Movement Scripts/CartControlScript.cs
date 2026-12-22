@@ -112,38 +112,8 @@ public class CartControlScript : MonoBehaviour
     #region Hype / Speedup
 
     [Header("Hype Resource")]
-    [Min(0.01f)]
-    [SerializeField] private float maxHype = 100f;
-
-    [Min(0f)]
-    [SerializeField] private float startingHype = 50f;
-
-    [Tooltip("Literal Hype consumed per second while Speedup is active before the cart-count multiplier.")]
-    [Min(0f)]
-    [SerializeField] private float baseHypeBurnPerSecond = 100f;
-
-    [Header("Hype Burn / Owned Cart Penalty")]
-    [Tooltip("Owned follower carts at or below this amount do not increase Hype burn. The leading cart is not counted.")]
-    [Min(0)]
-    [SerializeField] private int safeOwnedFollowerCount = 2;
-
-    [Tooltip(
-        "Burn multiplier used by the FIRST owned follower above the safe amount. " +
-        "Example: 1.5 means the first penalized cart immediately burns Hype at 150% of base rate."
-    )]
-    [Min(1f)]
-    [SerializeField] private float firstPenalizedHypeBurnMultiplier = 1.5f;
-
-    [Tooltip(
-        "Additional multiplier added by EACH penalized owned follower AFTER the first one. " +
-        "Example: First Penalty = 1.5 and Increase = 0.15 gives 1.50x, 1.65x, 1.80x..."
-    )]
-    [Min(0f)]
-    [SerializeField] private float hypeBurnMultiplierIncreasePerOwnedCart = 0.15f;
-
-    [Tooltip("Maximum multiplier that owned follower carts may apply to Hype burn.")]
-    [Min(1f)]
-    [SerializeField] private float maxHypeBurnMultiplier = 2.5f;
+    [Tooltip("Hype tuning shared by all players: meter size, regeneration, burn, and which actions pay Hype.")]
+    [SerializeField] private HypeProfile hypeProfile;
 
     [Tooltip("Owned follower source. Includes both active and compact pending carts.")]
     [SerializeField] private SnakeCartManager snakeCartManager;
@@ -156,31 +126,29 @@ public class CartControlScript : MonoBehaviour
     [SerializeField] private int hypeBurnOwnedFollowerCount;
 
     private bool isSpeedingUp;
+    private float hypeRegenDelayRemaining;
+
+    // The start cost is taken on the first unpaused frame of a boost, so pressing
+    // Speed Up while the world is frozen (countdown) costs nothing.
+    private bool speedupStartCharged;
+    private float prepaidHypeBurn;
+
+    /// <summary>The assigned Hype profile, or the built-in defaults when none is assigned. Never null.</summary>
+    public HypeProfile HypeProfile => hypeProfile != null ? hypeProfile : HypeProfile.Fallback;
 
     public float CurrentHype => currentHype;
-    public float MaxHype => maxHype;
-    public float HypeNormalized => maxHype > 0.01f ? Mathf.Clamp01(currentHype / maxHype) : 0f;
+    public float MaxHype => HypeProfile.maxHype;
+    public float HypeNormalized => MaxHype > 0.01f ? Mathf.Clamp01(currentHype / MaxHype) : 0f;
     public int HypeBurnOwnedFollowerCount => hypeBurnOwnedFollowerCount;
-    public int SafeOwnedFollowerCount => safeOwnedFollowerCount;
-    public int PenalizedOwnedFollowerCount => Mathf.Max(0, hypeBurnOwnedFollowerCount - safeOwnedFollowerCount);
-    public float FirstPenalizedHypeBurnMultiplier => firstPenalizedHypeBurnMultiplier;
+    public int SafeOwnedFollowerCount => HypeProfile.safeCarts;
+    public int PenalizedOwnedFollowerCount => Mathf.Max(0, hypeBurnOwnedFollowerCount - SafeOwnedFollowerCount);
+    public float FirstPenalizedHypeBurnMultiplier => HypeProfile.firstPenalizedCartMultiplier;
 
-    public float CurrentHypeBurnMultiplier
-    {
-        get
-        {
-            int penalizedCount = PenalizedOwnedFollowerCount;
-            if (penalizedCount <= 0) return 1f;
+    public float CurrentHypeBurnMultiplier => HypeProfile.GetBurnMultiplier(hypeBurnOwnedFollowerCount);
+    public float CurrentHypeBurnPerSecond => HypeProfile.burnPerSecond * CurrentHypeBurnMultiplier;
 
-            float multiplier =
-                firstPenalizedHypeBurnMultiplier +
-                (penalizedCount - 1) * hypeBurnMultiplierIncreasePerOwnedCart;
-
-            return Mathf.Min(maxHypeBurnMultiplier, multiplier);
-        }
-    }
-
-    public float CurrentHypeBurnPerSecond => baseHypeBurnPerSecond * CurrentHypeBurnMultiplier;
+    /// <summary>Passive regeneration rate for the current chain length, whether or not it is paused right now.</summary>
+    public float CurrentHypeRegenPerSecond => HypeProfile.GetRegenPerSecond(hypeBurnOwnedFollowerCount);
 
     public event System.Action<float, float> OnHypeChanged;
     public event System.Action<float> OnHypeBurnRateChanged;
@@ -616,7 +584,12 @@ public class CartControlScript : MonoBehaviour
 
     private void Start()
     {
-        currentHype = Mathf.Clamp(startingHype, 0f, maxHype);
+        if (hypeProfile == null)
+        {
+            Debug.LogWarning("[CartControlScript] No Hype Profile assigned. Using the built-in default numbers.", this);
+        }
+
+        currentHype = Mathf.Clamp(HypeProfile.startingHype, 0f, MaxHype);
         BindSnakeCartManager();
         NotifyHypeChanged();
     }
@@ -629,18 +602,6 @@ public class CartControlScript : MonoBehaviour
     private void OnValidate()
     {
         keyboardAimFullMagnitudePixels = Mathf.Max(1f, keyboardAimFullMagnitudePixels);
-        maxHype = Mathf.Max(0.01f, maxHype);
-        startingHype = Mathf.Clamp(startingHype, 0f, maxHype);
-        baseHypeBurnPerSecond = Mathf.Max(0f, baseHypeBurnPerSecond);
-        safeOwnedFollowerCount = Mathf.Max(0, safeOwnedFollowerCount);
-        firstPenalizedHypeBurnMultiplier = Mathf.Max(1f, firstPenalizedHypeBurnMultiplier);
-        hypeBurnMultiplierIncreasePerOwnedCart = Mathf.Max(0f, hypeBurnMultiplierIncreasePerOwnedCart);
-        maxHypeBurnMultiplier = Mathf.Max(1f, maxHypeBurnMultiplier);
-
-        // Keep the cap logically at or above the first penalized value.
-        maxHypeBurnMultiplier = Mathf.Max(maxHypeBurnMultiplier, firstPenalizedHypeBurnMultiplier);
-
-        if (!Application.isPlaying) currentHype = Mathf.Clamp(startingHype, 0f, maxHype);
     }
 
     private void Update()
@@ -663,6 +624,8 @@ public class CartControlScript : MonoBehaviour
         }
 
         UpdateSpeedup();
+        UpdatePassiveHypeRegen();
+        UpdatePendingHypeRewards();
         UpdateHeldEvents();
     }
 
@@ -763,6 +726,8 @@ public class CartControlScript : MonoBehaviour
 
         if (enableDriftSpeedupOverride) StopDriftInputForSpeedup("Speedup pressed");
         isSpeedingUp = true;
+        speedupStartCharged = false;
+        prepaidHypeBurn = 0f;
     }
 
     private bool CanBeginSpeedup()
@@ -804,16 +769,51 @@ public class CartControlScript : MonoBehaviour
             return;
         }
 
-        if (!CanBeginSpeedup())
+        if (!CanSpeedingUp())
         {
             StopSpeedupInput();
             return;
         }
 
-        RemoveHype(CurrentHypeBurnPerSecond * Time.deltaTime);
+        if (!speedupStartCharged && Time.deltaTime > 0f) ChargeSpeedupStart();
+
+        float burn = CurrentHypeBurnPerSecond * Time.deltaTime;
+        float coveredByStartCost = Mathf.Min(prepaidHypeBurn, burn);
+
+        prepaidHypeBurn -= coveredByStartCost;
+        RemoveHype(burn - coveredByStartCost);
         OnSpeedupHeld?.Invoke(true);
 
-        if (currentHype <= 0.01f) StopSpeedupInput();
+        if (currentHype <= 0.01f && prepaidHypeBurn <= 0f) StopSpeedupInput();
+    }
+
+    // Taken at once and not refunded, so a short tap never costs less than this.
+    // With less Hype left, all of it is taken and buys a shorter boost.
+    private void ChargeSpeedupStart()
+    {
+        speedupStartCharged = true;
+        prepaidHypeBurn = Mathf.Min(HypeProfile.speedupStartCost, currentHype);
+        RemoveHype(prepaidHypeBurn);
+
+        if (prepaidHypeBurn > 0f) OnHypeCostPaid?.Invoke(prepaidHypeBurn);
+    }
+
+    // Pauses while Speed Up is spending. Scaled time, so it also stops while the world is paused.
+    private void UpdatePassiveHypeRegen()
+    {
+        if (isSpeedingUp)
+        {
+            hypeRegenDelayRemaining = HypeProfile.regenDelayAfterSpeedup;
+            return;
+        }
+
+        if (hypeRegenDelayRemaining > 0f)
+        {
+            hypeRegenDelayRemaining -= Time.deltaTime;
+            return;
+        }
+
+        if (currentHype < MaxHype) AddHype(CurrentHypeRegenPerSecond * Time.deltaTime);
     }
 
     private void UpdateHeldEvents()
@@ -1222,12 +1222,13 @@ public class CartControlScript : MonoBehaviour
 
     #region Hype Resource
 
+    /// <summary>Changes the meter at once. For regeneration, resets and debug; a reward uses PayHypeReward.</summary>
     public void AddHype(float amount)
     {
         if (amount <= 0f) return;
 
         float previousHype = currentHype;
-        currentHype = Mathf.Clamp(currentHype + amount, 0f, maxHype);
+        currentHype = Mathf.Clamp(currentHype + amount, 0f, MaxHype);
 
         if (!Mathf.Approximately(previousHype, currentHype)) NotifyHypeChanged();
     }
@@ -1244,7 +1245,93 @@ public class CartControlScript : MonoBehaviour
 
     private void NotifyHypeChanged()
     {
-        OnHypeChanged?.Invoke(currentHype, maxHype);
+        OnHypeChanged?.Invoke(currentHype, MaxHype);
+    }
+
+    #endregion
+
+    #region Hype Rewards
+
+    private struct PendingReward
+    {
+        public int Id;
+        public float Amount;
+        public float PayTime;
+        public PlayerHypeRewardSource Source;
+    }
+
+    private readonly System.Collections.Generic.List<PendingReward> pendingHypeRewards =
+        new System.Collections.Generic.List<PendingReward>(4);
+
+    /// <summary>Hype already earned and about to be paid. The HUD previews it.</summary>
+    public float PendingHypeRewardTotal { get; private set; }
+
+    private int lastHypeRewardId;
+
+    /// <summary>Hype was taken in one go (Speed Up start). Argument: the amount. For presentation.</summary>
+    public event System.Action<float> OnHypeCostPaid;
+
+    /// <summary>A reward was earned and its preview starts. Arguments: reward id, the Hype that fits in the meter, what paid it.</summary>
+    public event System.Action<int, float, PlayerHypeRewardSource> OnHypeRewardStarted;
+
+    /// <summary>That reward reached the meter. Arguments: reward id, the Hype that was really added (can be 0).</summary>
+    public event System.Action<int, float> OnHypeRewardPaid;
+
+    /// <summary>
+    /// The one way to pay a fixed amount of Hype (everything except passive
+    /// regeneration): the HUD previews it, then it is paid after the profile's
+    /// Reward Preview Seconds. Hype that does not fit in the meter is lost.
+    /// The whole timeline is on the HypeProfile.
+    /// </summary>
+    public void PayHypeReward(float amount, PlayerHypeRewardSource source)
+    {
+        if (amount <= 0f) return;
+
+        float amountThatFits = Mathf.Clamp(MaxHype - currentHype - PendingHypeRewardTotal, 0f, amount);
+
+        lastHypeRewardId++;
+
+        pendingHypeRewards.Add(new PendingReward
+        {
+            Id = lastHypeRewardId,
+            Amount = amount,
+            PayTime = Time.time + HypeProfile.rewardPreviewSeconds,
+            Source = source
+        });
+
+        PendingHypeRewardTotal += amount;
+        OnHypeRewardStarted?.Invoke(lastHypeRewardId, amountThatFits, source);
+    }
+
+    private void UpdatePendingHypeRewards()
+    {
+        if (pendingHypeRewards.Count == 0) return;
+
+        float stillPending = 0f;
+
+        for (int i = 0; i < pendingHypeRewards.Count; i++)
+        {
+            PendingReward reward = pendingHypeRewards[i];
+
+            if (Time.time < reward.PayTime)
+            {
+                stillPending += reward.Amount;
+                continue;
+            }
+
+            pendingHypeRewards.RemoveAt(i);
+            i--;
+
+            float hypeBefore = currentHype;
+            AddHype(reward.Amount);
+            float added = currentHype - hypeBefore;
+
+            Debug.Log($"[Hype] {reward.Source} reward: +{added:F1} of {reward.Amount:F1}", this);
+
+            OnHypeRewardPaid?.Invoke(reward.Id, added);
+        }
+
+        PendingHypeRewardTotal = stillPending;
     }
 
     #endregion

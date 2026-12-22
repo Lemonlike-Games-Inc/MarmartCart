@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Pays Hype to this player for a block: a rival crashed into this player's
 /// chain or leading cart (LeadingCartBattleController.OnCausedCrash).
+/// The toggle and the amount are on the HypeProfile (Blocker Reward).
 ///
 /// Each block pays on its own, so two rivals crashing at once pay twice.
 /// Hype that does not fit in the meter is lost, as with the drift reward.
@@ -30,12 +31,6 @@ public class CartBlockHypeReward : MonoBehaviour
     #region Reward Rules
 
     [Header("Reward")]
-    [SerializeField] private bool enableBlockHypeReward = true;
-
-    [Tooltip("Hype paid for each rival who crashes into this player.")]
-    [Min(0f)]
-    [SerializeField] private float hypePerBlock = 50f;
-
     [Tooltip("On: a rival crashing into this player's leading cart also pays. Off: only crashes into the chain pay.")]
     [SerializeField] private bool rewardLeadingCartBlocks = true;
 
@@ -58,11 +53,8 @@ public class CartBlockHypeReward : MonoBehaviour
     private readonly float[] crashedIntoRivalTime = new float[MaxPlayers + 1];
     private int pendingBlockCount;
 
-    public bool BlockHypeRewardEnabled => enableBlockHypeReward;
-    public float HypePerBlock => hypePerBlock;
-
-    /// <summary>A block paid its reward. Argument: the Hype added. For presentation (HUD, feedback).</summary>
-    public event System.Action<float> OnHypeRewardPaid;
+    public bool BlockHypeRewardEnabled => cartController != null && cartController.HypeProfile.enableBlockReward;
+    public float HypePerBlock => cartController != null ? cartController.HypeProfile.BlockRewardHype : 0f;
 
     #endregion
 
@@ -139,7 +131,7 @@ public class CartBlockHypeReward : MonoBehaviour
     // A rival crashed into this player. info.Cause is from the rival's side.
     private void HandleCausedCrash(CartCrashInfo info)
     {
-        if (!enableBlockHypeReward || hypePerBlock <= 0f) return;
+        if (!BlockHypeRewardEnabled || HypePerBlock <= 0f) return;
         if (info.Cause == CartCrashCause.RivalLeadingCart && !rewardLeadingCartBlocks) return;
 
         int rival = info.CrashedPlayerIndex;
@@ -166,16 +158,9 @@ public class CartBlockHypeReward : MonoBehaviour
     {
         if (cartController == null) return;
 
-        float hypeBefore = cartController.CurrentHype;
-        cartController.AddHype(hypePerBlock);
-        float added = cartController.CurrentHype - hypeBefore;
+        cartController.PayHypeReward(HypePerBlock, PlayerHypeRewardSource.Block);
 
-        if (debugReward)
-        {
-            Debug.Log($"[Block Hype] P{PlayerIndex} blocked P{rival} | +{added:F1} Hype (of {hypePerBlock:F0})", this);
-        }
-
-        if (added > 0.01f) OnHypeRewardPaid?.Invoke(added);
+        if (debugReward) Debug.Log($"[Block Hype] P{PlayerIndex} blocked P{rival}", this);
     }
 
     private int PlayerIndex => battleController != null ? battleController.PlayerIndex : 0;

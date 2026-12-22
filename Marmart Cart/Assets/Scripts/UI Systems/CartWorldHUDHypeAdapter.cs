@@ -10,7 +10,9 @@ using UnityEngine;
 /// - Hype
 /// - drift success preview
 /// - drift failure preview
-/// - the moment a drift or a block pays its Hype reward (for the Hype reward pop)
+/// - the preview of any Hype reward that is about to be paid
+/// - the moments a Hype reward starts and is paid (for the reward text and the fill)
+/// - the moment a fixed Hype cost is taken (for the cost bar and its text)
 ///
 /// It does not overwrite Load / Speed / Streak state.
 /// </summary>
@@ -25,10 +27,6 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
 
     [SerializeField]
     private CartDriftHypeReward driftHypeReward;
-
-    [Tooltip("Auto-found on this cart if left empty.")]
-    [SerializeField]
-    private CartBlockHypeReward blockHypeReward;
 
     [Header("HUD State")]
     [SerializeField]
@@ -54,11 +52,6 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
             driftHypeReward = GetComponentInParent<CartDriftHypeReward>();
         }
 
-        if (blockHypeReward == null)
-        {
-            blockHypeReward = GetComponentInParent<CartBlockHypeReward>();
-        }
-
         if (stateSystem == null)
         {
             stateSystem = FindFirstObjectByType<PlayerWorldHUDStateSystem>();
@@ -70,27 +63,21 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
 
     private void OnEnable()
     {
-        if (driftHypeReward != null)
+        if (cartController != null)
         {
-            driftHypeReward.OnHypeRewardPaid += HandleDriftHypeRewardPaid;
-        }
-
-        if (blockHypeReward != null)
-        {
-            blockHypeReward.OnHypeRewardPaid += HandleBlockHypeRewardPaid;
+            cartController.OnHypeRewardStarted += HandleHypeRewardStarted;
+            cartController.OnHypeRewardPaid += HandleHypeRewardPaid;
+            cartController.OnHypeCostPaid += HandleHypeCostPaid;
         }
     }
 
     private void OnDisable()
     {
-        if (driftHypeReward != null)
+        if (cartController != null)
         {
-            driftHypeReward.OnHypeRewardPaid -= HandleDriftHypeRewardPaid;
-        }
-
-        if (blockHypeReward != null)
-        {
-            blockHypeReward.OnHypeRewardPaid -= HandleBlockHypeRewardPaid;
+            cartController.OnHypeRewardStarted -= HandleHypeRewardStarted;
+            cartController.OnHypeRewardPaid -= HandleHypeRewardPaid;
+            cartController.OnHypeCostPaid -= HandleHypeCostPaid;
         }
 
         if (stateSystem != null &&
@@ -112,7 +99,7 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         }
 
         PushHypeState();
-        PushDriftPreviewState();
+        PushRewardPreviewState();
     }
 
     #endregion
@@ -131,17 +118,7 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         );
     }
 
-    private void HandleDriftHypeRewardPaid(float amount)
-    {
-        ReportHypeReward(amount, PlayerHypeRewardSource.Drift);
-    }
-
-    private void HandleBlockHypeRewardPaid(float amount)
-    {
-        ReportHypeReward(amount, PlayerHypeRewardSource.Block);
-    }
-
-    private void ReportHypeReward(float amount, PlayerHypeRewardSource source)
+    private void HandleHypeRewardStarted(int rewardId, float amount, PlayerHypeRewardSource source)
     {
         if (stateSystem == null ||
             resolvedPlayerIndex <= 0)
@@ -149,18 +126,64 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
             return;
         }
 
-        stateSystem.ReportHypeReward(
+        stateSystem.ReportHypeRewardStarted(
             resolvedPlayerIndex,
+            rewardId,
             amount,
-            source
+            source,
+            cartController.HypeProfile
         );
     }
 
-    private void PushDriftPreviewState()
+    private void HandleHypeRewardPaid(int rewardId, float amountAdded)
     {
-        if (driftHypeReward == null ||
-            !driftHypeReward.IsTrackingDrift ||
-            !driftHypeReward.HasPendingReward)
+        if (stateSystem == null ||
+            resolvedPlayerIndex <= 0)
+        {
+            return;
+        }
+
+        stateSystem.ReportHypeRewardPaid(
+            resolvedPlayerIndex,
+            rewardId,
+            amountAdded / cartController.MaxHype,
+            cartController.HypeProfile
+        );
+    }
+
+    private void HandleHypeCostPaid(float amount)
+    {
+        if (stateSystem == null ||
+            resolvedPlayerIndex <= 0)
+        {
+            return;
+        }
+
+        stateSystem.ReportHypeCost(
+            resolvedPlayerIndex,
+            amount,
+            amount / cartController.MaxHype,
+            cartController.HypeProfile
+        );
+    }
+
+    // One light bar for everything the player is about to be paid: rewards already
+    // earned, plus the drift reward still building up (VGX rule, when it is on).
+    private void PushRewardPreviewState()
+    {
+        bool driftPending =
+            driftHypeReward != null &&
+            driftHypeReward.IsTrackingDrift &&
+            driftHypeReward.HasPendingReward;
+
+        float previewHype = cartController.PendingHypeRewardTotal;
+
+        if (driftPending)
+        {
+            previewHype += driftHypeReward.EffectivePendingHypeReward;
+        }
+
+        if (previewHype <= 0f)
         {
             stateSystem.ClearAllDriftPreviews(
                 resolvedPlayerIndex
@@ -172,13 +195,13 @@ public class CartWorldHUDHypeAdapter : MonoBehaviour
         stateSystem.SetDriftRewardPreview(
             resolvedPlayerIndex,
             true,
-            driftHypeReward.EffectivePendingHypeReward
+            previewHype
         );
 
         stateSystem.SetDriftPenaltyPreview(
             resolvedPlayerIndex,
-            driftHypeReward.FailedDriftHypePenaltyEnabled,
-            driftHypeReward.PotentialFailedDriftHypePenalty
+            driftPending && driftHypeReward.FailedDriftHypePenaltyEnabled,
+            driftPending ? driftHypeReward.PotentialFailedDriftHypePenalty : 0f
         );
     }
 

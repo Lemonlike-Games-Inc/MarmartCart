@@ -63,8 +63,17 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
 
     public event Action<int, PlayerWorldHUDStateChange> OnStateChanged;
 
-    /// <summary>A player was paid Hype: player index (1-4), amount, source. A moment, not stored state.</summary>
-    public event Action<int, float, PlayerHypeRewardSource> OnHypeRewarded;
+    /// <summary>
+    /// A Hype reward starts its preview: player index (1-4), reward id, amount, source, and the
+    /// profile with the payout timeline. A moment, not stored state.
+    /// </summary>
+    public event Action<int, int, float, PlayerHypeRewardSource, HypeProfile> OnHypeRewardStarted;
+
+    /// <summary>That reward was paid: player index (1-4), reward id, the part of the meter it added (0 to 1), profile.</summary>
+    public event Action<int, int, float, HypeProfile> OnHypeRewardPaid;
+
+    /// <summary>A fixed Hype cost was taken: player index (1-4), amount, the part of the meter it took (0 to 1), profile.</summary>
+    public event Action<int, float, float, HypeProfile> OnHypeCostPaid;
 
     #region Unity
 
@@ -144,19 +153,55 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
         );
     }
 
-    /// <summary>Tells the HUD that this player was just paid Hype. The Hype value itself still comes through SetHype.</summary>
-    public void ReportHypeReward(
+    /// <summary>Tells the HUD that a Hype reward was earned and will be paid in a moment.</summary>
+    public void ReportHypeRewardStarted(
         int playerIndex,
+        int rewardId,
         float amount,
-        PlayerHypeRewardSource source)
+        PlayerHypeRewardSource source,
+        HypeProfile timeline)
     {
         if (amount <= 0f ||
+            timeline == null ||
             !TryGetStateIndex(playerIndex, out _))
         {
             return;
         }
 
-        OnHypeRewarded?.Invoke(playerIndex, amount, source);
+        OnHypeRewardStarted?.Invoke(playerIndex, rewardId, amount, source, timeline);
+    }
+
+    /// <summary>Tells the HUD that this reward was just paid. The Hype value itself still comes through SetHype.</summary>
+    public void ReportHypeRewardPaid(
+        int playerIndex,
+        int rewardId,
+        float addedNormalized,
+        HypeProfile timeline)
+    {
+        if (timeline == null ||
+            !TryGetStateIndex(playerIndex, out _))
+        {
+            return;
+        }
+
+        OnHypeRewardPaid?.Invoke(playerIndex, rewardId, addedNormalized, timeline);
+    }
+
+    /// <summary>Tells the HUD that a fixed amount of Hype was just taken. The Hype value itself still comes through SetHype.</summary>
+    public void ReportHypeCost(
+        int playerIndex,
+        float amount,
+        float takenNormalized,
+        HypeProfile timeline)
+    {
+        if (amount <= 0f ||
+            timeline == null ||
+            !TryGetStateIndex(playerIndex, out _))
+        {
+            return;
+        }
+
+        OnHypeCostPaid?.Invoke(playerIndex, amount, takenNormalized, timeline);
     }
 
     #endregion

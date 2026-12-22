@@ -42,6 +42,10 @@ public sealed class ArenaMapRevealStage : PreRoundStage
     [Tooltip("Off = only before Round 1.")]
     [SerializeField] private bool beforeEveryRound;
 
+    [Header("Debug")]
+    [Tooltip("Testing: go straight to the Round title and countdown. Works only in the Editor, so a build always shows the reveal.")]
+    [SerializeField] private bool debugSkipReveal;
+
     private bool running;
     private bool showing;
     private bool finished;
@@ -56,7 +60,8 @@ public sealed class ArenaMapRevealStage : PreRoundStage
 
     public override bool IsFinished => finished;
 
-    public override bool RunsBeforeRound(int round) => beforeEveryRound || round == 1;
+    public override bool RunsBeforeRound(int round) =>
+        !(debugSkipReveal && Application.isEditor) && (beforeEveryRound || round == 1);
 
     #region Unity
 

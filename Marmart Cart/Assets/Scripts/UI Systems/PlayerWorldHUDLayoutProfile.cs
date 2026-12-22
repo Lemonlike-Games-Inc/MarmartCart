@@ -386,6 +386,42 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     [Min(0.01f)]
     [SerializeField] private float hypeSpeedupFlashFrequencyHz = 3f;
 
+    [Header("Hype Spend (Speed Up)")]
+    [Tooltip("Hype going out: the whole fill turns this color while Speed Up burns. Also the cost text.")]
+    [SerializeField] private Color hypeSpendColor = new Color(1f, 0.82f, 0.15f, 1f);
+
+    [Tooltip("The cost bar, and the color the burning fill softly pulses toward. Keep it close to Hype Spend Color.")]
+    [SerializeField] private Color hypeSpendLightColor = new Color(1f, 0.94f, 0.6f, 1f);
+
+    [Tooltip("How far the burning fill pulses toward the light color. 0 = steady, no pulse. Speed: Hype Speedup Flash Frequency Hz.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float hypeSpendPulseStrength = 0.35f;
+
+    [Tooltip("Seconds the fill takes to fade between its normal color and Hype Spend Color, so quick taps do not flash.")]
+    [Min(0f)]
+    [SerializeField] private float hypeSpendFadeSeconds = 0.15f;
+
+    [Tooltip("Off: the burning fill flashes between green and Hype Speedup Flash Color instead, as in the VGX build.")]
+    [SerializeField] private bool burnInSpendColor = true;
+
+    [Tooltip("Shows the part a fixed cost just took as a bar that drains away. Its timing is on the HypeProfile (Fixed Cost Timeline).")]
+    [SerializeField] private bool showHypeCostBar = true;
+
+    [Tooltip("Shows a text for a fixed cost, for example \"SPEED UP!\" over \"-5\". It sinks, where reward texts float up.")]
+    [SerializeField] private bool showHypeCostPop = true;
+
+    [SerializeField] private string hypeCostPopSpeedupLabel = "SPEED UP!";
+
+    [Tooltip("Where the cost text starts (its left edge), relative to the central HUDWorldAnchor screen position.")]
+    [SerializeField] private Vector2 hypeCostPopStartOffsetPixels = new Vector2(97f, -20f);
+
+    [Tooltip("Text size, relative to the smallest reward text.")]
+    [Min(0.05f)]
+    [SerializeField] private float hypeCostPopScale = 0.7f;
+
+    [Tooltip("How far the text sinks before it is gone.")]
+    [SerializeField] private float hypeCostPopSinkPixels = 34f;
+
     [Header("Hype Fill Animation")]
     [Tooltip(
         "Animate positive Hype changes so the active fill travels toward the new value instead of teleporting. " +
@@ -394,7 +430,8 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     [SerializeField] private bool animateHypeGainFill = true;
 
     [Tooltip(
-        "How quickly the displayed Hype fill moves upward, in normalized bar units per second. " +
+        "How quickly the displayed Hype fill moves upward for a gain that is not a reward (debug refill, tutorial reset), " +
+        "in normalized bar units per second. A reward's fill time is on the HypeProfile. " +
         "Example: 0.75 means a +25% Hype gain takes about 0.33 seconds."
     )]
     [Min(0.01f)]
@@ -403,7 +440,7 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     [Header("Hype Reward Pop")]
     [Tooltip(
         "Small two-line text that pops at the Hype meter when Hype is paid, for example \"DRIFT!\" over \"+30\": " +
-        "it pops at a random tilt, then floats up and fades out. " +
+        "it pops at a random tilt, then floats up and fades out. Its timing is on the HypeProfile (Reward Payout Timeline). " +
         "Fields with X and Y: X is for the smallest reward, Y for the biggest (see Amount Range)."
     )]
     [SerializeField] private bool showHypeRewardPop = true;
@@ -428,19 +465,16 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
 
     [Tooltip(
         "Hype amount that counts as the smallest reward (X) and as the biggest reward (Y). " +
-        "Size, time on screen and float distance are mapped between the two."
+        "Size and float distance are mapped between the two."
     )]
     [SerializeField] private Vector2 hypeRewardPopAmountRange = new Vector2(5f, 40f);
 
     [Tooltip("Font size: X for the smallest reward, Y for the biggest.")]
     [SerializeField] private Vector2 hypeRewardPopFontSizePixels = new Vector2(150f, 240f);
 
-    [Tooltip("Seconds on screen, from the pop until fully faded: X for the smallest reward, Y for the biggest.")]
-    [SerializeField] private Vector2 hypeRewardPopLifetimeSeconds = new Vector2(0.9f, 1.6f);
-
     [Tooltip(
         "How far it floats up before it is gone: X for the smallest reward, Y for the biggest. " +
-        "Float speed is this distance over the time on screen."
+        "Float speed is this distance over Reward Text Float Seconds on the HypeProfile."
     )]
     [SerializeField] private Vector2 hypeRewardPopRisePixels = new Vector2(34f, 46f);
 
@@ -457,17 +491,9 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     )]
     [SerializeField] private float hypeRewardPopLineSpacing = -20f;
 
-    [Tooltip("Length of the pop at the start: the text grows to Peak Scale, then settles to normal size.")]
-    [Min(0f)]
-    [SerializeField] private float hypeRewardPopSeconds = 0.22f;
-
     [Tooltip("Biggest size during the pop. 1 = no overshoot.")]
     [Min(1f)]
     [SerializeField] private float hypeRewardPopPeakScale = 1.5f;
-
-    [Tooltip("Part of the time on screen (0 to 1) after which the text starts to fade out.")]
-    [Range(0f, 0.95f)]
-    [SerializeField] private float hypeRewardPopFadeStart = 0.45f;
 
     [SerializeField] private bool hypeRewardPopBold = true;
     [SerializeField] private Color hypeRewardPopTextColor = new Color(0.20f, 1f, 0.57f, 1f);
@@ -840,6 +866,17 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     public Color HypeFillColor => hypeFillColor;
     public bool FlashHypeFillWhileSpeedingUp => flashHypeFillWhileSpeedingUp;
     public Color HypeSpeedupFlashColor => hypeSpeedupFlashColor;
+    public bool BurnInSpendColor => burnInSpendColor;
+    public Color HypeSpendColor => hypeSpendColor;
+    public Color HypeSpendLightColor => hypeSpendLightColor;
+    public float HypeSpendPulseStrength => hypeSpendPulseStrength;
+    public float HypeSpendFadeSeconds => hypeSpendFadeSeconds;
+    public bool ShowHypeCostBar => showHypeCostBar;
+    public bool ShowHypeCostPop => showHypeCostPop;
+    public string HypeCostPopSpeedupLabel => hypeCostPopSpeedupLabel;
+    public Vector2 HypeCostPopStartOffsetPixels => hypeCostPopStartOffsetPixels * masterScale;
+    public float HypeCostPopFontSizePixels => GetHypeRewardPopFontSizePixels(0f) * hypeCostPopScale;
+    public float HypeCostPopSinkPixels => hypeCostPopSinkPixels * masterScale;
     public float HypeSpeedupFlashFrequencyHz =>
         Mathf.Max(0.01f, hypeSpeedupFlashFrequencyHz);
     public bool AnimateHypeGainFill => animateHypeGainFill;
@@ -850,9 +887,7 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     public float HypeRewardPopMaxTiltDegrees => hypeRewardPopMaxTiltDegrees;
     public float HypeRewardPopStackSpacingPixels => hypeRewardPopStackSpacingPixels * masterScale;
     public float HypeRewardPopLineSpacing => hypeRewardPopLineSpacing;
-    public float HypeRewardPopSeconds => hypeRewardPopSeconds;
     public float HypeRewardPopPeakScale => Mathf.Max(1f, hypeRewardPopPeakScale);
-    public float HypeRewardPopFadeStart => hypeRewardPopFadeStart;
     public bool HypeRewardPopBold => hypeRewardPopBold;
     public Color HypeRewardPopTextColor => hypeRewardPopTextColor;
     public Color HypeRewardPopShadowColor => hypeRewardPopShadowColor;
@@ -869,9 +904,6 @@ public class PlayerWorldHUDLayoutProfile : ScriptableObject
     // strength01: GetHypeRewardPopStrength.
     public float GetHypeRewardPopFontSizePixels(float strength01) =>
         Mathf.Lerp(hypeRewardPopFontSizePixels.x, hypeRewardPopFontSizePixels.y, strength01) * masterScale;
-
-    public float GetHypeRewardPopLifetimeSeconds(float strength01) =>
-        Mathf.Max(0.05f, Mathf.Lerp(hypeRewardPopLifetimeSeconds.x, hypeRewardPopLifetimeSeconds.y, strength01));
 
     public float GetHypeRewardPopRisePixels(float strength01) =>
         Mathf.Lerp(hypeRewardPopRisePixels.x, hypeRewardPopRisePixels.y, strength01) * masterScale;

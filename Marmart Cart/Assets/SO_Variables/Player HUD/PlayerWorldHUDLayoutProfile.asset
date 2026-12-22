@@ -31,6 +31,13 @@ MonoBehaviour:
   moveBackwardPromptTextOffsetPixels: {x: 3, y: 0}
   moveBackwardPromptFontSizePixels: 200
   moveBackwardPromptTextColor: {r: 1, g: 1, b: 1, a: 1}
+  showEmergencyCartsPrompt: 1
+  emergencyCartsPromptOffsetPixels: {x: 0, y: -96}
+  emergencyCartsPromptBackgroundSizePixels: {x: 242, y: 38}
+  emergencyCartsPromptCircleOffsetPixels: {x: -97.9, y: -0.55}
+  emergencyCartsPromptCircleColor: {r: 0.2, g: 0.72, b: 1, a: 1}
+  emergencyCartsPromptText: X for Emergency Carts
+  emergencyCartsPromptTextOffsetPixels: {x: 3, y: 0}
   showCheckoutPrompt: 1
   checkoutPromptOffsetPixels: {x: 200, y: -3}
   checkoutPromptMasterScale: 1
@@ -118,20 +125,30 @@ MonoBehaviour:
   flashHypeFillWhileSpeedingUp: 1
   hypeSpeedupFlashColor: {r: 0, g: 0.7610062, b: 0.034434758, a: 1}
   hypeSpeedupFlashFrequencyHz: 3
+  hypeSpendColor: {r: 0.9308176, g: 0.37353605, b: 0.28978276, a: 1}
+  hypeSpendLightColor: {r: 0.9811321, g: 0.6638146, b: 0.6386614, a: 1}
+  hypeSpendPulseStrength: 1
+  hypeSpendFadeSeconds: 0.15
+  burnInSpendColor: 1
+  showHypeCostBar: 1
+  showHypeCostPop: 1
+  hypeCostPopSpeedupLabel: SPEED UP!
+  hypeCostPopStartOffsetPixels: {x: 97, y: -20}
+  hypeCostPopScale: 1.09
+  hypeCostPopSinkPixels: 34
   animateHypeGainFill: 1
   hypeGainFillSpeedNormalizedPerSecond: 0.75
   showHypeRewardPop: 1
   hypeRewardPopDriftLabel: DRIFT!
-  hypeRewardPopOffsetPixels: {x: 185, y: 44}
+  hypeRewardPopBlockLabel: BLOCK!
+  hypeRewardPopStartOffsetPixels: {x: 97, y: 44}
   hypeRewardPopMaxTiltDegrees: 12
   hypeRewardPopAmountRange: {x: 5, y: 40}
   hypeRewardPopFontSizePixels: {x: 150, y: 240}
-  hypeRewardPopLifetimeSeconds: {x: 0.9, y: 1.6}
   hypeRewardPopRisePixels: {x: 34, y: 46}
   hypeRewardPopStackSpacingPixels: 30
-  hypeRewardPopSeconds: 0.22
+  hypeRewardPopLineSpacing: -20
   hypeRewardPopPeakScale: 1.5
-  hypeRewardPopFadeStart: 0.45
   hypeRewardPopBold: 1
   hypeRewardPopTextColor: {r: 0.2, g: 1, b: 0.57, a: 1}
   hypeRewardPopShadowColor: {r: 0.04, g: 0.07, b: 0.1, a: 0.9}

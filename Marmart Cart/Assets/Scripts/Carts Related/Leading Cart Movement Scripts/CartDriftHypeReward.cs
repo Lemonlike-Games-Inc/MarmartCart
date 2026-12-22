@@ -17,6 +17,9 @@ using UnityEngine.Serialization;
 ///     failed drift = lose up to 10 existing Hype.
 ///
 /// Intentional clean release/cancel does NOT use the failure penalty path.
+///
+/// VGX rule, kept for comparison: Enable Drift Hype Payout on the HypeProfile
+/// turns it on or off.
 /// </summary>
 public class CartDriftHypeReward : MonoBehaviour
 {
@@ -29,10 +32,6 @@ public class CartDriftHypeReward : MonoBehaviour
     #endregion
 
     #region Reward Rules
-
-    [Header("Reward Toggle")]
-    [FormerlySerializedAs("enableDriftFuelReward")]
-    [SerializeField] private bool enableDriftHypeReward = true;
 
     [Header("Success Rules")]
     [SerializeField] private float minimumSuccessDuration = 0.6f;
@@ -111,10 +110,8 @@ public class CartDriftHypeReward : MonoBehaviour
     private float currentDurationRewardMultiplier = 1f;
     private float currentTightnessRewardMultiplier = 1f;
 
-    public bool DriftHypeRewardEnabled => enableDriftHypeReward;
-
-    /// <summary>A clean drift paid its reward. Argument: the Hype added. For presentation (HUD, feedback).</summary>
-    public event System.Action<float> OnHypeRewardPaid;
+    public bool DriftHypeRewardEnabled =>
+        cartController != null && cartController.HypeProfile.enableDriftHypePayout;
 
     public bool IsTrackingDrift => isTrackingDrift;
     public float CurrentDriftDuration => currentDriftDuration;
@@ -145,7 +142,7 @@ public class CartDriftHypeReward : MonoBehaviour
     public float CurrentTightnessRewardMultiplier => currentTightnessRewardMultiplier;
     public float CurrentTotalRewardMultiplier => currentDurationRewardMultiplier * currentTightnessRewardMultiplier;
 
-    public bool FailedDriftHypePenaltyEnabled => enableDriftHypeReward && enableFailedDriftHypePenalty;
+    public bool FailedDriftHypePenaltyEnabled => DriftHypeRewardEnabled && enableFailedDriftHypePenalty;
     public float FailedDriftPenaltyFraction => failedDriftPenaltyFraction;
     public float PotentialFailedDriftHypePenalty => GetPotentialFailedDriftHypePenalty();
     public float ProjectedHypeAfterFailure => GetProjectedHypeAfterFailure();
@@ -187,7 +184,7 @@ public class CartDriftHypeReward : MonoBehaviour
 
     private void Update()
     {
-        if (!enableDriftHypeReward || !isTrackingDrift) return;
+        if (!DriftHypeRewardEnabled || !isTrackingDrift) return;
         if (driftController == null || cartController == null) return;
         if (!driftController.IsDrifting) return;
 
@@ -218,7 +215,7 @@ public class CartDriftHypeReward : MonoBehaviour
 
     private void HandleDriftStarted()
     {
-        if (!enableDriftHypeReward) return;
+        if (!DriftHypeRewardEnabled) return;
 
         isTrackingDrift = true;
         currentDriftDuration = 0f;
@@ -265,8 +262,7 @@ public class CartDriftHypeReward : MonoBehaviour
             return;
         }
 
-        cartController.AddHype(effectiveReward);
-        OnHypeRewardPaid?.Invoke(effectiveReward);
+        cartController.PayHypeReward(effectiveReward, PlayerHypeRewardSource.Drift);
 
         if (debugReward)
         {
