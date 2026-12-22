@@ -14,6 +14,7 @@ using UnityEngine;
 /// - Uses the assigned ghost material.
 /// - Alpha fades/blinks continuously.
 /// - Blink accelerates as the ghost timer approaches zero.
+/// - A held ghost (BeginHeldGhost) keeps blinking until EndHeldGhost, even past its timer.
 ///
 /// Vulnerable:
 /// - Alternates between the cart's normal/team materials and the assigned
@@ -95,6 +96,7 @@ public class CartMaterialManager : MonoBehaviour
     private float[] ghostBaseAlphas;
 
     private float ghostTimeRemaining;
+    private bool ghostHeld;
     private float blinkTimer;
 
     private bool vulnerableShowingEffect;
@@ -178,6 +180,7 @@ public class CartMaterialManager : MonoBehaviour
         // visually readable until gameplay explicitly clears it.
         if (currentMode == VisualMode.Vulnerable) return;
 
+        ghostHeld = false;
         ghostTimeRemaining = Mathf.Max(0f, duration);
         blinkTimer = 0f;
 
@@ -195,6 +198,22 @@ public class CartMaterialManager : MonoBehaviour
         ApplyGhostAlpha(1f);
     }
 
+    /// <summary>
+    /// Ghost visual for a player in ghost mode: it does not end by itself,
+    /// because ghost mode can last longer than its minimum time.
+    /// </summary>
+    public void BeginHeldGhost(float expectedSeconds)
+    {
+        SetGhostMode(expectedSeconds);
+        ghostHeld = currentMode == VisualMode.Ghost;
+    }
+
+    /// <summary>Does nothing when no held ghost is showing.</summary>
+    public void EndHeldGhost()
+    {
+        if (ghostHeld) ClearVisualMode();
+    }
+
     public void SetVulnerableMode(bool vulnerable)
     {
         if (!vulnerable)
@@ -205,6 +224,7 @@ public class CartMaterialManager : MonoBehaviour
 
         if (cartRenderer == null || vulnerableMaterialInstances == null) return;
 
+        ghostHeld = false;
         ghostTimeRemaining = 0f;
         blinkTimer = 0f;
 
@@ -222,6 +242,7 @@ public class CartMaterialManager : MonoBehaviour
     {
         currentMode = VisualMode.None;
 
+        ghostHeld = false;
         ghostTimeRemaining = 0f;
         blinkTimer = 0f;
         vulnerableShowingEffect = false;
@@ -254,12 +275,17 @@ public class CartMaterialManager : MonoBehaviour
             ? Mathf.Clamp01(ghostTimeRemaining / ghostBlinkAccelerationWindow)
             : 0f;
 
-        float blinkRate = Mathf.Lerp(ghostMinBlinkRate, ghostMaxBlinkRate, 1f - normalizedRemaining);
+        // Past its time but still held: back to the calm blink.
+        bool overtime = ghostHeld && ghostTimeRemaining <= 0f;
+
+        float blinkRate = overtime
+            ? ghostMinBlinkRate
+            : Mathf.Lerp(ghostMinBlinkRate, ghostMaxBlinkRate, 1f - normalizedRemaining);
         float blinkAlpha = Mathf.Abs(Mathf.Sin(blinkTimer * blinkRate));
 
         ApplyGhostAlpha(blinkAlpha);
 
-        if (ghostTimeRemaining <= 0f) ClearVisualMode();
+        if (ghostTimeRemaining <= 0f && !ghostHeld) ClearVisualMode();
     }
 
     private void ApplyGhostAlpha(float alphaMultiplier)

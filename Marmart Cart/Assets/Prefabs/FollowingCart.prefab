@@ -10114,7 +10114,7 @@ BoxCollider:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 9344
+    m_Bits: 8320
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
@@ -10217,6 +10217,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74a2e6aa78313f24faad6175af92eeca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  teamOutlineEnabled: 0
   outlineTargets:
   - {fileID: 361741993608281332}
   startupPlayerId: 0

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -14,6 +15,14 @@ using UnityEngine;
 /// - If the contacted collected follower is Vulnerable, the attacker does NOT lose.
 /// - The hit vulnerable cart itself is detached.
 /// - Every defender cart behind that vulnerable cart is also detached and becomes loose.
+///
+/// Ghost mode (after a crash or a checkout) covers the whole player, leading cart and chain:
+/// - A ghost cannot crash into anything, and nobody can crash into a ghost.
+/// - Its leading cart passes through the other leading carts.
+/// - It lasts at least its given time, then ends as soon as the player no longer overlaps
+///   anyone they could crash with, so nobody turns solid inside somebody else.
+/// - Head-on: two players who crash into each other at the same moment both lose, although
+///   the first one is already a ghost when the second crash is resolved.
 /// </summary>
 [RequireComponent(typeof(Collider))]
 [DisallowMultipleComponent]
@@ -38,7 +47,7 @@ public class LeadingCartBattleController : MonoBehaviour
     #region Battle Loss Settings
 
     [Header("Battle Loss")]
-    [Tooltip("How long this leading cart ignores further battle losses after losing.")]
+    [Tooltip("Shortest ghost time after losing. It lasts longer while this player still overlaps someone.")]
     [Min(0f)]
     [SerializeField] private float ghostDuration = 4f;
 
@@ -49,6 +58,13 @@ public class LeadingCartBattleController : MonoBehaviour
     [Tooltip("Single centralized knockback impulse applied to the leading Rigidbody.")]
     [Min(0f)]
     [SerializeField] private float knockbackImpulse = 200f;
+
+    [Tooltip(
+        "Two players who crash into each other within this many seconds both lose (head-on). " +
+        "Keep it equal to Mutual Crash Window on CartBlockHypeReward."
+    )]
+    [Min(0f)]
+    [SerializeField] private float headOnCrashWindow = 0.1f;
 
     #endregion
 
@@ -64,14 +80,37 @@ public class LeadingCartBattleController : MonoBehaviour
     #region Runtime
 
     [Header("Runtime - Read Only")]
+    [SerializeField] private bool ghostActive;
     [SerializeField] private float ghostUntilTime;
+    [Tooltip("The ghost time is over, but this player still overlaps someone.")]
+    [SerializeField] private bool ghostWaitingUntilClear;
     [SerializeField] private float nextVulnerableHitTime;
     [SerializeField] private bool checkoutBattleSuppressed;
+    [SerializeField] private bool crashStopActive;
 
     private Coroutine stopRoutine;
 
-    public bool IsInGhostMode => Time.time < ghostUntilTime;
+    // Who this player last crashed into (0 = nobody), for the head-on rule.
+    private int lastCrashRivalIndex;
+    private float lastCrashTime;
+
+    private BoxCollider[] frontBoxes;
+    private Collider[] solidColliders;
+
+    private readonly List<GameObject> followerBuffer = new List<GameObject>(16);
+
+    private static readonly List<LeadingCartBattleController> activeControllers = new List<LeadingCartBattleController>(4);
+    private static readonly Collider[] overlapResults = new Collider[64];
+
+    // Turning solid needs a small gap, not just no overlap.
+    private const float ClearMargin = 0.05f;
+
+    public bool IsInGhostMode => ghostActive;
     public bool IsCheckoutBattleSuppressed => checkoutBattleSuppressed;
+
+    /// <summary>True from the crash until the wheels drive again.</summary>
+    public bool IsInCrashStop => crashStopActive;
+
     public bool IsBattleDetectionSuppressed =>
         checkoutBattleSuppressed ||
         (moveBackwardController != null && moveBackwardController.IsMovingBackward);
@@ -109,7 +148,14 @@ public class LeadingCartBattleController : MonoBehaviour
             cartMaterialManager = cartBody.GetComponentInChildren<CartMaterialManager>(true);
         }
 
+        frontBoxes = GetComponents<BoxCollider>();
+        CacheSolidColliders();
         ValidateTriggerColliders();
+    }
+
+    private void OnEnable()
+    {
+        activeControllers.Add(this);
     }
 
     private void Start()
@@ -128,14 +174,38 @@ public class LeadingCartBattleController : MonoBehaviour
         }
     }
 
+    private void FixedUpdate()
+    {
+        if (!ghostActive || Time.time < ghostUntilTime) return;
+
+        if (!IsClearOfOthers())
+        {
+            if (!ghostWaitingUntilClear)
+            {
+                ghostWaitingUntilClear = true;
+                Debug.Log($"[Battle] P{PlayerIndex} stays a ghost: still overlapping someone", this);
+            }
+
+            return;
+        }
+
+        if (ghostWaitingUntilClear) Debug.Log($"[Battle] P{PlayerIndex} is clear, ghost mode ends", this);
+
+        EndGhostMode();
+    }
+
     private void OnDisable()
     {
+        activeControllers.Remove(this);
+        EndGhostMode();
+
         if (stopRoutine != null)
         {
             StopCoroutine(stopRoutine);
             stopRoutine = null;
         }
 
+        crashStopActive = false;
         ResetWheelMovement();
     }
 
@@ -154,13 +224,16 @@ public class LeadingCartBattleController : MonoBehaviour
 
         if (contactedCart != null && contactedCart.isCollectedByPlayer)
         {
+            SnakeCartManager chainOwner = contactedCart.GetComponentInParent<SnakeCartManager>();
+
+            if (IsGhost(chainOwner)) return;
+
             if (contactedCart.IsVulnerable)
             {
                 ResolveVulnerableCartHit(contactedCart);
                 return;
             }
 
-            SnakeCartManager chainOwner = contactedCart.GetComponentInParent<SnakeCartManager>();
             bool ownChain = chainOwner != null && chainOwner == snakeCartManager;
 
             ResolveCrash(
@@ -174,6 +247,8 @@ public class LeadingCartBattleController : MonoBehaviour
 
         if (TryGetOtherLeadingCart(other, out LeadingCartBattleController otherBattleController))
         {
+            if (otherBattleController.IsInGhostMode && !otherBattleController.JustCrashedInto(PlayerIndex)) return;
+
             ResolveCrash(
                 CartCrashCause.RivalLeadingCart,
                 other,
@@ -194,6 +269,25 @@ public class LeadingCartBattleController : MonoBehaviour
         otherBattleController = otherBody.GetComponentInChildren<LeadingCartBattleController>(true);
 
         return otherBattleController != null && otherBattleController != this;
+    }
+
+    private bool JustCrashedInto(int playerIndex)
+    {
+        return playerIndex > 0 &&
+               lastCrashRivalIndex == playerIndex &&
+               Time.time - lastCrashTime <= headOnCrashWindow;
+    }
+
+    private static bool IsGhost(SnakeCartManager player)
+    {
+        if (player == null) return false;
+
+        for (int i = 0; i < activeControllers.Count; i++)
+        {
+            if (activeControllers[i].snakeCartManager == player) return activeControllers[i].ghostActive;
+        }
+
+        return false;
     }
 
     #endregion
@@ -262,6 +356,9 @@ public class LeadingCartBattleController : MonoBehaviour
     {
         if (IsInGhostMode) return false;
 
+        lastCrashRivalIndex = info.OtherPlayerIndex;
+        lastCrashTime = Time.time;
+
         EnterGhostMode(ghostDuration);
         info.CartsLost = DetachOwnChain();
         StopAndKnockBackCart();
@@ -329,6 +426,7 @@ public class LeadingCartBattleController : MonoBehaviour
 
     private IEnumerator StopCartRoutine(Vector3 knockbackDirection)
     {
+        crashStopActive = true;
         StopWheelMovement();
 
         cartBody.linearVelocity = Vector3.zero;
@@ -341,6 +439,7 @@ public class LeadingCartBattleController : MonoBehaviour
         if (stopDuration > 0f) yield return new WaitForSeconds(stopDuration);
 
         ResetWheelMovement();
+        crashStopActive = false;
         stopRoutine = null;
     }
 
@@ -394,21 +493,182 @@ public class LeadingCartBattleController : MonoBehaviour
 
     #region Ghost / Cooldown
 
+    /// <summary>Makes this player, leading cart and chain, a ghost for at least this long.</summary>
     public void SetGhostMode(float duration)
     {
         EnterGhostMode(duration);
+
+        if (ghostActive) SetChainGhostVisual(true);
     }
 
     private void EnterGhostMode(float duration)
     {
-        float safeDuration = Mathf.Max(0f, duration);
+        if (duration <= 0f) return;
 
-        ghostUntilTime = Mathf.Max(ghostUntilTime, Time.time + safeDuration);
+        ghostUntilTime = Mathf.Max(ghostUntilTime, Time.time + duration);
+        ghostActive = true;
+        ghostWaitingUntilClear = false;
 
-        if (cartMaterialManager != null && safeDuration > 0f)
+        SetSolidToOtherCarts(false);
+
+        if (cartMaterialManager != null) cartMaterialManager.BeginHeldGhost(ghostUntilTime - Time.time);
+    }
+
+    private void EndGhostMode()
+    {
+        if (!ghostActive) return;
+
+        ghostActive = false;
+        ghostWaitingUntilClear = false;
+
+        SetSolidToOtherCarts(true);
+
+        if (cartMaterialManager != null) cartMaterialManager.EndHeldGhost();
+        SetChainGhostVisual(false);
+    }
+
+    private void SetChainGhostVisual(bool ghost)
+    {
+        if (snakeCartManager == null) return;
+
+        snakeCartManager.FillOwnedFollowerCarts(followerBuffer);
+
+        for (int i = 0; i < followerBuffer.Count; i++)
         {
-            cartMaterialManager.SetGhostMode(safeDuration);
+            if (followerBuffer[i] != null && followerBuffer[i].TryGetComponent(out ChainedCartManager follower))
+            {
+                follower.SetOwnerGhostVisual(ghost, ghostUntilTime - Time.time);
+            }
         }
+
+        followerBuffer.Clear();
+    }
+
+    private void CacheSolidColliders()
+    {
+        if (cartBody == null)
+        {
+            solidColliders = new Collider[0];
+            return;
+        }
+
+        List<Collider> solids = new List<Collider>(8);
+
+        foreach (Collider candidate in cartBody.GetComponentsInChildren<Collider>(true))
+        {
+            if (!candidate.isTrigger) solids.Add(candidate);
+        }
+
+        solidColliders = solids.ToArray();
+    }
+
+    // Leading carts are the only carts that are solid to each other. The triggers
+    // stay as they are; only the solid colliders stop touching the Cart layer.
+    private void SetSolidToOtherCarts(bool solid)
+    {
+        if (cartBody == null || solidColliders == null) return;
+
+        int cartLayerBit = 1 << cartBody.gameObject.layer;
+
+        for (int i = 0; i < solidColliders.Length; i++)
+        {
+            if (solidColliders[i] == null) continue;
+
+            int excluded = solidColliders[i].excludeLayers.value;
+            solidColliders[i].excludeLayers = solid ? excluded & ~cartLayerBit : excluded | cartLayerBit;
+        }
+    }
+
+    #endregion
+
+    #region Ghost Clear Check
+
+    /// <summary>
+    /// True when ending ghost mode now would put nobody inside anybody: this
+    /// player's front touches no leading or chained cart, the leading carts do
+    /// not overlap, and no rival's front touches this player's carts.
+    /// </summary>
+    private bool IsClearOfOthers()
+    {
+        for (int i = 0; i < frontBoxes.Length; i++)
+        {
+            int count = OverlapCarts(frontBoxes[i], QueryTriggerInteraction.Collide);
+
+            for (int k = 0; k < count; k++)
+            {
+                if (IsRivalLeadingCart(overlapResults[k].attachedRigidbody) || IsChainedCart(overlapResults[k])) return false;
+            }
+        }
+
+        for (int i = 0; i < solidColliders.Length; i++)
+        {
+            if (!(solidColliders[i] is BoxCollider bodyBox)) continue;
+
+            int count = OverlapCarts(bodyBox, QueryTriggerInteraction.Ignore);
+
+            for (int k = 0; k < count; k++)
+            {
+                if (IsRivalLeadingCart(overlapResults[k].attachedRigidbody)) return false;
+            }
+        }
+
+        for (int i = 0; i < activeControllers.Count; i++)
+        {
+            if (activeControllers[i] != this && activeControllers[i].IsFrontTouching(snakeCartManager)) return false;
+        }
+
+        return true;
+    }
+
+    private bool IsFrontTouching(SnakeCartManager player)
+    {
+        if (player == null) return false;
+
+        for (int i = 0; i < frontBoxes.Length; i++)
+        {
+            int count = OverlapCarts(frontBoxes[i], QueryTriggerInteraction.Collide);
+
+            for (int k = 0; k < count; k++)
+            {
+                if (overlapResults[k].GetComponentInParent<SnakeCartManager>() == player) return true;
+            }
+        }
+
+        return false;
+    }
+
+    private int OverlapCarts(BoxCollider box, QueryTriggerInteraction triggers)
+    {
+        Transform boxTransform = box.transform;
+        Vector3 size = Vector3.Scale(box.size, boxTransform.lossyScale);
+        Vector3 halfExtents = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)) * 0.5f;
+
+        return Physics.OverlapBoxNonAlloc(
+            boxTransform.TransformPoint(box.center),
+            halfExtents + Vector3.one * ClearMargin,
+            overlapResults,
+            boxTransform.rotation,
+            1 << cartBody.gameObject.layer,
+            triggers
+        );
+    }
+
+    private bool IsRivalLeadingCart(Rigidbody body)
+    {
+        if (body == null || body == cartBody) return false;
+
+        for (int i = 0; i < activeControllers.Count; i++)
+        {
+            if (activeControllers[i].cartBody == body) return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsChainedCart(Collider candidate)
+    {
+        ChainedCartManager cart = candidate.GetComponentInParent<ChainedCartManager>();
+        return cart != null && cart.isCollectedByPlayer;
     }
 
     #endregion

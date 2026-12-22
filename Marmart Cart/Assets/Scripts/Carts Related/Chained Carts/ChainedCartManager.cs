@@ -201,6 +201,22 @@ public class ChainedCartManager : MonoBehaviour, ISpawnerHoldable
 
     #endregion
 
+    #region Owner Ghost
+
+    /// <summary>
+    /// Shows this cart as part of a player in ghost mode. Visual only: the
+    /// rules ask the owner's LeadingCartBattleController.
+    /// </summary>
+    public void SetOwnerGhostVisual(bool ghost, float expectedSeconds)
+    {
+        if (cartMaterialManager == null) return;
+
+        if (ghost) cartMaterialManager.BeginHeldGhost(expectedSeconds);
+        else cartMaterialManager.EndHeldGhost();
+    }
+
+    #endregion
+
     #region Loose Collection
 
     private void OnTriggerEnter(Collider other)
@@ -380,6 +396,7 @@ public class ChainedCartManager : MonoBehaviour, ISpawnerHoldable
         SetCollectedPhysicsState(false);
 
         SetVulnerable(false);
+        SetOwnerGhostVisual(false, 0f);
 
         gameObject.tag = "Item";
 

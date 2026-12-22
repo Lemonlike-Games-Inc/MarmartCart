@@ -77,7 +77,7 @@ public class LeadingCartStallController : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float initialDetectionGrace = 1f;
 
-    [Tooltip("Ignore stall detection briefly after MoveBackward finishes so normal locomotion can resume.")]
+    [Tooltip("Ignore stall detection briefly after MoveBackward or the crash stop finishes so normal locomotion can resume.")]
     [Min(0f)]
     [SerializeField] private float postMoveBackwardGrace = 0.35f;
 
@@ -94,6 +94,7 @@ public class LeadingCartStallController : MonoBehaviour
     [SerializeField] private float detectionGraceRemaining;
     [SerializeField] private bool externalStallDetectionSuppressed;
 
+    private LeadingCartBattleController battleController;
     private Vector3 sampleStartPosition;
     private float sampleElapsed;
 
@@ -123,6 +124,8 @@ public class LeadingCartStallController : MonoBehaviour
         if (moveBackwardController == null) moveBackwardController = GetComponentInParent<SnakeMoveBackwardController>();
 
         if (cartBody == null) Debug.LogError("[LeadingCartStallController] Cart Rigidbody is not assigned.", this);
+        else battleController = cartBody.GetComponentInChildren<LeadingCartBattleController>(true);
+
         if (cartControlInput == null) Debug.LogError("[LeadingCartStallController] CartControlScript is not assigned.", this);
         if (driftController == null) Debug.LogError("[LeadingCartStallController] CartDriftController is not assigned.", this);
         if (moveBackwardController == null) Debug.LogError("[LeadingCartStallController] SnakeMoveBackwardController is not assigned.", this);
@@ -176,6 +179,9 @@ public class LeadingCartStallController : MonoBehaviour
 
             cartControlInput.DisallowMoveBackward();
             ResetSampleOnly();
+
+            // Detection returns once the wheels have had a moment to drive again.
+            if (IsInCrashStop) detectionGraceRemaining = Mathf.Max(detectionGraceRemaining, postMoveBackwardGrace);
             return;
         }
 
@@ -411,8 +417,11 @@ public class LeadingCartStallController : MonoBehaviour
 
     #region Intentional Stop Suppression
 
+    private bool IsInCrashStop => battleController != null && battleController.IsInCrashStop;
+
     private bool ShouldSuppressStallDetection()
     {
+        if (IsInCrashStop) return true;
         if (externalStallDetectionSuppressed) return true;
         if (cartControlInput.GetIsInPit()) return true;
         if (moveBackwardController != null && moveBackwardController.IsMovingBackward) return true;
