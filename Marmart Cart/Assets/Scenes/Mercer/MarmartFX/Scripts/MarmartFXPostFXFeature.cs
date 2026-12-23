@@ -34,6 +34,15 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
     /// x = strength, yz = blur centre (viewport 0..1, the player's cart), w = sharp radius.
     public static readonly System.Collections.Generic.Dictionary<Camera, Vector4> SpeedBlur =
         new System.Collections.Generic.Dictionary<Camera, Vector4>();
+    /// Per-camera manga speed lines at the edge of the view, drawn in the blur pass. Same writer and centre as SpeedBlur.
+    public struct EdgeLines
+    {
+        public Vector4 color; // rgb, opacity
+        public Vector4 shape; // start (0 = cart, 1 = edge), lines around the view, width, shots per second
+        public float shades;  // how much lighter the lightest line is
+    }
+    public static readonly System.Collections.Generic.Dictionary<Camera, EdgeLines> SpeedLines =
+        new System.Collections.Generic.Dictionary<Camera, EdgeLines>();
     /// Per-camera hit flash (rgb, amount), e.g. when a player loses carts.
     public static readonly System.Collections.Generic.Dictionary<Camera, Vector4> HitFlash =
         new System.Collections.Generic.Dictionary<Camera, Vector4>();
@@ -70,9 +79,10 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
         if (camType == CameraType.Preview || camType == CameraType.Reflection) return;
         if (SpeedBlur.Count > 0 || HitFlash.Count > 0) CreateBlurMaterials();
         var cam = renderingData.cameraData.camera;
-        if (m_SpeedBlurMaterial != null && SpeedBlur.TryGetValue(cam, out var sb) && sb.x > 0.0005f)
+        if (m_SpeedBlurMaterial != null && SpeedBlur.TryGetValue(cam, out var sb))
         {
-            m_SpeedBlur.Setup(m_SpeedBlurMaterial, sb, Vector4.zero);
+            SpeedLines.TryGetValue(cam, out var lines);
+            m_SpeedBlur.Setup(m_SpeedBlurMaterial, sb, Vector4.zero, lines);
             renderer.EnqueuePass(m_SpeedBlur);
         }
         // Flash before the overlay (player outline, trails, sparks), so those stay sharp on top of it.
@@ -258,10 +268,14 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
     {
         static readonly int s_Params = Shader.PropertyToID("_SpeedBlur");
         static readonly int s_Flash = Shader.PropertyToID("_HitFlash");
+        static readonly int s_LineColor = Shader.PropertyToID("_LineColor");
+        static readonly int s_LineShape = Shader.PropertyToID("_LineShape");
+        static readonly int s_LineShades = Shader.PropertyToID("_LineShades");
         Material m_Mat;
         Vector4 m_Params, m_Flash;
+        EdgeLines m_Lines;
         readonly string m_Name;
-        class PassData { public TextureHandle source; public Material material; public Vector4 p, f; }
+        class PassData { public TextureHandle source; public Material material; public Vector4 p, f; public EdgeLines lines; }
 
         public SpeedBlurPass(string name)
         {
@@ -270,7 +284,7 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
             requiresIntermediateTexture = true;
         }
 
-        public void Setup(Material m, Vector4 p, Vector4 f) { m_Mat = m; m_Params = p; m_Flash = f; }
+        public void Setup(Material m, Vector4 p, Vector4 f, EdgeLines lines = default) { m_Mat = m; m_Params = p; m_Flash = f; m_Lines = lines; }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
@@ -290,12 +304,16 @@ public class MarmartFXPostFXFeature : ScriptableRendererFeature
                 data.material = m_Mat;
                 data.p = m_Params;
                 data.f = m_Flash;
+                data.lines = m_Lines;
                 builder.UseTexture(source);
                 builder.SetRenderAttachment(destination, 0);
                 builder.SetRenderFunc((PassData d, RasterGraphContext ctx) =>
                 {
                     d.material.SetVector(s_Params, d.p);
                     d.material.SetVector(s_Flash, d.f);
+                    d.material.SetVector(s_LineColor, d.lines.color);
+                    d.material.SetVector(s_LineShape, d.lines.shape);
+                    d.material.SetFloat(s_LineShades, d.lines.shades);
                     Blitter.BlitTexture(ctx.cmd, d.source, new Vector4(1, 1, 0, 0), d.material, 0);
                 });
             }

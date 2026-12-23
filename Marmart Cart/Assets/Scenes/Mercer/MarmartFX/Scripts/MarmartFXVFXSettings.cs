@@ -27,6 +27,10 @@ public class MarmartFXVFXSettings : ScriptableObject
     public StoreLightSettings lights = new StoreLightSettings();
     public JuiceSettings juice = new JuiceSettings();
 
+    [Tooltip("加速时的镜头和屏幕边缘效果（拉远、震动、拉伸、模糊、速度线）在这个文件里调。\n" +
+             "The Speed Up camera and screen edge (zoom, shake, stretch, blur, speed lines) are tuned in this asset.")]
+    public CartBoostFxProfile boostProfile;
+
     public Color PlayerColor(int playerId)
     {
         int i = Mathf.Clamp(playerId - 1, 0, playerColors.Length - 1);
@@ -262,22 +266,5 @@ public class MarmartFXVFXSettings : ScriptableObject
         public float boostSparkSize = 0.35f;
         [Tooltip("HDR 亮度。")]
         public float boostIntensity = 3f;
-
-        [Header("加速镜头")]
-        public bool boostCamera = true;
-        [Tooltip("加速时镜头拉远多少（60 = 视野放大一倍，9 = 放大 15%）。\n" +
-                 "How far the camera zooms out while speeding up (60 = twice the view, 9 = 15% more).")]
-        public float boostFovKick = 4f;
-        [Tooltip("张开 / 收回的速度。")]
-        public float boostFovIn = 6f;
-        public float boostFovOut = 3f;
-        [Tooltip("加速开始时镜头的一下冲击震动。")]
-        [Range(0, 1)] public float boostStartShake = 0.12f;
-        [Tooltip("加速中持续的轻微震动。")]
-        [Range(0, 0.5f)] public float boostHoldShake = 0.02f;
-        [Tooltip("加速时周围场景的径向模糊拉伸强度（车附近保持清晰）。")]
-        [Range(0, 0.4f)] public float boostBlur = 0.05f;
-        [Tooltip("车周围保持清晰的半径（屏幕比例）。")]
-        [Range(0, 0.8f)] public float boostBlurSharpRadius = 0.3f;
     }
 }

@@ -73,6 +73,12 @@ public class LeadingCartFeedbackRelay : MonoBehaviour
 
     public bool IsDriftBursting => isDriftBursting;
 
+    /// <summary>The level of the running drift burst (1 = first). 0 = no burst.</summary>
+    public int RunningBurstLevel => isDriftBursting && driftBurst != null ? driftBurst.BurstLevel : 0;
+
+    /// <summary>How far the running drift burst is: 0 = just started, 1 = over.</summary>
+    public float DriftBurstProgress => driftBurst != null ? driftBurst.BurstProgress : 1f;
+
     public Transform CartVisualRoot => cartVisualRoot;
     public Transform RearLeftWheel => rearLeftWheel;
     public Transform RearRightWheel => rearRightWheel;

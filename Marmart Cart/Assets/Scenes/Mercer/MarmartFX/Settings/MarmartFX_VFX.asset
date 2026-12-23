@@ -52,7 +52,7 @@ MonoBehaviour:
     itemScale: 1
     convexColliders: 1
   trail:
-    enabled: 1
+    enabled: 0
     time: 0.45
     width: 0.35
     headWidth: 0.3
@@ -129,16 +129,9 @@ MonoBehaviour:
     shakeMaxAngle: 2.5
     shakeFrequency: 22
     shakeDecay: 2.2
-    boostFx: 1
+    boostFx: 0
     boostStartBurst: 18
     boostSparkRate: 45
     boostSparkSize: 0.14
     boostIntensity: 3
-    boostCamera: 1
-    boostFovKick: 9
-    boostFovIn: 6
-    boostFovOut: 3
-    boostStartShake: 0.25
-    boostHoldShake: 0.08
-    boostBlur: 0.0481
-    boostBlurSharpRadius: 0.197
+  boostProfile: {fileID: 11400000, guid: bc86039604a54524c9270025544230ea, type: 2}

@@ -18,7 +18,6 @@ public class MarmartFXEffectsPanel : EditorWindow
         ("车车相撞",     "juice.collisionFx",        "两车相撞的火花、冲击环和镜头震动。"),
         ("被撞掉车",     "juice.lossFx",             "身上的车被撞掉时的屏幕闪色和爆点。"),
         ("加速特效",     "juice.boostFx",            "加速时后轮的火花。"),
-        ("加速镜头",     "juice.boostCamera",        "加速时镜头拉远、径向模糊和轻微震动。"),
         ("超市灯光",     "lights.enabled",           "关店般的暗场景，区域指示灯跟着比赛流程把正在抢的区域照亮，并按区域上色。"),
         ("闪烁的灯",     "lights.flickeringLamps",   "几盏偶尔抖一下的暗灯。关掉后它们稳定常亮。"),
         ("Debug 日志",   "debugLog",                 "把运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，merge 前建议关掉）。"),

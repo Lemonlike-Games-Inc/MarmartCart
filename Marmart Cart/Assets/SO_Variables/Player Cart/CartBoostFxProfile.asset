@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 940d88f2efb5f2549b95b6e4e281746a, type: 3}
+  m_Name: CartBoostFxProfile
+  m_EditorClassIdentifier: 
+  flameWidth: 0.42
+  flameOut: 0.1
+  flamePop: 0.4
+  flameSpeed: 3
+  showBurstFlames: 1
+  flameLengths:
+  - 2.2
+  - 2.9
+  - 3.7
+  flameFadeStart: 0.45
+  burstShares:
+  - 0.3
+  - 0.45
+  - 0.6
+  showBurstCamera: 1
+  showBurstWind: 1
+  showBurstEdgeLines: 0
+  alsoOnColaBoost: 1
+  showSpeedupFlames: 1
+  speedupFlameLength: 3.7
+  showWind: 1
+  windLineWidth: 0.32
+  windGap: 0.35
+  windChainShare: 0.5
+  windMinLength: 9
+  windDrift: 3
+  windStreakSpacing: 9
+  windStreakLength: 0.6
+  windSpeed: 1
+  windOpacity: 0.95
+  windPlayerEdge: 0.45
+  windFadeIn: 0.12
+  windFadeOut: 0.25
+  showSpeedupCamera: 1
+  zoomOut: 0.315
+  cameraInTime: 0.17
+  cameraOutTime: 0.33
+  startShake: 1
+  holdShake: 0.5
+  edgeClearRadius: 0.32
+  edgeBlur: 0.135
+  showEdgeLines: 1
+  edgeLineOpacity: 0.9
+  edgeLineColor: {r: 0, g: 0, b: 0, a: 1}
+  edgeLineShades: 0.1
+  edgeLineStart: 0.6
+  edgeLineCount: 80
+  edgeLineWidth: 0.4
+  edgeLineSpeed: 1.6

@@ -3,6 +3,29 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-23 15:33 (UTC-7): Speed Up and drift burst effects: wheel flames, wind, black speed lines
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort low
+- Summary: Speed Up now looks and feels fast: a player-colour flame on the rear wheels, wind streaming over the cart and its chain, and black manga lines at the screen edge. The drift burst gets a lighter version of it in its heat colours. Liang tuned and approved it in the Editor.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`):
+  - New `CartBoostFxProfile` (`SO_Variables/Player Cart`): every number and toggle for both effects, including the camera.
+  - New `CartWheelFlames` on `Cart Feedback/Wheel Flames`: a flame on each rear wheel, in the level colour for a burst and the player's colour for Speed Up.
+  - New `CartSpeedWind` on `Cart Feedback/Speed Wind`: wind lines that follow the outline of the leading cart, then the path of the chain (reads `SnakePathHistory`).
+  - Black speed lines in the blur pass of `MarmartFXPostFXFeature`, under the HUD.
+  - The Speed Up zoom, shake and blur settings moved from `MarmartFX_VFX` to the new profile. `MarmartFXCartJuice` still runs them.
+  - `RunningBurstLevel` and `DriftBurstProgress` on `LeadingCartFeedbackRelay`.
+- Why:
+  - Mario Kart and Crash Team Racing give both boosts fire and make the spent one bigger. After trying Speed Up, a burst with only a flame felt like nothing.
+  - A trail behind the leading cart is hidden by the chain, so the wind runs over the carts instead.
+- Decisions:
+  - The burst is the smaller reward: it uses a share of the Speed Up values per level (Burst Shares 0.3, 0.45, 0.6), so it follows when Speed Up is retuned.
+  - The black lines and the constant shake are for Speed Up only.
+  - Tried and dropped: white edge lines, wind that parts ahead of the cart, stretching the picture at the screen edge.
+  - Mercer's Speed Up trail and wheel sparks are switched off, not removed.
+- Open questions:
+  - P2's and P4's Speed Up flames are close to the burst's heat colours.
+  - The speed lines are in the blur shader, which is only found by name, so a built game may leave them out.
+  - Not tested in 4P or in a built player.
+
 ## 2026-12-23 00:18 (UTC-7): New drift sparks: glowing dots that heat up with the burst level
 - Model: Claude Opus 5.6 (`claude-opus-5-6`), effort low
 - Summary: The drift sparks were redone and now belong to the cart's own feedback prefab. They heat up from white to yellow, orange and orange red as the drift charges. Liang tuned the final numbers in the Editor.

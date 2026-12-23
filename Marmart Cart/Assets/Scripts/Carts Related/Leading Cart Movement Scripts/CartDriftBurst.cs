@@ -47,6 +47,9 @@ public class CartDriftBurst : MonoBehaviour
 
     public bool IsBursting => burstLevel > 0;
 
+    /// <summary>How far the running burst is: 0 = just started, 1 = over. 1 without a burst.</summary>
+    public float BurstProgress => IsBursting ? Mathf.Clamp01(burstElapsed / Settings.GetDuration(burstLevel)) : 1f;
+
     /// <summary>Speed above normal the burst asks for right now, in m/s, before overload.</summary>
     public float ExtraSpeed => Settings.GetExtraSpeed(burstLevel, burstElapsed);
 

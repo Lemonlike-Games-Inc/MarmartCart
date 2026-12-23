@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 /// MarmartFX cart "juice" (runtime only, nothing in the scene is modified):
 ///  - cart vs cart collision: star burst + shock ring at the contact, camera shake for both players
 ///  - boost: burst at the rear wheels when it starts, sparks from the rear wheels while held
-///  - boost camera: zoom-out + a punch of shake, light rumble while boosting
+///  - boost camera: zoom-out + a punch of shake, light rumble while boosting, blur and speed lines at the
+///    edge of the view; a drift burst gets a lighter share of it. Tuned on CartBoostFxProfile.
 /// Drift sparks are not here: see CartDriftSparks on the Cart Feedback prefab.
 /// The zoom goes through CameraManager, so the HUD is placed with the zoom already in. The shake only
 /// offsets a camera for the frame it renders (beginCameraRendering → endCameraRendering).
@@ -16,6 +17,9 @@ public class MarmartFXCartJuice : MonoBehaviour
 
     MarmartFXVFXSettings.JuiceSettings S => settings.juice;
 
+    // Speed Up camera and screen edge. Null = none of it.
+    CartBoostFxProfile Boost => settings.boostProfile;
+
     static readonly int ID_BaseColor = Shader.PropertyToID("_BaseColor");
     static readonly int ID_Shape = Shader.PropertyToID("_Shape");
 
@@ -25,10 +29,13 @@ public class MarmartFXCartJuice : MonoBehaviour
         public int id;
         public GameObject leader;
         public CartControlScript ctrl;
+        public LeadingCartFeedbackRelay relay;
         public Rigidbody rb;
         public Camera cam;
         public float trauma;          // 0..1, shake = trauma^2
         public float fovK;            // 0..1 boost zoom blend
+        public float burstK;          // 0..1 drift burst: strength compared to the boost
+        public bool bursting;
         public CameraZoomHandle zoom;
         public bool boosting;
         public ParticleSystem[] boostSparks;
@@ -75,6 +82,7 @@ public class MarmartFXCartJuice : MonoBehaviour
     void OnDisable()
     {
         MarmartFXPostFXFeature.SpeedBlur.Clear();
+        MarmartFXPostFXFeature.SpeedLines.Clear();
         MarmartFXPostFXFeature.HitFlash.Clear();
         foreach (var p in m_Players.Values)
         {
@@ -148,12 +156,13 @@ public class MarmartFXCartJuice : MonoBehaviour
     void SetupLeader(Player p, GameObject leader)
     {
         if (p.boostSparks != null) foreach (var b in p.boostSparks) if (b != null) Destroy(b.gameObject);
-        p.fovK = 0f;
+        p.fovK = 0f; p.burstK = 0f; p.bursting = false;
         SetZoom(p, 0f);
         p.leader = leader;
-        p.ctrl = null; p.rb = null; p.rearWheels = null;
+        p.ctrl = null; p.rb = null; p.rearWheels = null; p.relay = null;
         if (leader == null) return;
         var relay = Find<LeadingCartFeedbackRelay>(leader);
+        p.relay = relay;
         if (relay != null && relay.RearLeftWheel != null && relay.RearRightWheel != null)
             p.rearWheels = new[] { relay.RearLeftWheel, relay.RearRightWheel };
         p.ctrl = Find<CartControlScript>(leader);
@@ -263,7 +272,9 @@ public class MarmartFXCartJuice : MonoBehaviour
 
     void UpdateBoost(Player p, float dt)
     {
-        bool boost = p.ctrl != null && (p.ctrl.IsSpeedingUp() || p.ctrl.IsColaMentosBoostActive);
+        bool cola = Boost == null || Boost.alsoOnColaBoost;
+        bool boost = p.ctrl != null && (p.ctrl.IsSpeedingUp() || (cola && p.ctrl.IsColaMentosBoostActive));
+        bool boostCamera = Boost != null && Boost.showSpeedupCamera;
         Color pc = settings.PlayerColor(p.id);
         var lt = p.leader.transform;
         if (boost && !p.boosting)
@@ -276,12 +287,16 @@ public class MarmartFXCartJuice : MonoBehaviour
                     Burst(WheelPos(p, i) + Vector3.up * 0.1f, Hdr(Color.white, 2f), 1, 0f, 1.6f, RingMat, 0f, true);
                 }
             }
-            if (S.boostCamera) AddTrauma(p, S.boostStartShake);
+            if (boostCamera) AddTrauma(p, Boost.startShake);
         }
         p.boosting = boost;
-        if (boost && S.boostCamera) p.trauma = Mathf.Max(p.trauma, S.boostHoldShake);
-        p.fovK = Mathf.MoveTowards(p.fovK, boost && S.boostCamera ? 1f : 0f, (boost ? S.boostFovIn : S.boostFovOut) * dt);
-        SetZoom(p, S.boostFovKick / 60f * Ease(p.fovK));
+        if (Boost != null)
+        {
+            if (boost && boostCamera) p.trauma = Mathf.Max(p.trauma, Boost.holdShake);
+            p.fovK = Mathf.MoveTowards(p.fovK, boost && boostCamera ? 1f : 0f, dt / Mathf.Max(0.01f, boost ? Boost.cameraInTime : Boost.cameraOutTime));
+            UpdateBurst(p, dt);
+            SetZoom(p, Boost.zoomOut * Mathf.Max(Ease(p.fovK), p.burstK));
+        }
 
         if (p.boostSparks != null)
         {
@@ -300,6 +315,18 @@ public class MarmartFXCartJuice : MonoBehaviour
             }
         }
 
+    }
+
+    // Drift burst: a share of the boost camera, bigger with each burst level, that fades out with the burst.
+    void UpdateBurst(Player p, float dt)
+    {
+        bool bursting = Boost.showBurstCamera && p.relay != null && p.relay.IsDriftBursting;
+        float share = bursting ? Boost.GetBurstShare(p.relay.RunningBurstLevel) : 0f;
+        // The shake is trauma squared, so the root gives the same share of the shake.
+        if (bursting && !p.bursting) AddTrauma(p, Boost.startShake * Mathf.Sqrt(share));
+        p.bursting = bursting;
+        float target = bursting ? share * Boost.GetBurstFade(p.relay.DriftBurstProgress) : 0f;
+        p.burstK = Mathf.MoveTowards(p.burstK, target, dt / Mathf.Max(0.01f, target > p.burstK ? Boost.cameraInTime : Boost.cameraOutTime));
     }
 
     static float Ease(float x) => x * x * (3f - 2f * x);
@@ -323,16 +350,30 @@ public class MarmartFXCartJuice : MonoBehaviour
     void WriteScreenFx(Player p)
     {
         if (p.cam == null || p.leader == null) return;
-        float e = Ease(p.fovK);
-        float amt = Mathf.Max(S.boostCamera ? S.boostBlur * e : 0f, S.lossBlur * p.hitBlur);
-        if (amt > 0.0005f)
+        var b = Boost;
+        float boost = Ease(p.fovK);
+        float e = Mathf.Max(boost, p.burstK);
+        float clear = b != null ? b.edgeClearRadius : 0.2f;
+        float amt = Mathf.Max(b != null ? b.edgeBlur * e : 0f, S.lossBlur * p.hitBlur);
+        float lines = b != null && b.showEdgeLines ? b.edgeLineOpacity * (b.showBurstEdgeLines ? e : boost) : 0f;
+        if (amt > 0.0005f || lines > 0.001f)
         {
             Vector3 vp = p.cam.WorldToViewportPoint(p.leader.transform.position);
             if (vp.z < 0f) vp = new Vector3(0.5f, 0.5f, 1f);
-            float sharp = p.hitBlur > 0.01f ? Mathf.Lerp(S.boostBlurSharpRadius, 0.12f, p.hitBlur) : S.boostBlurSharpRadius;
+            float sharp = p.hitBlur > 0.01f ? Mathf.Lerp(clear, 0.12f, p.hitBlur) : clear;
             MarmartFXPostFXFeature.SpeedBlur[p.cam] = new Vector4(amt, Mathf.Clamp01(vp.x), Mathf.Clamp01(vp.y), sharp);
+            MarmartFXPostFXFeature.SpeedLines[p.cam] = b == null ? default : new MarmartFXPostFXFeature.EdgeLines
+            {
+                color = new Vector4(b.edgeLineColor.r, b.edgeLineColor.g, b.edgeLineColor.b, lines),
+                shape = new Vector4(b.edgeLineStart, b.edgeLineCount, b.edgeLineWidth, b.edgeLineSpeed),
+                shades = b.edgeLineShades
+            };
         }
-        else MarmartFXPostFXFeature.SpeedBlur.Remove(p.cam);
+        else
+        {
+            MarmartFXPostFXFeature.SpeedBlur.Remove(p.cam);
+            MarmartFXPostFXFeature.SpeedLines.Remove(p.cam);
+        }
 
         if (p.hitFlash > 0.001f)
         {
