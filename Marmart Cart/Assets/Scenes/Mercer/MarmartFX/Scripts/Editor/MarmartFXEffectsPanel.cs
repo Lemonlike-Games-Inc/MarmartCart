@@ -19,14 +19,12 @@ public class MarmartFXEffectsPanel : EditorWindow
         ("被撞掉车",     "juice.lossFx",             "身上的车被撞掉时的屏幕闪色和爆点。"),
         ("加速特效",     "juice.boostFx",            "加速时后轮的火花。"),
         ("加速镜头",     "juice.boostCamera",        "加速时镜头拉远、径向模糊和轻微震动。"),
-        ("漂移火花",     "juice.driftSparks",        "漂移时后轮火花（按漂移爆发等级变色）。"),
-        ("漂移升级爆点", "juice.driftPops",          "漂移升级时的爆点，和松开时的星星爆发。"),
         ("超市灯光",     "lights.enabled",           "关店般的暗场景，区域指示灯跟着比赛流程把正在抢的区域照亮，并按区域上色。"),
         ("闪烁的灯",     "lights.flickeringLamps",   "几盏偶尔抖一下的暗灯。关掉后它们稳定常亮。"),
         ("Debug 日志",   "debugLog",                 "把运行日志写到 MarmartFX/Logs/runtime_log.txt（调试用，merge 前建议关掉）。"),
     };
 
-    static readonly string[] Tabs = { "撞货架掉落", "加速轨迹", "商品泡泡", "超市灯光", "撞车·加速·漂移", "玩家颜色" };
+    static readonly string[] Tabs = { "撞货架掉落", "加速轨迹", "商品泡泡", "超市灯光", "撞车·加速", "玩家颜色" };
     static readonly string[] TabProps = { "spill", "trail", "bubble", "lights", "juice", "playerColors" };
 
     SerializedObject m_SO;

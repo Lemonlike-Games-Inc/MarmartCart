@@ -279,45 +279,5 @@ public class MarmartFXVFXSettings : ScriptableObject
         [Range(0, 0.4f)] public float boostBlur = 0.05f;
         [Tooltip("车周围保持清晰的半径（屏幕比例）。")]
         [Range(0, 0.8f)] public float boostBlurSharpRadius = 0.3f;
-
-        [Header("漂移火花（后轮）")]
-        public bool driftSparks = true;
-        public float driftSparkRate = 70f;
-        public float driftSparkSize = 0.22f;
-        public float driftSparkSpeed = 5f;
-        [Tooltip("漂移爆发每一级的火花颜色（1、2、3 级）。未到 1 级时是白色。每个分量不要超过 1，否则会变白。\n" +
-                 "Spark colour for each drift burst level (1, 2, 3). White before level 1. Keep every channel at 1 or below, or it turns white.")]
-        public Color[] driftLevelColors =
-        {
-            new Color(0.10f, 0.50f, 1.00f, 1f), // blue
-            new Color(1.00f, 0.42f, 0.05f, 1f), // orange
-            new Color(1.00f, 0.20f, 0.75f, 1f), // pink
-        };
-        [Tooltip("每升一级，火花和爆点变大变多的比例（0 = 每级一样）。\n" +
-                 "How much bigger and denser the sparks and pops get per level (0 = the same at every level).")]
-        [Range(0, 1)] public float driftLevelGrowth = 0.25f;
-
-        [Header("漂移升级 / 爆发 (Drift Level Pop / Burst)")]
-        [Tooltip("升级时后轮的爆点，以及松开漂移时的星星爆发和彩色火花。\n" +
-                 "The pop at the rear wheels at each new level, and the stars and coloured sparks of the burst.")]
-        public bool driftPops = true;
-        public float driftPopStarSize = 0.5f;
-        [Tooltip("升级时每个后轮的星星数量。Stars per rear wheel at a new level.")]
-        [Range(0, 60)] public int driftLevelPopStars = 8;
-        [Tooltip("升级时光环大小（0 = 关）。Ring size at a new level (0 = off).")]
-        public float driftLevelPopRing = 1.3f;
-        [Tooltip("松开爆发时每个后轮的星星数量。Stars per rear wheel when the burst starts.")]
-        [Range(0, 60)] public int driftBurstStars = 14;
-        [Tooltip("松开爆发时光环大小（0 = 关）。Ring size when the burst starts (0 = off).")]
-        public float driftBurstRing = 2.2f;
-
-        /// <summary>Level 1 = the first colour. Higher levels than there are colours use the last one.</summary>
-        public Color DriftLevelColor(int level)
-        {
-            if (driftLevelColors == null || driftLevelColors.Length == 0) return Color.white;
-            return driftLevelColors[Mathf.Clamp(level, 1, driftLevelColors.Length) - 1];
-        }
-
-        public float DriftLevelScale(int level) => 1f + driftLevelGrowth * Mathf.Max(0, level);
     }
 }

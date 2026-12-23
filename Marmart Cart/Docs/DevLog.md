@@ -3,6 +3,25 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-23 00:18 (UTC-7): New drift sparks: glowing dots that heat up with the burst level
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort low
+- Summary: The drift sparks were redone and now belong to the cart's own feedback prefab. They heat up from white to yellow, orange and orange red as the drift charges. Liang tuned the final numbers in the Editor.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`):
+  - New `CartDriftSparks` on `Cart Feedback/Drift Sparks`: one spark emitter per rear wheel and a ring on both wheels at each new level. Numbers and toggles on `SO_Variables/Player Cart/CartDriftSparkProfile`.
+  - New shaders `DriftSparkGlow` (hot centre and halo) and `DriftRing`, in `Prefabs/Cart Feedback/Drift Sparks`.
+  - `DriftLevelProgress` on `LeadingCartFeedbackRelay`: how close the drift is to the next level.
+  - The old drift sparks and pops are gone from `MarmartFXCartJuice` and its settings.
+- Why:
+  - Levels go by in about half a second each, so Mario Kart's separate colours felt too sudden and too colourful.
+  - Mercer's glow washes orange and red out to pink on our bright floor. The halo is painted into the spark instead; Bloom does not reach these effects.
+- Decisions:
+  - Sparks only while drifting, not during the burst. No flames, no big flash.
+  - The wheel outside the turn sparks more, because it carries the weight.
+  - The ring on release is off for now, until the burst look is decided.
+- Open questions:
+  - Speed Up and drift burst looks: should they differ, and how?
+  - Not tested in 4P or in a built player.
+
 ## 2026-12-22 16:36 (UTC-7): Post-VGX prototype: Hype refills, faster reverse, drift burst, and a cleanup of Mercer's cart FX
 - Model: Claude Opus 5.6 (`claude-opus-5-6`), effort high (low for the drift burst tuning and FX work)
 - Summary: Crashing into a rival or losing carts to one now pays Hype back, reverse is quicker, and drifting far enough gives a speed burst with three levels. Mercer's Speed Up and drift effects were fixed, tied to the burst levels and trimmed. Liang tested every step in the Editor.

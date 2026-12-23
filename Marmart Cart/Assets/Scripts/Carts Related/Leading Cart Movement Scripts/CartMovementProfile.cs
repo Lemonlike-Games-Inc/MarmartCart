@@ -157,6 +157,15 @@ public class CartDriftBurstSettings
         return level;
     }
 
+    /// <summary>How far the turn is from this level (0) to the next one (1). 0 at the last level.</summary>
+    public float GetLevelProgress(int level, float turnedDegrees)
+    {
+        if (level < 0 || level >= levels.Length) return 0f;
+
+        float from = level > 0 ? levels[level - 1].turnDegrees : 0f;
+        return Mathf.InverseLerp(from, levels[level].turnDegrees, turnedDegrees);
+    }
+
     /// <summary>Seconds the burst of this level lasts. 0 for a level that does not exist.</summary>
     public float GetDuration(int level) => IsLevel(level) ? levels[level - 1].duration : 0f;
 

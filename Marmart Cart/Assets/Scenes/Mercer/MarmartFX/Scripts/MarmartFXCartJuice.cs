@@ -6,8 +6,7 @@ using UnityEngine.Rendering;
 ///  - cart vs cart collision: star burst + shock ring at the contact, camera shake for both players
 ///  - boost: burst at the rear wheels when it starts, sparks from the rear wheels while held
 ///  - boost camera: zoom-out + a punch of shake, light rumble while boosting
-///  - drift: white sparks from the two rear wheels, in the level colour once a burst level is reached,
-///    a pop at each new level, and a star burst + coloured sparks during the drift burst
+/// Drift sparks are not here: see CartDriftSparks on the Cart Feedback prefab.
 /// The zoom goes through CameraManager, so the HUD is placed with the zoom already in. The shake only
 /// offsets a camera for the frame it renders (beginCameraRendering → endCameraRendering).
 public class MarmartFXCartJuice : MonoBehaviour
@@ -19,7 +18,6 @@ public class MarmartFXCartJuice : MonoBehaviour
 
     static readonly int ID_BaseColor = Shader.PropertyToID("_BaseColor");
     static readonly int ID_Shape = Shader.PropertyToID("_Shape");
-    static readonly int ID_DstBlend = Shader.PropertyToID("_DstBlend");
 
     class Player
     {
@@ -27,22 +25,13 @@ public class MarmartFXCartJuice : MonoBehaviour
         public int id;
         public GameObject leader;
         public CartControlScript ctrl;
-        public CartDriftController drift;
         public Rigidbody rb;
         public Camera cam;
         public float trauma;          // 0..1, shake = trauma^2
         public float fovK;            // 0..1 boost zoom blend
         public CameraZoomHandle zoom;
         public bool boosting;
-        public LeadingCartFeedbackRelay relay;
-        public System.Action<int> levelHandler;
-        public System.Action<int> burstHandler;
-        public int burstLevel;        // level of the running drift burst
         public ParticleSystem[] boostSparks;
-        public ParticleSystem[] driftSparks;
-        public ParticleSystemRenderer[] driftRenderers;
-        public bool driftSolid;       // sparks use the solid (level colour) material
-        public ParticleSystem popStars, popRings;
         public Transform[] rearWheels;
         public Vector3 rearLocal;     // tail position in leader space (fallback)
         public float halfWidth;
@@ -61,7 +50,6 @@ public class MarmartFXCartJuice : MonoBehaviour
     readonly Dictionary<long, float> m_PairTime = new Dictionary<long, float>();
     float m_NextScan;
     Material m_StarMat, m_DotMat, m_RingMat;
-    Material m_LevelStarMat, m_LevelDotMat, m_LevelRingMat;
 
     // per-render camera override bookkeeping
     Camera m_OverCam; Vector3 m_SavedPos; Quaternion m_SavedRot;
@@ -91,7 +79,6 @@ public class MarmartFXCartJuice : MonoBehaviour
         foreach (var p in m_Players.Values)
         {
             if (p.snake != null && p.followerHandler != null) p.snake.OnOwnedFollowersChanged -= p.followerHandler;
-            UnhookRelay(p);
             SetZoom(p, 0f);
         }
         RenderPipelineManager.beginCameraRendering -= BeginCam;
@@ -101,8 +88,7 @@ public class MarmartFXCartJuice : MonoBehaviour
 
     // ------------------------------------------------------------------ materials
 
-    // Solid = keeps its colour on a bright floor instead of glowing towards white (drift level colours).
-    Material Mat(ref Material m, float shape, string name, bool solid = false)
+    Material Mat(ref Material m, float shape, string name)
     {
         if (m != null) return m;
         if (additiveShader == null) additiveShader = Shader.Find("MarmartFX/VFX/Additive");
@@ -110,15 +96,11 @@ public class MarmartFXCartJuice : MonoBehaviour
         m = new Material(additiveShader) { name = name };
         m.SetFloat(ID_Shape, shape);
         m.SetColor(ID_BaseColor, Color.white);
-        if (solid) m.SetFloat(ID_DstBlend, (float)BlendMode.OneMinusSrcAlpha);
         return m;
     }
     Material StarMat => Mat(ref m_StarMat, 3f, "MFX Juice Star");
     Material DotMat => Mat(ref m_DotMat, 1f, "MFX Juice Spark");
     Material RingMat => Mat(ref m_RingMat, 2f, "MFX Juice Ring");
-    Material LevelStarMat => Mat(ref m_LevelStarMat, 3f, "MFX Drift Level Star", true);
-    Material LevelDotMat => Mat(ref m_LevelDotMat, 1f, "MFX Drift Level Spark", true);
-    Material LevelRingMat => Mat(ref m_LevelRingMat, 2f, "MFX Drift Level Ring", true);
 
     static Color Hdr(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
 
@@ -133,7 +115,6 @@ public class MarmartFXCartJuice : MonoBehaviour
         {
             if (p.leader == null) continue;
             UpdateBoost(p, dt);
-            UpdateDrift(p, dt);
             p.trauma = Mathf.Max(0f, p.trauma - S.shakeDecay * dt);
             p.hitFlash = Mathf.Max(0f, p.hitFlash - dt / Mathf.Max(0.05f, S.lossFlashTime));
             p.hitBlur = Mathf.Max(0f, p.hitBlur - dt * 4f);
@@ -154,8 +135,6 @@ public class MarmartFXCartJuice : MonoBehaviour
                 p.lastFollowers = snake.GetOwnedFollowerCount();
                 p.followerHandler = () => OnFollowersChanged(pp);
                 snake.OnOwnedFollowersChanged += p.followerHandler;
-                p.levelHandler = level => OnDriftLevel(pp, level);
-                p.burstHandler = level => OnDriftBurst(pp, level);
                 m_Players[snake] = p;
             }
             var body = snake.GetSnakeBody();
@@ -169,25 +148,15 @@ public class MarmartFXCartJuice : MonoBehaviour
     void SetupLeader(Player p, GameObject leader)
     {
         if (p.boostSparks != null) foreach (var b in p.boostSparks) if (b != null) Destroy(b.gameObject);
-        if (p.driftSparks != null) foreach (var d in p.driftSparks) if (d != null) Destroy(d.gameObject);
-        if (p.popStars != null) Destroy(p.popStars.gameObject);
-        if (p.popRings != null) Destroy(p.popRings.gameObject);
-        UnhookRelay(p);
         p.fovK = 0f;
         SetZoom(p, 0f);
         p.leader = leader;
-        p.ctrl = null; p.drift = null; p.rb = null; p.rearWheels = null;
+        p.ctrl = null; p.rb = null; p.rearWheels = null;
         if (leader == null) return;
-        p.relay = Find<LeadingCartFeedbackRelay>(leader);
-        if (p.relay != null)
-        {
-            p.relay.DriftLevelReached += p.levelHandler;
-            p.relay.DriftBurstStarted += p.burstHandler;
-            if (p.relay.RearLeftWheel != null && p.relay.RearRightWheel != null)
-                p.rearWheels = new[] { p.relay.RearLeftWheel, p.relay.RearRightWheel };
-        }
+        var relay = Find<LeadingCartFeedbackRelay>(leader);
+        if (relay != null && relay.RearLeftWheel != null && relay.RearRightWheel != null)
+            p.rearWheels = new[] { relay.RearLeftWheel, relay.RearRightWheel };
         p.ctrl = Find<CartControlScript>(leader);
-        p.drift = Find<CartDriftController>(leader);
         p.rb = Find<Rigidbody>(leader);
         if (p.rb != null)
         {
@@ -216,17 +185,7 @@ public class MarmartFXCartJuice : MonoBehaviour
 
         p.boostSparks = new ParticleSystem[2];
         for (int i = 0; i < 2; i++) p.boostSparks[i] = MakeEmitter(lt, $"MFX_BoostSparks{i}", DotMat, true);
-        p.driftSparks = new ParticleSystem[2];
-        p.driftRenderers = new ParticleSystemRenderer[2];
-        p.driftSolid = false;
-        for (int i = 0; i < 2; i++)
-        {
-            p.driftSparks[i] = MakeEmitter(lt, $"MFX_DriftSparks{i}", DotMat, true);
-            p.driftRenderers[i] = p.driftSparks[i].GetComponent<ParticleSystemRenderer>();
-        }
-        p.popStars = MakePopEmitter(lt, "MFX_DriftPopStars", LevelStarMat, false);
-        p.popRings = MakePopEmitter(lt, "MFX_DriftPopRings", LevelRingMat, true);
-        MarmartFXDebugLog.Write($"CartJuice P{p.id}: leader={leader.name} rb={(p.rb != null)} drift={(p.drift != null)} wheels={(p.rearWheels != null ? p.rearWheels.Length : 0)} tail={p.rearLocal}");
+        MarmartFXDebugLog.Write($"CartJuice P{p.id}: leader={leader.name} rb={(p.rb != null)} wheels={(p.rearWheels != null ? p.rearWheels.Length : 0)} tail={p.rearLocal}");
     }
 
     static T Find<T>(GameObject go) where T : Component
@@ -234,17 +193,6 @@ public class MarmartFXCartJuice : MonoBehaviour
         var c = go.GetComponentInChildren<T>(true);
         if (c == null) c = go.GetComponentInParent<T>();
         return c;
-    }
-
-    void UnhookRelay(Player p)
-    {
-        if (p.relay != null)
-        {
-            p.relay.DriftLevelReached -= p.levelHandler;
-            p.relay.DriftBurstStarted -= p.burstHandler;
-        }
-        p.relay = null;
-        p.burstLevel = 0;
     }
 
     void FindCamera(Player p)
@@ -457,75 +405,6 @@ public class MarmartFXCartJuice : MonoBehaviour
         return p.leader.transform.TransformPoint(p.rearLocal + Vector3.right * (i == 0 ? -p.halfWidth : p.halfWidth));
     }
 
-    // ------------------------------------------------------------------ drift
-
-    void UpdateDrift(Player p, float dt)
-    {
-        if (p.driftSparks == null) return;
-        bool bursting = p.relay != null && p.relay.IsDriftBursting;
-        int level = p.relay == null ? 0 : bursting ? p.burstLevel : p.relay.DriftBurstLevel;
-        bool sparking = S.driftSparks && ((p.drift != null && p.drift.IsDrifting) || (bursting && S.driftPops));
-        Color c = level > 0 ? S.DriftLevelColor(level) : Color.white;
-        float grow = S.DriftLevelScale(level);
-        bool solid = level > 0;
-        if (p.driftSolid != solid)
-        {
-            p.driftSolid = solid;
-            foreach (var r in p.driftRenderers) if (r != null) r.sharedMaterial = solid ? LevelDotMat : DotMat;
-        }
-        var lt = p.leader.transform;
-        float sign = p.drift != null ? p.drift.DriftSign : 0f;
-        for (int i = 0; i < 2; i++)
-        {
-            var ps = p.driftSparks[i];
-            if (ps == null) continue;
-            Vector3 pos = WheelPos(p, i);
-            ps.transform.position = pos + Vector3.up * 0.05f;
-            // Sparks fly backwards and out of the slide, kicked up a little.
-            Vector3 dir = -lt.forward + lt.right * (-sign * 0.6f) + Vector3.up * 0.5f;
-            ps.transform.rotation = Quaternion.LookRotation(dir.normalized);
-            var main = ps.main;
-            // Particle colours are 8-bit: anything above 1 clips and turns white, so no brightness here.
-            main.startColor = new ParticleSystem.MinMaxGradient(c, Color.Lerp(c, Color.white, 0.3f));
-            main.startSize = new ParticleSystem.MinMaxCurve(S.driftSparkSize * 0.5f * grow, S.driftSparkSize * grow);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(S.driftSparkSpeed * 0.5f, S.driftSparkSpeed);
-            var em = ps.emission;
-            em.rateOverTime = sparking ? S.driftSparkRate * grow : 0f;
-        }
-    }
-
-    void OnDriftLevel(Player p, int level)
-    {
-        if (settings == null || !S.driftPops) return;
-        Pop(p, level, S.driftLevelPopStars, 5f, S.driftLevelPopRing);
-    }
-
-    void OnDriftBurst(Player p, int level)
-    {
-        p.burstLevel = level;
-        if (settings == null || !S.driftPops) return;
-        Pop(p, level, S.driftBurstStars, 8f, S.driftBurstRing);
-    }
-
-    // Stars and one ring at each rear wheel, in the level colour, bigger with every level.
-    void Pop(Player p, int level, int stars, float speed, float ringSize)
-    {
-        if (p.leader == null || p.popStars == null || p.popRings == null) return;
-        float grow = S.DriftLevelScale(level);
-        var starMain = p.popStars.main;
-        starMain.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.4f, speed);
-        starMain.startSize = new ParticleSystem.MinMaxCurve(S.driftPopStarSize * 0.5f * grow, S.driftPopStarSize * grow);
-        var ringMain = p.popRings.main;
-        ringMain.startSize = ringSize * grow;
-        var emit = new ParticleSystem.EmitParams { applyShapeToPosition = true, startColor = S.DriftLevelColor(level) };
-        for (int i = 0; i < 2; i++)
-        {
-            emit.position = WheelPos(p, i) + Vector3.up * 0.15f;
-            if (stars > 0) p.popStars.Emit(emit, stars);
-            if (ringSize > 0f) p.popRings.Emit(emit, 1);
-        }
-    }
-
     // ------------------------------------------------------------------ collisions
 
     public void OnCartCollision(Rigidbody self, Collision c)
@@ -580,34 +459,6 @@ public class MarmartFXCartJuice : MonoBehaviour
         var em = ps.emission;
         em.rateOverTime = 0f;
         em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)Mathf.Max(count, 1)) });
-        ApplyBurstLook(ps, mat, growRing);
-        ps.Play();
-    }
-
-    // Reused for every pop of one cart, so a drift creates no new objects.
-    ParticleSystem MakePopEmitter(Transform parent, string name, Material mat, bool growRing)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = ps.main;
-        main.loop = true;
-        main.playOnAwake = false;
-        main.maxParticles = 200;
-        main.startSpeed = 0f;
-        main.gravityModifier = growRing ? 0f : 0.5f;
-        var em = ps.emission; em.rateOverTime = 0f;
-        ApplyBurstLook(ps, mat, growRing);
-        // Rings lie flat, or the floor would cut them in half.
-        if (growRing) ps.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
-        ps.Play();
-        return ps;
-    }
-
-    static void ApplyBurstLook(ParticleSystem ps, Material mat, bool growRing)
-    {
-        var main = ps.main;
         main.startLifetime = growRing ? new ParticleSystem.MinMaxCurve(0.25f) : new ParticleSystem.MinMaxCurve(0.3f, 0.65f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -637,6 +488,7 @@ public class MarmartFXCartJuice : MonoBehaviour
         var pr = ps.GetComponent<ParticleSystemRenderer>();
         pr.sharedMaterial = mat;
         pr.shadowCastingMode = ShadowCastingMode.Off;
+        ps.Play();
     }
 
     // ------------------------------------------------------------------ camera shake

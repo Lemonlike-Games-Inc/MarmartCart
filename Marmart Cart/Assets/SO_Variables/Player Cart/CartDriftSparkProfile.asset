@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42b428d6e3d63d349b946c8927e382aa, type: 3}
+  m_Name: CartDriftSparkProfile
+  m_EditorClassIdentifier: 
+  showSparks: 1
+  glowSparks: 1
+  gradualColors: 1
+  showLevelRing: 1
+  showBurstRing: 0
+  startColors:
+    main: {r: 1, g: 1, b: 1, a: 1}
+    mix: {r: 1, g: 0.95, b: 0.75, a: 1}
+  levelColors:
+  - main: {r: 1, g: 0.8, b: 0.08, a: 1}
+    mix: {r: 1, g: 0.92, b: 0.4, a: 1}
+  - main: {r: 1, g: 0.42, b: 0.02, a: 1}
+    mix: {r: 1, g: 0.6, b: 0.08, a: 1}
+  - main: {r: 1, g: 0.13, b: 0.02, a: 1}
+    mix: {r: 1, g: 0.28, b: 0.03, a: 1}
+  sparkSize: 0.4
+  sparksPerSecond: 60
+  insideWheelShare: 0.4
+  sparkSpeed: 20
+  sparkCarry: 0.5
+  sparkSpread: 60
+  sparkOffset: 0.05
+  sparkArea: 0.2
+  glowSize: 2.3
+  glowStrength: 0.6
+  hotCenter: 0.5
+  growthPerLevel: 0.15
+  sparkSizeGrowth: 0.12
+  levelRingSize: 2.2
+  burstRingSize: 2.7

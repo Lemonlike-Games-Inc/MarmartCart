@@ -39,6 +39,9 @@ public class CartDriftBurst : MonoBehaviour
     /// <summary>The level this drift has reached. 0 = letting go gives nothing.</summary>
     public int Level => level;
 
+    /// <summary>How far this drift is from its level (0) to the next one (1). 0 at the last level.</summary>
+    public float LevelProgress => Settings.enableDriftBurst ? Settings.GetLevelProgress(level, turnedDegrees) : 0f;
+
     /// <summary>The level of the running burst. 0 = no burst.</summary>
     public int BurstLevel => burstLevel;
 
