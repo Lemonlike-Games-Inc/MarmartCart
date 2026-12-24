@@ -1,15 +1,186 @@
-=== Play started 2026-12-05 4:10:38 AM ===
+=== Play started 2026-12-22 3:51:37 PM ===
 [0.00] PlayerFX start: settings=True additive=True highlight=True
-[0.00] PlayerFX scan: 2 SnakeCartManager | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True
-[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
-[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.00, width:0.50, height:1.00)
-[0.00] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -0.72)
+[0.00] PlayerFX scan: 2 SnakeCartManager | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True
+[0.00] ShelfSpill hooked 37 new cart rigidbodies (relays seen 45)
+[0.00] CartJuice P2: leader=Leading Cart P2(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
 [0.00] CartJuice P2: camera Camera P2 rect=(x:0.50, y:0.00, width:0.50, height:1.00)
-[0.00] StoreLighting: no area lights, no flicker lamps
-[0.00] StoreLighting: area lights=0 other lights off=100 special=0 flicker lamps=0
-[43.95] Log: 1 URP assets included in build
-- PC_RPAsset - Assets/Settings/PC_RPAsset.asset
-	 - PC_Renderer - Assets/Settings/PC_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
-	 - FX_Renderer - Assets/Scenes/Mercer/MarmartFX/Settings/FX_Renderer.asset - UnityEngine.Rendering.Universal.UniversalRendererData
-
-[43.95] Warning: Assets\Scripts\Protoprototype\PTCollectible.cs(9,21): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+[0.00] CartJuice P1: leader=Leading Cart P1(Clone) rb=True drift=True wheels=2 tail=(0.00, -0.47, -1.22)
+[0.00] CartJuice P1: camera Camera P1 rect=(x:0.00, y:0.00, width:0.50, height:1.00)
+[0.00] StoreLighting: 'Fresh Zone Lights' -> ZoneA
+[0.00] StoreLighting: 'HomeEssentials Lights' -> ZoneC
+[0.00] StoreLighting: 'Cold Storage Lights' -> ZoneB
+[0.00] StoreLighting: 'Center Zone Lights' -> Center
+[0.00] StoreLighting: 'Fun and Fizz Lights' -> ZoneD
+[0.00] StoreLighting: area lights=97 other lights off=100 special=0 flicker lamps=4
+[0.00] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=-1 running=False preview=True [True,False,False,False,False]
+[0.00] Warning: Ran out of Graphics Ring Buffer space. Consider using the -gfx-ring-buffer-size command line option to increase the size.
+[0.00] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=0 running=True preview=True [True,False,False,False,False]
+[1.01] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=1 running=True preview=False [True,False,False,False,False]
+[3.10] P2 speedup ON
+[3.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[3.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[3.66] P1 followers changed → 1 (gained 1)
+[4.43] PlayerFX scan: 2 SnakeCartManager | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=2 leader=Leading Cart P1(Clone) ctrl=True
+[4.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.56] P1 followers changed → 2 (gained 1)
+[4.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.70] Warning: Setting linear velocity of a kinematic body is not supported.
+[4.70] Warning: Setting angular velocity of a kinematic body is not supported.
+[4.98] P2 speedup off
+[5.44] PlayerFX scan: 2 SnakeCartManager | P2 body=1 leader=Leading Cart P2(Clone) ctrl=True | P1 body=3 leader=Leading Cart P1(Clone) ctrl=True
+[8.08] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[8.08] ShelfSpill products of 'GeneralShelf01_Snacks02 (1)': 6 (Food objects)
+[8.08] ShelfSpill 'Collider' unit h=6.11 cartH=2.02 → front
+[8.08] Cart hit 'Collider' layer=Obstacles(9) speed=20.0 shelfLayer=True
+[8.20] Cart hit 'Collider' layer=Obstacles(9) speed=5.2 shelfLayer=True
+[8.56] Cart hit 'Collider' layer=Obstacles(9) speed=1.0 shelfLayer=True
+[10.48] P2 speedup ON
+[10.68] Cart hit 'Collider' layer=Obstacles(9) speed=20.8 shelfLayer=True
+[10.68] ShelfSpill products of 'FlatFridgePlatformMini_Dairy01 (1)': 2 (Food objects)
+[10.68] ShelfSpill 'Collider' unit h=2.59 cartH=2.01 → top
+[10.68] Cart hit 'Collider' layer=Obstacles(9) speed=20.8 shelfLayer=True
+[10.84] Cart hit 'Collider' layer=Obstacles(9) speed=1.8 shelfLayer=True
+[10.97] P2 speedup off
+[11.06] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=2 running=True preview=False [True,False,False,False,False]
+[14.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[14.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[14.46] P2 followers changed → 1 (gained 1)
+[14.49] PlayerFX scan: 2 SnakeCartManager | P2 body=2 leader=Leading Cart P2(Clone) ctrl=True | P1 body=3 leader=Leading Cart P1(Clone) ctrl=True
+[15.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.08] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.08] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.08] P2 followers changed → 2 (gained 1)
+[15.10] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.10] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.12] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.12] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[15.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[15.22] P2 speedup ON
+[15.50] PlayerFX scan: 2 SnakeCartManager | P2 body=3 leader=Leading Cart P2(Clone) ctrl=True | P1 body=3 leader=Leading Cart P1(Clone) ctrl=True
+[16.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.48] P2 followers changed → 3 (gained 1)
+[16.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[16.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[16.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[17.51] PlayerFX scan: 2 SnakeCartManager | P2 body=4 leader=Leading Cart P2(Clone) ctrl=True | P1 body=3 leader=Leading Cart P1(Clone) ctrl=True
+[19.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.14] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.14] P2 followers changed → 4 (gained 1)
+[19.16] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.16] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.18] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.18] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.20] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.20] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.22] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.22] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.24] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.24] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.26] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.26] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.38] P2 followers changed → 5 (gained 1)
+[19.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.50] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.50] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.52] Warning: Setting linear velocity of a kinematic body is not supported.
+[19.52] Warning: Setting angular velocity of a kinematic body is not supported.
+[19.53] PlayerFX scan: 2 SnakeCartManager | P2 body=6 leader=Leading Cart P2(Clone) ctrl=True | P1 body=3 leader=Leading Cart P1(Clone) ctrl=True
+[19.55] P2 speedup off
+[29.12] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=3 running=True preview=False [True,False,False,False,False]
+[47.14] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=4 running=True preview=False [True,False,False,False,False]
+[65.18] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=5 running=True preview=False [True,False,False,False,False]
+[86.32] P1 followers changed → 1 (gained -1)
+[86.32] CartJuice P1 lost 1 carts (popped 1)
+[86.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.34] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.34] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.34] P2 followers changed → 6 (gained 1)
+[86.36] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.36] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.38] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.38] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.40] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.40] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.42] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.42] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.44] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.44] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.46] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.46] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.48] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.48] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.52] P1 followers changed → 0 (gained -1)
+[86.52] CartJuice P1 lost 1 carts (popped 1)
+[86.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.54] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.54] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.54] P2 followers changed → 7 (gained 1)
+[86.56] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.56] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.58] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.58] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.60] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.60] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.62] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.62] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.64] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.64] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.66] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.66] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.68] Warning: Setting linear velocity of a kinematic body is not supported.
+[86.68] Warning: Setting angular velocity of a kinematic body is not supported.
+[86.89] PlayerFX scan: 2 SnakeCartManager | P2 body=8 leader=Leading Cart P2(Clone) ctrl=True | P1 body=1 leader=Leading Cart P1(Clone) ctrl=True
+[89.21] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=6 running=True preview=False [True,False,False,False,False]
+[90.23] StoreLighting preview: profile=MatchFlowProfile_2P_Round1 session=-1 running=False preview=True [True,False,False,False,False]
+[12.56] Warning: Assets\Scripts\Carts Related\Snake Cart Behaviors\PhysicalChainJointProbe.cs(104,24): warning CS0108: 'PhysicalChainJointProbe.hingeJoint' hides inherited member 'Component.hingeJoint'. Use the new keyword if hiding was intended.

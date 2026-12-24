@@ -45,7 +45,7 @@ Details live in `Docs/` (and in subfolder `CLAUDE.md` files once we add any). Th
 - Many other scripts are leftovers from older scenes (for example `Protoprototype/`, `AI Shoppers/`, `ComboDealSystem/`, `Assets/Cart/`, the old tutorial task scripts). Before relying on or extending a script, check that a build scene or prefab uses it.
 - Possible leftovers on the live cart: `Prefabs/Leading Carts/Leading Cart Base.prefab` has inactive nested prefabs Drill, Tomato and MushRoom under `Cart Model/Attached Models/In Cart Models` (from the legacy `Assets/Cart/Prefab/`), and an inactive SimpleCrown elsewhere (a `CrownSpin` script exists). Check before removing. Its old UI canvas and the Bowling Ball and Grabber children were removed on 2026-11-19.
 
-## Design rules (full detail in Docs/GDD_v4.md)
+## Design rules (full detail in Docs/GDD_v5.md)
 - Driving, drifting, blocking and positioning stay the main skill expression. New systems must not make driving irrelevant.
 - Growing a long chain must stay desirable. Capacity overload and Hype burn are separate balancing levers.
 - Player-to-player interaction first. Prefer visible, physical, social effects over hidden stat modifiers.
@@ -94,7 +94,7 @@ Event demo build: a short fixed 3-Round match with new meta systems: Ability Sam
 - No unrelated cleanup or refactors without discussing them first.
 
 ## Docs (read only when relevant)
-- `Docs/GDD_v4.md`: design vision, pillars, resource flow, meta-game direction.
+- `Docs/GDD_v5.md`: design vision, pillars, resource flow, meta-game direction. It is a dated snapshot of the live Google Doc "Marmart Carts GDD" (link and snapshot date at the top of the file). The Google Doc is the source: if the two differ, the Google Doc wins. Do not edit the snapshot by hand; refresh it from the Google Doc when I ask.
 - `Docs/Design/ui-architecture.md`: UI rules (Shapes HUD + per-player canvas with UniText, 1920x1080 scale, PlayerViewService). Read before any UI work.
 - `Docs/DevLog.md`: running log of changes and decisions, newest first. Skim the top few entries once at the start of a new session; after that, read it only when I ask or when you need it (say so first).
 - Design decisions for specific features go in `Docs/Design/<feature>.md` once we agree on them.
