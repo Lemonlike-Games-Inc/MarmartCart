@@ -45,20 +45,6 @@ public sealed class PlayerWorldHUDState
 
     #endregion
 
-    #region Load
-
-    [Header("Load - Runtime State")]
-    [Tooltip("True total cargo load currently owned by the player.")]
-    [SerializeField] private float currentLoad;
-
-    [Tooltip("True total safe/non-overload cargo capacity.")]
-    [SerializeField] private float safeCapacity;
-
-    [Tooltip("True gameplay overload amount. Stored explicitly so the HUD does not assume overload must always equal CurrentLoad - SafeCapacity.")]
-    [SerializeField] private float overloadAmount;
-
-    #endregion
-
     #region Speed Consequence
 
     [Header("Speed Consequence - Runtime State")]
@@ -100,7 +86,6 @@ public sealed class PlayerWorldHUDState
     public float HypeBurnMultiplier => hypeBurnMultiplier;
     public float HypeBurnPerSecond => hypeBurnPerSecond;
     public bool IsSpeedingUp => isSpeedingUp;
-    public float HypeBurnAboveBaseline => Mathf.Max(0f, hypeBurnMultiplier - 1f);
 
     #endregion
 
@@ -141,18 +126,6 @@ public sealed class PlayerWorldHUDState
         maxHype > 0.0001f
             ? Mathf.Clamp01(ProjectedHypeAfterDriftPenalty / maxHype)
             : 0f;
-
-    #endregion
-
-    #region Load Read API
-
-    public float CurrentLoad => currentLoad;
-    public float SafeCapacity => safeCapacity;
-    public float RemainingSafeCapacity => Mathf.Max(0f, safeCapacity - currentLoad);
-    public float OverloadAmount => overloadAmount;
-    public bool IsOverloaded => overloadAmount > 0.0001f;
-    public float SafeLoadNormalized => safeCapacity > 0.0001f ? Mathf.Clamp01(currentLoad / safeCapacity) : 0f;
-    public bool IsAtOrAboveSafeCapacity => safeCapacity > 0.0001f && currentLoad >= safeCapacity;
 
     #endregion
 
@@ -220,13 +193,6 @@ public sealed class PlayerWorldHUDState
         ClearDriftPenaltyPreview();
     }
 
-    public void SetLoad(float load, float capacity, float overload)
-    {
-        currentLoad = Mathf.Max(0f, load);
-        safeCapacity = Mathf.Max(0f, capacity);
-        overloadAmount = Mathf.Max(0f, overload);
-    }
-
     public void SetMaxSpeedMultiplier(float multiplier)
     {
         maxSpeedMultiplier = Mathf.Max(0f, multiplier);
@@ -260,9 +226,6 @@ public sealed class PlayerWorldHUDState
         potentialDriftHypeReward = 0f;
         driftPenaltyPreviewActive = false;
         potentialDriftHypePenalty = 0f;
-        currentLoad = 0f;
-        safeCapacity = 0f;
-        overloadAmount = 0f;
         maxSpeedMultiplier = 1f;
         canMoveBackward = false;
         canCallEmergencyCarts = false;

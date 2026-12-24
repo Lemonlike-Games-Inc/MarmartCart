@@ -3,6 +3,24 @@
 Newest entries at the top. Keep entries brief; never rewrite old ones.
 Entry header: `## YYYY-MM-DD HH:MM (UTC offset): title`, then `Model` and `Summary` lines.
 
+## 2026-12-23 18:21 (UTC-7): HUD cleanup: one Hype arc and an overweight icon
+- Model: Claude Opus 5.6 (`claude-opus-5-6`), effort low
+- Summary: The HUD at the cart is now the Hype arc alone. When overload slows a player, an icon of a cart carrying a weight appears at the start of the arc; its color and one to three arrows show how much. Liang tested and approved it in the Editor.
+- Changed (branch `cl_feature_DriftBurstAndHypeRework`):
+  - Removed the cargo arc with its numbers, the burn rate warning, the old low-speed icon, and the cargo numbers the HUD collected for them (about 2,200 lines).
+  - New `OverweightIcon`, drawn by `PlayerWorldHUDRenderer`. It follows the arc's curve and uses the arc's background as its rim. Numbers and colors on `PlayerWorldHUDLayoutProfile`, toggle on `PlayerWorldHUDFeatureProfile`.
+  - The Hype pop texts have an outline instead of a soft shadow.
+  - `PlayerHudPart.CargoMeter` is now `OverweightIcon` (same number, so tutorial prefabs keep working).
+- Why:
+  - The groceries in the carts already show the load; only the slowdown needs a warning.
+  - All chain lengths burn Hype at the same rate now, so a burn warning has nothing to say. If length-based burn is switched on again, it has no HUD warning.
+- Decisions:
+  - The arc stays as it was. Longer arcs, moon shapes, a 3/4 ring, a floor ring and a bar were mocked up and dropped.
+  - Still Shapes, as a clean prototype until the art direction is set.
+- Open questions:
+  - The icon covers a cart of the chain when driving up the screen, and the Speed Up wind draws over it.
+  - Tutorial steps that showed the cargo meter now show the overweight icon. Not tested in the tutorial or a built player.
+
 ## 2026-12-23 15:33 (UTC-7): Speed Up and drift burst effects: wheel flames, wind, black speed lines
 - Model: Claude Opus 5.6 (`claude-opus-5-6`), effort low
 - Summary: Speed Up now looks and feels fast: a player-colour flame on the rear wheels, wind streaming over the cart and its chain, and black manga lines at the screen edge. The drift burst gets a lighter version of it in its heat colours. Liang tuned and approved it in the Editor.

@@ -41,7 +41,7 @@ public sealed class DarknessHudRules
     [Tooltip("The timer and the live leaderboard in the view's corner. They draw together.")]
     public DarknessHudMode timerAndLeaderboard = DarknessHudMode.Covered;
 
-    [Tooltip("The hype and cargo rings around the player's own cart, with their warning icons and prompts.")]
+    [Tooltip("The Hype ring at the player's own cart, with the overweight icon and the prompts.")]
     public DarknessHudMode playerRings = DarknessHudMode.Covered;
 
     [Tooltip("Canvas UI. Covered and Hidden both fade it out.")]

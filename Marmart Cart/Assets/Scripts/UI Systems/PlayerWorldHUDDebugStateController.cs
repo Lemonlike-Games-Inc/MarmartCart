@@ -8,7 +8,6 @@ using UnityEngine;
 /// - Hype
 /// - drift success reward preview
 /// - drift failure penalty preview
-/// - Load
 /// - speed consequence
 /// - streak
 /// </summary>
@@ -57,11 +56,6 @@ public class PlayerWorldHUDDebugStateController : MonoBehaviour
         )]
         [Min(0f)]
         public float potentialDriftHypePenalty = 7.5f;
-
-        [Header("Load")]
-        [Min(0f)] public float currentLoad = 7f;
-        [Min(0f)] public float safeCapacity = 10f;
-        [Min(0f)] public float overloadAmount;
 
         [Header("Speed Consequence")]
         [Tooltip("1 = no max-speed penalty. 0.7 = max speed is 70% of normal.")]
@@ -243,24 +237,6 @@ public class PlayerWorldHUDDebugStateController : MonoBehaviour
                     state.potentialDriftHypePenalty
                 );
 
-            state.currentLoad =
-                Mathf.Max(
-                    0f,
-                    state.currentLoad
-                );
-
-            state.safeCapacity =
-                Mathf.Max(
-                    0f,
-                    state.safeCapacity
-                );
-
-            state.overloadAmount =
-                Mathf.Max(
-                    0f,
-                    state.overloadAmount
-                );
-
             state.maxSpeedMultiplier =
                 Mathf.Max(
                     0f,
@@ -325,13 +301,6 @@ public class PlayerWorldHUDDebugStateController : MonoBehaviour
                 playerIndex,
                 debug.driftPenaltyPreviewActive,
                 debug.GetDebugPenaltyAmount()
-            );
-
-            stateSystem.SetLoad(
-                playerIndex,
-                debug.currentLoad,
-                debug.safeCapacity,
-                debug.overloadAmount
             );
 
             stateSystem.SetMaxSpeedMultiplier(

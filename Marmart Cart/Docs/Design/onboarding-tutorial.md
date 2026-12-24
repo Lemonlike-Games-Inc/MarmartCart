@@ -66,7 +66,7 @@ The tutorial scene has no `MatchFlowDirector` and no `GameTimeManager`; they run
 
 Changes in shared code (each additive):
 
-1. `PlayerHudVisibility` and the HUD drawers: single HUD parts can be hidden per player (`PlayerHudPart`: Hype meter, cargo meter, cart prompts, timer, leaderboard, rival pointers, session guide, action bar, view dividers). **Written 2026-11-28, compiles, not yet run.** The old whole-HUD hide behaves as before.
+1. `PlayerHudVisibility` and the HUD drawers: single HUD parts can be hidden per player (`PlayerHudPart`: Hype meter, overweight icon (the cargo meter until 2026-12-23), cart prompts, timer, leaderboard, rival pointers, session guide, action bar, view dividers). **Written 2026-11-28, compiles, not yet run.** The old whole-HUD hide behaves as before.
 2. `CartControlScript`: control locks (`CartControlPart`: Drift, Speedup; `AddControlLock`, `SetControlLock`, `RemoveControlLock`). A lock is separate from the Allow/Disallow permissions, because Stall and Checkout switch those back on by themselves. Written 2026-11-30 and run: the lock holds through a stall. A third part, Drive, holds the cart for the guidebook: input reads as none, and `LeadingCartBehaviour` sets the target speed to zero the way it does for checkout.
 3. `LeadingCartBattleController`: a cut on a vulnerable cart looks for a chain owner through a small interface, which `SnakeCartManager` and the dummy both implement. Today it requires a `SnakeCartManager`. Made together with the dummy, in section 6.
 

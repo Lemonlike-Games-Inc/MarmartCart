@@ -3,24 +3,12 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Step 5G.1.2 renderer - simplified low-speed warning cart/weight icon.
+/// Draws the HUD at each player's own cart: the Hype ring, the overweight icon
+/// at its start, the Hype text pops and the button prompts.
 ///
-///
-/// LOAD normal mode:
-/// - 1..20 uses the original growing bar;
-/// - 21 starts a new 21..40 rolling window;
-/// - 41 starts 41..60, etc.;
-/// - Pre-Slots represent future capacity inside the current window;
-/// - decade milestone ticks show 10/20/30/40/...;
-/// - current tick always shows the true Current Load.
-///
-/// LOAD overload mode:
-/// - overload never creates extra visible slots;
-/// - overload first consumes ANY unused Pre-Slots in the current visual window;
-/// - this works for the 10-slot baseline AND rolling windows such as 21..40;
-/// - after Pre-Slots are exhausted, additional overload replaces loaded safe
-///   capsules from the top downward;
-/// - once the whole visible window is red, the pointer loops top -> bottom.
+/// OVERWEIGHT:
+/// - the icon shows while overload slows this player down; its color and number
+///   of arrows show how much.
 ///
 /// HYPE:
 /// - positive Hype gains animate the active fill toward the new value;
@@ -104,18 +92,14 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     }
 
     private const int HypeRewardPopsPerPlayer = 3;
+    private const int PopOutlineCopies = 8;
 
     private readonly HypeRewardPop[] hypeRewardPops =
         new HypeRewardPop[PlayerWorldHUDStateSystem.MaxPlayerSlots * HypeRewardPopsPerPlayer];
 
-    // Reuse immutable local-space meshes across player cameras. Camera motion
-    // changes Draw.Matrix, never the path vertices already queued for rendering.
-    private PolygonPath filledTrianglePath;
-    private PolygonPath weightBodyPath;
-    private float weightTopWidthRatio;
+    private readonly OverweightIcon overweightIcon = new OverweightIcon();
 
     #endregion
-
 
     #region Mode Adaptation
 
@@ -163,10 +147,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
     private void OnDestroy()
     {
-        filledTrianglePath?.Dispose();
-        weightBodyPath?.Dispose();
-        filledTrianglePath = null;
-        weightBodyPath = null;
+        overweightIcon.Dispose();
     }
 
     public override void DrawShapes(Camera cam)
@@ -176,10 +157,10 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
         if (!HudShapes.TryGetViewPlayer(cam, out int playerIndex)) return;
         bool showHype = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.HypeMeter);
-        bool showCargo = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.CargoMeter);
+        bool showOverweight = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.OverweightIcon);
         bool showPrompts = PlayerHudVisibility.IsShown(playerIndex, PlayerHudPart.CartPrompts);
 
-        if (!showHype && !showCargo && !showPrompts) return;
+        if (!showHype && !showOverweight && !showPrompts) return;
         if (!HudShapes.TryGetDarknessPass(playerIndex, DarknessHudElement.PlayerRings, out drawPass)) return;
 
         // During checkout the normal meters are suppressed and only the checkout prompt draws.
@@ -218,41 +199,17 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         PlayerWorldHUDState hudState = null;
 
         float hypeNormalized = 0f;
-        int safeCapacityCount = 0;
-        int currentLoadCount = 0;
-        int overloadCount = 0;
 
         if (stateSystem != null &&
             stateSystem.TryGetState(playerIndex, out hudState) &&
             hudState != null)
         {
             hypeNormalized = hudState.HypeNormalized;
-            safeCapacityCount = Mathf.Max(0, Mathf.RoundToInt(hudState.SafeCapacity));
-            currentLoadCount = Mathf.Max(0, Mathf.RoundToInt(hudState.CurrentLoad));
-
-            overloadCount = Mathf.Max(
-                0,
-                Mathf.Max(
-                    Mathf.RoundToInt(hudState.OverloadAmount),
-                    currentLoadCount - safeCapacityCount
-                )
-            );
         }
-
-        Vector2 loadCenterOffset = new Vector2(
-            -(layoutProfile.HorizontalSeparationPixels * drawScale),
-            (layoutProfile.VerticalOffsetPixels * drawScale)
-        );
 
         Vector2 hypeCenterOffset = new Vector2(
             (layoutProfile.HorizontalSeparationPixels * drawScale),
             (layoutProfile.VerticalOffsetPixels * drawScale)
-        );
-
-        Vector3 loadCenterWorld = ScreenOffsetToWorld(
-            cam,
-            renderAnchorWorld,
-            loadCenterOffset
         );
 
         Vector3 hypeCenterWorld = ScreenOffsetToWorld(
@@ -281,22 +238,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
             }
         }
 
-        // These groups own their command scopes. Do not wrap them in another
-        // command: each pass isolates a primitive type and resets Shapes state.
-        if (showCargo)
-        {
-            DrawLoadMeter(
-                cam,
-                loadCenterWorld,
-                screenPlaneRotation,
-                safeCapacityCount,
-                currentLoadCount,
-                overloadCount
-            );
-        }
-
-        if (showHype) DrawHypeBurnWarningIcon(cam, renderAnchorWorld, hudState);
-        if (showCargo) DrawLowSpeedWarningIcon(cam, renderAnchorWorld, hudState);
+        if (showOverweight) DrawOverweightIcon(cam, renderAnchorWorld, hudState);
         if (showPrompts) DrawMoveBackwardPrompt(cam, renderAnchorWorld, hudState);
         if (showPrompts) DrawEmergencyCartsPrompt(cam, renderAnchorWorld, hudState);
         if (showHype) DrawHypeRewardPops(cam, renderAnchorWorld, playerIndex);
@@ -514,587 +456,6 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
             radiusPixels,
             color
         );
-    }
-
-    #endregion
-
-    #region Load Meter
-
-    private void DrawLoadMeter(
-        Camera cam,
-        Vector3 centerWorld,
-        Quaternion rotation,
-        int safeCapacityCount,
-        int currentLoadCount,
-        int overloadCount)
-    {
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawFullRoundedArc(
-                cam,
-                centerWorld,
-                rotation,
-                (layoutProfile.LoadRadiusPixels * drawScale),
-                (layoutProfile.LoadTrackThicknessPixels * drawScale),
-                layoutProfile.LoadCenterAngleDegrees,
-                layoutProfile.LoadSpanDegrees,
-                layoutProfile.LoadTrackColor
-            );
-        }
-
-        bool overloaded = overloadCount > 0;
-
-        // IMPORTANT:
-        // The visual window is ALWAYS chosen from Safe Capacity exactly as it
-        // would be immediately before overload begins. Entering overload must
-        // never change the page/window by itself.
-        GetLoadWindow(
-            safeCapacityCount,
-            out int windowBase,
-            out int visibleSlotCount,
-            out int safeSlotsInWindow
-        );
-
-        float capsuleThickness = layoutProfile.GetLoadCapsuleThicknessPixels(
-            visibleSlotCount
-        ) * drawScale;
-
-        float capsuleLength = (layoutProfile.LoadCapsuleLengthPixels * drawScale);
-        float halfSpan = layoutProfile.LoadSpanDegrees * 0.5f;
-
-        float bottomDegrees =
-            layoutProfile.LoadCenterAngleDegrees + halfSpan;
-
-        float topDegrees =
-            layoutProfile.LoadCenterAngleDegrees - halfSpan;
-
-        Vector3 centerScreen =
-            cam.WorldToScreenPoint(centerWorld);
-
-        Color overloadColor =
-            layoutProfile.GetLoadOverloadColor(overloadCount);
-
-        int safeLoadedTotal =
-            Mathf.Min(currentLoadCount, safeCapacityCount);
-
-        int safeLoadedInWindow = Mathf.Clamp(
-            safeLoadedTotal - windowBase,
-            0,
-            safeSlotsInWindow
-        );
-
-        int preSlotsInWindow = Mathf.Max(
-            0,
-            visibleSlotCount - safeSlotsInWindow
-        );
-
-        // UNIVERSAL overload rule:
-        //
-        // 1) Red overload capsules first append into whatever Pre-Slots still
-        //    exist in the CURRENT visual window.
-        //
-        //    Examples:
-        //      Safe=4  in baseline 1..10  -> overload starts at slot 5.
-        //      Safe=33 in window 21..40   -> overload starts at slot 34.
-        //
-        // 2) Once those Pre-Slots are exhausted, further overload starts
-        //    replacing already-loaded safe capsules from the top downward.
-        //
-        // 3) Once every visible capsule is red, only the pointer loops.
-        int appendedOverloadCount = overloaded
-            ? Mathf.Min(overloadCount, preSlotsInWindow)
-            : 0;
-
-        int replacementOverloadCount = overloaded
-            ? Mathf.Min(
-                Mathf.Max(0, overloadCount - preSlotsInWindow),
-                safeLoadedInWindow
-            )
-            : 0;
-
-        int remainingFilledSafeCount = Mathf.Max(
-            0,
-            safeLoadedInWindow - replacementOverloadCount
-        );
-
-        // Capsule lines stay together, before the separate tick/text passes.
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            for (int i = 0; i < visibleSlotCount; i++)
-            {
-                float angleDegrees = GetSlotAngleDegrees(
-                    i,
-                    visibleSlotCount,
-                    bottomDegrees,
-                    topDegrees
-                );
-
-                Color capsuleColor;
-
-                if (!overloaded)
-                {
-                    if (i >= safeSlotsInWindow)
-                    {
-                        capsuleColor = layoutProfile.LoadPreSlotColor;
-                    }
-                    else if (i < safeLoadedInWindow)
-                    {
-                        capsuleColor = layoutProfile.LoadFilledColor;
-                    }
-                    else
-                    {
-                        capsuleColor = layoutProfile.LoadEmptyColor;
-                    }
-                }
-                else if (i < safeSlotsInWindow)
-                {
-                    // Safe-capacity region.
-                    if (i < remainingFilledSafeCount)
-                    {
-                        capsuleColor = layoutProfile.LoadFilledColor;
-                    }
-                    else if (i < safeLoadedInWindow)
-                    {
-                        capsuleColor = overloadColor;
-                    }
-                    else
-                    {
-                        capsuleColor = layoutProfile.LoadEmptyColor;
-                    }
-                }
-                else
-                {
-                    // Pre-Slot region. Overload occupies these from bottom->top,
-                    // exactly like the next load capsules would have appeared.
-                    int preSlotIndex = i - safeSlotsInWindow;
-
-                    capsuleColor = preSlotIndex < appendedOverloadCount
-                        ? overloadColor
-                        : layoutProfile.LoadPreSlotColor;
-                }
-
-                DrawRadialCapsule(
-                    cam,
-                    centerScreen,
-                    angleDegrees * Mathf.Deg2Rad,
-                    (layoutProfile.LoadRadiusPixels * drawScale),
-                    capsuleLength,
-                    capsuleThickness,
-                    capsuleColor
-                );
-            }
-        }
-
-        DrawLoadMilestoneTicks(
-            cam,
-            centerWorld,
-            rotation,
-            centerScreen,
-            windowBase,
-            visibleSlotCount,
-            bottomDegrees,
-            topDegrees,
-            currentLoadCount,
-            overloaded
-        );
-
-        DrawCurrentLoadTick(
-            cam,
-            centerWorld,
-            rotation,
-            centerScreen,
-            windowBase,
-            visibleSlotCount,
-            safeSlotsInWindow,
-            safeLoadedInWindow,
-            preSlotsInWindow,
-            bottomDegrees,
-            topDegrees,
-            currentLoadCount,
-            overloadCount,
-            overloadColor
-        );
-    }
-
-    /// <summary>
-    /// The load window is based ONLY on Safe Capacity.
-    /// Overload never changes pages by itself.
-    ///
-    /// Safe 0..10:
-    ///     base 0, visible 10
-    ///
-    /// Safe 11..20:
-    ///     base 0, visible = Safe
-    ///
-    /// Safe 21:
-    ///     base 20, visible 20, safe-in-window 1, Pre-Slots 22..40
-    ///
-    /// Safe 33:
-    ///     base 20, visible 20, safe-in-window 13, Pre-Slots 34..40
-    ///
-    /// Safe 40:
-    ///     base 20, visible 20, safe-in-window 20
-    ///
-    /// Safe 41:
-    ///     base 40, visible 20, safe-in-window 1, Pre-Slots 42..60
-    /// </summary>
-    private void GetLoadWindow(
-        int safeCapacityCount,
-        out int windowBase,
-        out int visibleSlotCount,
-        out int safeSlotsInWindow)
-    {
-        int minimum = layoutProfile.MinimumVisualSlotCount;
-        int windowSize = layoutProfile.LoadWindowSize;
-
-        if (safeCapacityCount <= windowSize)
-        {
-            windowBase = 0;
-
-            visibleSlotCount = Mathf.Clamp(
-                Mathf.Max(safeCapacityCount, minimum),
-                minimum,
-                windowSize
-            );
-
-            safeSlotsInWindow = Mathf.Clamp(
-                safeCapacityCount,
-                0,
-                visibleSlotCount
-            );
-
-            return;
-        }
-
-        windowBase =
-            ((safeCapacityCount - 1) / windowSize) * windowSize;
-
-        visibleSlotCount = windowSize;
-
-        safeSlotsInWindow = Mathf.Clamp(
-            safeCapacityCount - windowBase,
-            0,
-            windowSize
-        );
-    }
-
-    private void DrawRadialCapsule(
-        Camera cam,
-        Vector3 centerScreen,
-        float angleRadians,
-        float radiusPixels,
-        float lengthPixels,
-        float thicknessPixels,
-        Color color)
-    {
-        Vector2 radial =
-            ShapesMath.AngToDir(angleRadians);
-
-        Vector2 capsuleCenter =
-            new Vector2(
-                centerScreen.x + radial.x * radiusPixels,
-                centerScreen.y + radial.y * radiusPixels
-            );
-
-        Vector2 halfRadial =
-            radial * (lengthPixels * 0.5f);
-
-        Vector3 screenA =
-            new Vector3(
-                capsuleCenter.x - halfRadial.x,
-                capsuleCenter.y - halfRadial.y,
-                centerScreen.z
-            );
-
-        Vector3 screenB =
-            new Vector3(
-                capsuleCenter.x + halfRadial.x,
-                capsuleCenter.y + halfRadial.y,
-                centerScreen.z
-            );
-
-        Draw.Line(
-            cam.ScreenToWorldPoint(screenA),
-            cam.ScreenToWorldPoint(screenB),
-            thicknessPixels,
-            color
-        );
-    }
-
-    #endregion
-
-    #region Load Ticks
-
-    private void DrawLoadMilestoneTicks(
-        Camera cam,
-        Vector3 centerWorld,
-        Quaternion rotation,
-        Vector3 centerScreen,
-        int windowBase,
-        int visibleSlotCount,
-        float bottomDegrees,
-        float topDegrees,
-        int currentLoadCount,
-        bool overloaded)
-    {
-        if (!layoutProfile.ShowLoadMilestoneTicks) return;
-
-        int firstValue = windowBase + 1;
-        int lastValue = windowBase + visibleSlotCount;
-        int interval = layoutProfile.LoadMilestoneInterval;
-
-        int firstMilestone =
-            Mathf.CeilToInt(firstValue / (float)interval) * interval;
-
-        for (
-            int milestone = firstMilestone;
-            milestone <= lastValue;
-            milestone += interval)
-        {
-            // If current pointer already sits at exactly this non-overload
-            // value, let the brighter current tick own that location.
-            if (!overloaded && milestone == currentLoadCount)
-            {
-                continue;
-            }
-
-            int localIndex =
-                milestone - windowBase - 1;
-
-            if (localIndex < 0 ||
-                localIndex >= visibleSlotCount)
-            {
-                continue;
-            }
-
-            float angleDegrees =
-                GetSlotAngleDegrees(
-                    localIndex,
-                    visibleSlotCount,
-                    bottomDegrees,
-                    topDegrees
-                );
-
-            DrawLoadTickAndLabel(
-                cam,
-                centerWorld,
-                rotation,
-                centerScreen,
-                angleDegrees,
-                (layoutProfile.LoadMilestoneTickLengthPixels * drawScale),
-                (layoutProfile.LoadMilestoneTickThicknessPixels * drawScale),
-                layoutProfile.LoadMilestoneTickColor,
-                layoutProfile.LoadMilestoneTextColor,
-                (layoutProfile.LoadMilestoneFontSizePixels * drawScale),
-                (layoutProfile.LoadMilestoneLabelOffsetPixels * drawScale),
-                milestone.ToString()
-            );
-        }
-    }
-
-    private void DrawCurrentLoadTick(
-        Camera cam,
-        Vector3 centerWorld,
-        Quaternion rotation,
-        Vector3 centerScreen,
-        int windowBase,
-        int visibleSlotCount,
-        int safeSlotsInWindow,
-        int safeLoadedInWindow,
-        int preSlotsInWindow,
-        float bottomDegrees,
-        float topDegrees,
-        int currentLoadCount,
-        int overloadCount,
-        Color overloadColor)
-    {
-        if (!layoutProfile.ShowCurrentLoadTick) return;
-
-        int pointerIndex;
-
-        if (overloadCount > 0)
-        {
-            if (overloadCount <= preSlotsInWindow && preSlotsInWindow > 0)
-            {
-                // Overload is still filling available Pre-Slots.
-                // Follow the newest appended overload capsule.
-                pointerIndex =
-                    safeSlotsInWindow +
-                    overloadCount -
-                    1;
-            }
-            else
-            {
-                int replacementStep =
-                    overloadCount - preSlotsInWindow;
-
-                if (replacementStep > 0 &&
-                    replacementStep <= safeLoadedInWindow)
-                {
-                    // Pre-Slots are full. Continue by walking backward through
-                    // the loaded safe capsules from top -> bottom.
-                    pointerIndex =
-                        safeLoadedInWindow -
-                        replacementStep;
-                }
-                else
-                {
-                    // The whole meaningful visible load region is already red.
-                    // Preserve the existing repeating warning behavior.
-                    int coveredVisibleCount =
-                        preSlotsInWindow +
-                        safeLoadedInWindow;
-
-                    int beyondCovered = Mathf.Max(
-                        1,
-                        overloadCount - coveredVisibleCount
-                    );
-
-                    int loopPosition =
-                        (beyondCovered - 1) % visibleSlotCount;
-
-                    pointerIndex =
-                        visibleSlotCount - 1 - loopPosition;
-                }
-            }
-        }
-        else if (currentLoadCount <= 0)
-        {
-            pointerIndex = 0;
-        }
-        else
-        {
-            int localValue =
-                currentLoadCount - windowBase;
-
-            pointerIndex = Mathf.Clamp(
-                localValue - 1,
-                0,
-                visibleSlotCount - 1
-            );
-        }
-
-        pointerIndex = Mathf.Clamp(
-            pointerIndex,
-            0,
-            visibleSlotCount - 1
-        );
-
-        float angleDegrees =
-            GetSlotAngleDegrees(
-                pointerIndex,
-                visibleSlotCount,
-                bottomDegrees,
-                topDegrees
-            );
-
-        Color tickColor =
-            overloadCount > 0
-                ? overloadColor
-                : layoutProfile.CurrentLoadTickColor;
-
-        DrawLoadTickAndLabel(
-            cam,
-            centerWorld,
-            rotation,
-            centerScreen,
-            angleDegrees,
-            (layoutProfile.CurrentLoadTickLengthPixels * drawScale),
-            (layoutProfile.CurrentLoadTickThicknessPixels * drawScale),
-            tickColor,
-            layoutProfile.CurrentLoadTextColor,
-            (layoutProfile.CurrentLoadFontSizePixels * drawScale),
-            (layoutProfile.CurrentLoadLabelOffsetPixels * drawScale),
-            currentLoadCount.ToString()
-        );
-    }
-
-    private void DrawLoadTickAndLabel(
-        Camera cam,
-        Vector3 centerWorld,
-        Quaternion rotation,
-        Vector3 centerScreen,
-        float angleDegrees,
-        float tickLengthPixels,
-        float tickThicknessPixels,
-        Color tickColor,
-        Color textColor,
-        float fontSizePixels,
-        float labelOffsetPixels,
-        string label)
-    {
-        float angleRadians =
-            angleDegrees * Mathf.Deg2Rad;
-
-        Vector2 radial =
-            ShapesMath.AngToDir(angleRadians);
-
-        float outerRadius =
-            (layoutProfile.LoadRadiusPixels * drawScale) +
-            (layoutProfile.LoadTrackThicknessPixels * drawScale) * 0.5f;
-
-        Vector2 tickStartScreen =
-            new Vector2(
-                centerScreen.x + radial.x * outerRadius,
-                centerScreen.y + radial.y * outerRadius
-            );
-
-        Vector2 tickEndScreen =
-            tickStartScreen +
-            radial * tickLengthPixels;
-
-        Vector3 startScreen3 =
-            new Vector3(
-                tickStartScreen.x,
-                tickStartScreen.y,
-                centerScreen.z
-            );
-
-        Vector3 endScreen3 =
-            new Vector3(
-                tickEndScreen.x,
-                tickEndScreen.y,
-                centerScreen.z
-            );
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            Draw.Line(
-                cam.ScreenToWorldPoint(startScreen3),
-                cam.ScreenToWorldPoint(endScreen3),
-                tickThicknessPixels,
-                tickColor
-            );
-        }
-
-        Vector2 labelScreen =
-            tickEndScreen +
-            radial * labelOffsetPixels;
-
-        Vector3 labelScreen3 =
-            new Vector3(
-                labelScreen.x,
-                labelScreen.y,
-                centerScreen.z
-            );
-
-        Vector3 labelWorld =
-            cam.ScreenToWorldPoint(labelScreen3);
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            Draw.FontSize = HudShapes.PixelsToWorldSize(
-                cam,
-                labelWorld,
-                fontSizePixels
-            );
-            Draw.Color = textColor;
-            Draw.Text(labelWorld, rotation, label, TextAlign.Right);
-        }
     }
 
     #endregion
@@ -1584,7 +945,7 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         );
     }
 
-    // One left-aligned pop text with its shadow, for rewards and costs.
+    // One left-aligned pop text with its outline, for rewards and costs.
     private void DrawHypePopText(
         Camera cam,
         float depth,
@@ -1598,9 +959,10 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
         Vector3 textWorld = HudShapes.ScreenToWorld(cam, textScreen, depth);
         Quaternion rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, tiltDegrees);
 
-        Color shadowColor = layoutProfile.HypeRewardPopShadowColor;
+        Color outlineColor = layoutProfile.HypeRewardPopOutlineColor;
+        float outlinePixels = layoutProfile.HypeRewardPopOutlinePixels * drawScale;
         textColor.a *= alpha;
-        shadowColor.a *= alpha;
+        outlineColor.a *= alpha;
 
         using (Draw.Command(cam, drawPass))
         {
@@ -1609,16 +971,16 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
             Draw.TextLineSpacing = layoutProfile.HypeRewardPopLineSpacing;
             if (layoutProfile.HypeRewardPopBold) Draw.FontStyle = TMPro.FontStyles.Bold;
 
-            if (shadowColor.a > 0f)
+            // Shapes text has no outline of its own, so dark copies around the text make one.
+            if (outlineColor.a > 0f && outlinePixels > 0f)
             {
-                Vector3 shadowWorld = HudShapes.ScreenToWorld(
-                    cam,
-                    textScreen + (layoutProfile.HypeRewardPopShadowOffsetPixels * drawScale),
-                    depth
-                );
+                Draw.Color = outlineColor;
 
-                Draw.Color = shadowColor;
-                Draw.Text(shadowWorld, rotation, text, TextAlign.Left);
+                for (int i = 0; i < PopOutlineCopies; i++)
+                {
+                    Vector2 offset = HudShapes.Rotate(new Vector2(outlinePixels, 0f), i * Mathf.PI * 2f / PopOutlineCopies);
+                    Draw.Text(HudShapes.ScreenToWorld(cam, textScreen + offset, depth), rotation, text, TextAlign.Left);
+                }
             }
 
             // Left-aligned: the text starts on the Hype ring, so the pop and the tilt come out of it.
@@ -1773,637 +1135,34 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
 
     #endregion
 
-    #region Hype Burn Warning Icon
+    #region Overweight Icon
 
-    private void DrawHypeBurnWarningIcon(
+    private void DrawOverweightIcon(
         Camera cam,
         Vector3 renderAnchorWorld,
         PlayerWorldHUDState state)
     {
-        if (!ShouldDrawHypeBurnWarning(state))
-        {
-            return;
-        }
+        if (state == null || !state.HasMaxSpeedPenalty) return;
+        if (featureProfile != null && !featureProfile.ShowOverloadSpeedWarning) return;
 
-        Vector3 anchorScreen =
-            cam.WorldToScreenPoint(
-                renderAnchorWorld
-            );
-
-        Vector2 iconCenter =
-            new Vector2(
-                anchorScreen.x,
-                anchorScreen.y
-            ) +
-            (layoutProfile.HypeBurnWarningOffsetPixels * drawScale);
-
-        // One severity-mapped color drives the ENTIRE icon so ring, arrow,
-        // and bolt always read as one visual warning unit.
-        Color warningColor =
-            layoutProfile.GetHypeBurnWarningColor(
-                state.HypeBurnMultiplier
-            );
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawWarningBackgroundCircle(
-                cam,
-                anchorScreen.z,
-                iconCenter + (layoutProfile.HypeBurnWarningBackgroundOffsetPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBackgroundRadiusPixels * drawScale),
-                layoutProfile.HypeBurnWarningBackgroundColor
-            );
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawHypeBurnWarningRing(cam, anchorScreen.z, iconCenter, warningColor);
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawHypeBurnWarningArrowShaft(cam, anchorScreen.z, iconCenter, warningColor);
-        }
-
-        // Mesh polygons bypass Draw.Triangle for the arrowhead and both bolt
-        // pieces while preserving their original profile-authored vertices.
-        // One command per piece: the three share one polygon mesh, and drawn
-        // back to back in one command they are merged into one instanced
-        // Shapes batch, which does not render in this project (the same
-        // pitfall as HudShapes.DrawRoundedScreenRectangle).
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawHypeBurnWarningArrowHead(cam, anchorScreen.z, iconCenter, warningColor);
-        }
-
-        DrawHypeBurnWarningBolt(cam, anchorScreen.z, iconCenter, warningColor);
-    }
-
-    private bool ShouldDrawHypeBurnWarning(
-        PlayerWorldHUDState state)
-    {
-        if (state == null)
-        {
-            return false;
-        }
-
-        if (featureProfile != null &&
-            !featureProfile.ShowHypeBurnFeedback)
-        {
-            return false;
-        }
-
-        return state.HypeBurnAboveBaseline > 0.0001f;
-    }
-
-    private void DrawHypeBurnWarningRing(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        float gapCenterDegrees =
-            layoutProfile.HypeBurnWarningGapCenterDegrees;
-
-        float gapHalfDegrees =
-            layoutProfile.HypeBurnWarningGapDegrees * 0.5f;
-
-        float arcStartDegrees =
-            gapCenterDegrees + gapHalfDegrees;
-
-        float arcEndDegrees =
-            gapCenterDegrees + 360f - gapHalfDegrees;
-
-        Vector3 centerWorld =
-            HudShapes.ScreenToWorld(
-                cam,
-                iconCenter,
-                screenDepth
-            );
-
-        Draw.Arc(
-            centerWorld,
-            cam.transform.rotation,
-            (layoutProfile.HypeBurnWarningRingRadiusPixels * drawScale),
-            (layoutProfile.HypeBurnWarningRingThicknessPixels * drawScale),
-            arcStartDegrees * Mathf.Deg2Rad,
-            arcEndDegrees * Mathf.Deg2Rad,
-            ArcEndCap.Round,
-            color
-        );
-    }
-
-    private void DrawHypeBurnWarningArrowShaft(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        Vector2 arrowCenter =
-            iconCenter +
-            (layoutProfile.HypeBurnWarningArrowOffsetPixels * drawScale);
-
-        float shaftLength =
-            (layoutProfile.HypeBurnWarningArrowShaftLengthPixels * drawScale);
-
-        float shaftHalf =
-            shaftLength * 0.5f;
-
-        Vector2 shaftTop =
-            arrowCenter +
-            new Vector2(0f, shaftHalf);
-
-        Vector2 shaftBottom =
-            arrowCenter +
-            new Vector2(0f, -shaftHalf);
-
-        Draw.Line(
-            HudShapes.ScreenToWorld(cam, shaftTop, screenDepth),
-            HudShapes.ScreenToWorld(cam, shaftBottom, screenDepth),
-            (layoutProfile.HypeBurnWarningArrowShaftThicknessPixels * drawScale),
-            color
-        );
-    }
-
-    private void DrawHypeBurnWarningArrowHead(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        Vector2 arrowCenter = iconCenter + (layoutProfile.HypeBurnWarningArrowOffsetPixels * drawScale);
-        Vector2 shaftBottom = arrowCenter + new Vector2(
-            0f,
-            -(layoutProfile.HypeBurnWarningArrowShaftLengthPixels * drawScale) * 0.5f
-        );
-
-        float headWidthHalf =
-            (layoutProfile.HypeBurnWarningArrowHeadWidthPixels * drawScale) * 0.5f;
-
-        float headHeight =
-            (layoutProfile.HypeBurnWarningArrowHeadHeightPixels * drawScale);
-
-        Vector2 headBaseCenter = shaftBottom;
-
-        Vector2 a =
-            headBaseCenter +
-            new Vector2(-headWidthHalf, 0f);
-
-        Vector2 b =
-            headBaseCenter +
-            new Vector2(headWidthHalf, 0f);
-
-        Vector2 c =
-            headBaseCenter +
-            new Vector2(0f, -headHeight);
-
-        DrawScreenTrianglePolygon(cam, screenDepth, a, b, c, color);
-    }
-
-    private void DrawHypeBurnWarningBolt(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        Vector2 boltCenter =
-            iconCenter +
-            (layoutProfile.HypeBurnWarningBoltOffsetPixels * drawScale);
-
-        // Owns its command scopes: one per triangle (see DrawHypeBurnWarningIcon).
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawObtuseBoltTriangle(
-                cam,
-                screenDepth,
-                boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleAOffsetPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleAWidthPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleAHeightPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleASkewPixels * drawScale),
-                layoutProfile.HypeBurnWarningBoltTriangleARotationDegrees,
-                color
-            );
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawObtuseBoltTriangle(
-                cam,
-                screenDepth,
-                boltCenter + (layoutProfile.HypeBurnWarningBoltTriangleBOffsetPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleBWidthPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleBHeightPixels * drawScale),
-                (layoutProfile.HypeBurnWarningBoltTriangleBSkewPixels * drawScale),
-                layoutProfile.HypeBurnWarningBoltTriangleBRotationDegrees,
-                color
-            );
-        }
-    }
-
-    private void DrawObtuseBoltTriangle(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        float width,
-        float height,
-        float skewPixels,
-        float rotationDegrees,
-        Color color)
-    {
-        float halfWidth = width * 0.5f;
-        float halfHeight = height * 0.5f;
-
-        Vector2 localA = new Vector2(-halfWidth, halfHeight);
-        Vector2 localB = new Vector2(halfWidth, halfHeight);
-        Vector2 localC = new Vector2(-halfWidth + skewPixels, -halfHeight);
-
-        Quaternion rotation = Quaternion.Euler(0f, 0f, rotationDegrees);
-
-        Vector2 a = center + (Vector2)(rotation * localA);
-        Vector2 b = center + (Vector2)(rotation * localB);
-        Vector2 c = center + (Vector2)(rotation * localC);
-
-        DrawScreenTrianglePolygon(cam, screenDepth, a, b, c, color);
-    }
-
-    #endregion
-
-    #region Low Speed Warning Icon
-
-    private void DrawLowSpeedWarningIcon(
-        Camera cam,
-        Vector3 renderAnchorWorld,
-        PlayerWorldHUDState state)
-    {
-        if (!ShouldDrawLowSpeedWarning(state))
-        {
-            return;
-        }
-
+        int level = layoutProfile.GetOverweightLevel(state.MaxSpeedPenaltyNormalized);
         Vector3 anchorScreen = cam.WorldToScreenPoint(renderAnchorWorld);
 
-        Vector2 iconCenter = new Vector2(anchorScreen.x, anchorScreen.y) + (layoutProfile.LowSpeedWarningOffsetPixels * drawScale);
+        Vector2 center =
+            (Vector2)anchorScreen +
+            layoutProfile.OverweightIconPositionPixels * drawScale;
 
-        Color warningColor = layoutProfile.GetLowSpeedWarningColor(state.MaxSpeedPenaltyNormalized);
-
-        Vector2 cartCenter = iconCenter + (layoutProfile.LowSpeedWarningCartOffsetPixels * drawScale);
-        Vector2 weightCenter = iconCenter + (layoutProfile.LowSpeedWarningWeightOffsetPixels * drawScale);
-        Vector2 arrowCenter = iconCenter + (layoutProfile.LowSpeedWarningArrowOffsetPixels * drawScale);
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawWarningBackgroundCircle(
-                cam,
-                anchorScreen.z,
-                iconCenter + (layoutProfile.LowSpeedWarningBackgroundOffsetPixels * drawScale),
-                (layoutProfile.LowSpeedWarningBackgroundRadiusPixels * drawScale),
-                layoutProfile.LowSpeedWarningBackgroundColor
-            );
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawLowSpeedWarningCart(cam, anchorScreen.z, cartCenter, warningColor);
-            DrawLowSpeedWarningArrowShaft(cam, anchorScreen.z, arrowCenter, warningColor);
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawLowSpeedWarningWheels(cam, anchorScreen.z, cartCenter, warningColor);
-        }
-
-        // Only the missing weight body switches to a polygon. Keep the
-        // working low-speed arrowhead on its original Triangle draw path.
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawLowSpeedWarningWeight(cam, anchorScreen.z, weightCenter, warningColor);
-        }
-
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawLowSpeedWarningArrowHead(cam, anchorScreen.z, arrowCenter, warningColor);
-        }
-
-        // Keep the handle above the filled weight body if they overlap.
-        using (Draw.Command(cam, drawPass))
-        {
-            HudShapes.ApplyHudDrawState();
-            DrawLowSpeedWarningWeightHandle(cam, anchorScreen.z, weightCenter, warningColor);
-        }
-    }
-
-    private bool ShouldDrawLowSpeedWarning(PlayerWorldHUDState state)
-    {
-        if (state == null)
-        {
-            return false;
-        }
-
-        if (featureProfile != null &&
-            (!featureProfile.ShowOverloadSpeedWarning || !featureProfile.ShowSpeedConsequence))
-        {
-            return false;
-        }
-
-        return state.HasMaxSpeedPenalty;
-    }
-
-    private void DrawLowSpeedWarningCart(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        float thickness = (layoutProfile.LowSpeedWarningCartStrokeThicknessPixels * drawScale);
-
-        Vector2 basketTopLeft = iconCenter + (layoutProfile.LowSpeedWarningCartBasketTopLeftOffsetPixels * drawScale);
-        Vector2 basketTopRight = iconCenter + (layoutProfile.LowSpeedWarningCartBasketTopRightOffsetPixels * drawScale);
-        Vector2 basketBottomRight = iconCenter + (layoutProfile.LowSpeedWarningCartBasketBottomRightOffsetPixels * drawScale);
-        Vector2 basketBottomLeft = iconCenter + (layoutProfile.LowSpeedWarningCartBasketBottomLeftOffsetPixels * drawScale);
-
-        // 1) Basket trapezoid.
-        DrawScreenLine(cam, screenDepth, basketTopLeft, basketTopRight, thickness, color);
-        DrawScreenLine(cam, screenDepth, basketTopRight, basketBottomRight, thickness, color);
-        DrawScreenLine(cam, screenDepth, basketBottomRight, basketBottomLeft, thickness, color);
-        DrawScreenLine(cam, screenDepth, basketBottomLeft, basketTopLeft, thickness, color);
-
-        // 2) + 3) Two-segment handle.
-        Vector2 handleJoint = iconCenter + (layoutProfile.LowSpeedWarningCartHandleJointOffsetPixels * drawScale);
-        Vector2 handleEnd = iconCenter + (layoutProfile.LowSpeedWarningCartHandleEndOffsetPixels * drawScale);
-        DrawScreenLine(cam, screenDepth, basketTopLeft, handleJoint, thickness, color);
-        DrawScreenLine(cam, screenDepth, handleJoint, handleEnd, thickness, color);
-
-        // Two base segments sharing one middle point. The wheel arcs have
-        // their own pass so this method only emits Lines.
-        Vector2 baseLeftEnd = iconCenter + (layoutProfile.LowSpeedWarningCartBaseLeftEndOffsetPixels * drawScale);
-        Vector2 baseMid = iconCenter + (layoutProfile.LowSpeedWarningCartBaseMidOffsetPixels * drawScale);
-        Vector2 baseRightEnd = iconCenter + (layoutProfile.LowSpeedWarningCartBaseRightEndOffsetPixels * drawScale);
-        DrawScreenLine(cam, screenDepth, baseLeftEnd, baseMid, thickness, color);
-        DrawScreenLine(cam, screenDepth, baseMid, baseRightEnd, thickness, color);
-    }
-
-    private void DrawLowSpeedWarningWheels(
-        Camera cam,
-        float screenDepth,
-        Vector2 iconCenter,
-        Color color)
-    {
-        float thickness = (layoutProfile.LowSpeedWarningCartStrokeThicknessPixels * drawScale);
-        Vector2 leftWheelCenter = iconCenter + (layoutProfile.LowSpeedWarningCartLeftWheelOffsetPixels * drawScale);
-        Vector2 rightWheelCenter = iconCenter + (layoutProfile.LowSpeedWarningCartRightWheelOffsetPixels * drawScale);
-        DrawScreenCircleStroke(cam, screenDepth, leftWheelCenter, (layoutProfile.LowSpeedWarningCartWheelRadiusPixels * drawScale), thickness, color);
-        DrawScreenCircleStroke(cam, screenDepth, rightWheelCenter, (layoutProfile.LowSpeedWarningCartWheelRadiusPixels * drawScale), thickness, color);
-    }
-
-    private void DrawLowSpeedWarningWeight(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        Color color)
-    {
-        float widthTop = (layoutProfile.LowSpeedWarningWeightTopWidthPixels * drawScale);
-        float widthBottom = (layoutProfile.LowSpeedWarningWeightBottomWidthPixels * drawScale);
-        float height = (layoutProfile.LowSpeedWarningWeightBodyHeightPixels * drawScale);
-        if (widthTop <= 0f || widthBottom <= 0f || height <= 0f) return;
-
-        float topWidthRatio = widthTop / widthBottom;
-        if (weightBodyPath == null || topWidthRatio != weightTopWidthRatio)
-        {
-            // Rebuild only when the authored top/bottom proportions change.
-            // Uniform HUD scaling is applied by the drawing matrix below.
-            weightBodyPath?.Dispose();
-            weightBodyPath = new PolygonPath();
-            weightBodyPath.AddPoint(-topWidthRatio * 0.5f, 0.5f);
-            weightBodyPath.AddPoint(topWidthRatio * 0.5f, 0.5f);
-            weightBodyPath.AddPoint(0.5f, -0.5f);
-            weightBodyPath.AddPoint(-0.5f, -0.5f);
-            weightTopWidthRatio = topWidthRatio;
-        }
-
-        DrawScreenPolygon(
+        overweightIcon.Draw(
             cam,
-            screenDepth,
-            weightBodyPath,
+            drawPass,
+            anchorScreen.z,
             center,
-            new Vector2(widthBottom, 0f),
-            new Vector2(0f, height),
-            color
-        );
-    }
-
-    private void DrawLowSpeedWarningWeightHandle(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        Color color)
-    {
-        Vector2 ringCenter = center + (layoutProfile.LowSpeedWarningWeightRingOffsetPixels * drawScale);
-        DrawScreenCircleStroke(
-            cam,
-            screenDepth,
-            ringCenter,
-            (layoutProfile.LowSpeedWarningWeightRingRadiusPixels * drawScale),
-            (layoutProfile.LowSpeedWarningWeightRingThicknessPixels * drawScale),
-            color
-        );
-    }
-
-    private void DrawLowSpeedWarningArrowShaft(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        Color color)
-    {
-        float shaftLength = (layoutProfile.LowSpeedWarningArrowShaftLengthPixels * drawScale);
-        float shaftHalf = shaftLength * 0.5f;
-
-        Vector2 top = center + new Vector2(0f, shaftHalf);
-        Vector2 bottom = center + new Vector2(0f, -shaftHalf);
-
-        DrawScreenLine(
-            cam,
-            screenDepth,
-            top,
-            bottom,
-            (layoutProfile.LowSpeedWarningArrowShaftThicknessPixels * drawScale),
-            color
-        );
-    }
-
-    private void DrawLowSpeedWarningArrowHead(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        Color color)
-    {
-        Vector2 bottom = center + new Vector2(
-            0f,
-            -(layoutProfile.LowSpeedWarningArrowShaftLengthPixels * drawScale) * 0.5f
-        );
-
-        float headWidthHalf = (layoutProfile.LowSpeedWarningArrowHeadWidthPixels * drawScale) * 0.5f;
-        float headHeight = (layoutProfile.LowSpeedWarningArrowHeadHeightPixels * drawScale);
-
-        Vector2 a = bottom + new Vector2(-headWidthHalf, 0f);
-        Vector2 b = bottom + new Vector2(headWidthHalf, 0f);
-        Vector2 c = bottom + new Vector2(0f, -headHeight);
-
-        DrawScreenTriangle(cam, screenDepth, a, b, c, color);
-    }
-
-    private void DrawScreenLine(
-        Camera cam,
-        float screenDepth,
-        Vector2 a,
-        Vector2 b,
-        float thicknessPixels,
-        Color color)
-    {
-        Draw.Line(
-            HudShapes.ScreenToWorld(cam, a, screenDepth),
-            HudShapes.ScreenToWorld(cam, b, screenDepth),
-            thicknessPixels,
-            color
-        );
-    }
-
-    private void DrawScreenTriangle(
-        Camera cam,
-        float screenDepth,
-        Vector2 a,
-        Vector2 b,
-        Vector2 c,
-        Color color)
-    {
-        Draw.Triangle(
-            HudShapes.ScreenToWorld(cam, a, screenDepth),
-            HudShapes.ScreenToWorld(cam, b, screenDepth),
-            HudShapes.ScreenToWorld(cam, c, screenDepth),
-            color
-        );
-    }
-
-    private void DrawScreenTrianglePolygon(
-        Camera cam,
-        float screenDepth,
-        Vector2 a,
-        Vector2 b,
-        Vector2 c,
-        Color color)
-    {
-        float signedArea =
-            (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-        if (Mathf.Abs(signedArea) <= 0.0001f) return;
-
-        // Keep clockwise winding and a non-reflected transform for every
-        // arrow direction and either orientation of the bolt pieces.
-        if (signedArea > 0f)
-        {
-            Vector2 swap = b;
-            b = c;
-            c = swap;
-        }
-
-        if (filledTrianglePath == null)
-        {
-            filledTrianglePath = new PolygonPath();
-            filledTrianglePath.AddPoint(0f, 0f);
-            filledTrianglePath.AddPoint(1f, 0f);
-            filledTrianglePath.AddPoint(0f, -1f);
-        }
-
-        DrawScreenPolygon(
-            cam,
-            screenDepth,
-            filledTrianglePath,
-            a,
-            b - a,
-            a - c,
-            color
-        );
-    }
-
-    private void DrawScreenPolygon(
-        Camera cam,
-        float screenDepth,
-        PolygonPath path,
-        Vector2 originPixels,
-        Vector2 xAxisPixels,
-        Vector2 yAxisPixels,
-        Color color)
-    {
-        // Polygon vertices use local XY coordinates. Project the pixel basis
-        // onto this camera's render plane so size/offset stay correct in 2P/4P.
-        Vector3 origin = HudShapes.ScreenToWorld(cam, originPixels, screenDepth);
-        Vector3 xAxis = HudShapes.ScreenToWorld(cam, originPixels + xAxisPixels, screenDepth) - origin;
-        Vector3 yAxis = HudShapes.ScreenToWorld(cam, originPixels + yAxisPixels, screenDepth) - origin;
-        Vector3 forward = cam.transform.forward;
-
-        Matrix4x4 matrix = Matrix4x4.identity;
-        matrix.SetColumn(0, new Vector4(xAxis.x, xAxis.y, xAxis.z, 0f));
-        matrix.SetColumn(1, new Vector4(yAxis.x, yAxis.y, yAxis.z, 0f));
-        matrix.SetColumn(2, new Vector4(forward.x, forward.y, forward.z, 0f));
-        matrix.SetColumn(3, new Vector4(origin.x, origin.y, origin.z, 1f));
-
-        Matrix4x4 previousMatrix = Draw.Matrix;
-        try
-        {
-            Draw.Matrix = matrix;
-            Draw.Polygon(path, color);
-        }
-        finally
-        {
-            Draw.Matrix = previousMatrix;
-        }
-    }
-
-    private void DrawScreenCircleStroke(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        float radiusPixels,
-        float thicknessPixels,
-        Color color)
-    {
-        Draw.Arc(
-            HudShapes.ScreenToWorld(cam, center, screenDepth),
-            cam.transform.rotation,
-            radiusPixels,
-            thicknessPixels,
-            0f,
-            Mathf.PI * 2f,
-            ArcEndCap.Round,
-            color
-        );
-    }
-
-    #endregion
-
-    #region Warning Background Helper
-
-    private void DrawWarningBackgroundCircle(
-        Camera cam,
-        float screenDepth,
-        Vector2 center,
-        float radiusPixels,
-        Color color)
-    {
-        Draw.Disc(
-            HudShapes.ScreenToWorld(cam, center, screenDepth),
-            cam.transform.rotation,
-            radiusPixels,
-            color
+            layoutProfile.OverweightIconRadiusPixels * drawScale,
+            layoutProfile.HypeRimPixels * drawScale,
+            level,
+            layoutProfile.HypeTrackColor,
+            layoutProfile.GetOverweightIconColor(level),
+            layoutProfile.OverweightIconInkColor
         );
     }
 
@@ -2481,32 +1240,6 @@ public class PlayerWorldHUDRenderer : ImmediateModeShapeDrawer
     #endregion
 
     #region Helpers
-
-    private float GetSlotAngleDegrees(
-        int slotIndex,
-        int visibleSlotCount,
-        float bottomDegrees,
-        float topDegrees)
-    {
-        if (visibleSlotCount <= 1)
-        {
-            return Mathf.Lerp(
-                bottomDegrees,
-                topDegrees,
-                0.5f
-            );
-        }
-
-        float t =
-            slotIndex /
-            (visibleSlotCount - 1f);
-
-        return Mathf.Lerp(
-            bottomDegrees,
-            topDegrees,
-            t
-        );
-    }
 
     private Vector3 ScreenOffsetToWorld(
         Camera cam,

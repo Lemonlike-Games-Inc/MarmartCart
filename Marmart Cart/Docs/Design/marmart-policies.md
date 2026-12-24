@@ -60,7 +60,7 @@ Round 3 is the first test of stacking. A random pool, tiers and compatibility gr
 - The banner cards stay through the rest of the pre-round, so a player can check them while picking a Sample.
 - Icons (2026-12-03): each Policy asset's Icon (`2D Arts/Policy Icons`, `S_<Name>Policy`) shows on its reveal card and its banner card, also when compact. The artists may send a new version.
 - Built (2026-11-24): while a later stage such as the Ability pick runs, the banners are compact (icon slot and a one-line name that scrolls when too long), so they fit beside the pick header. They are full during the Round title and countdown.
-- The player HUD (timer, leaderboard, hype ring, cargo bars, pointers, session guide, arena arrows, action bar) is hidden from scene load until "GO" (`PlayerHudVisibility`).
+- The player HUD (timer, leaderboard, hype ring, overweight icon, pointers, session guide, arena arrows, action bar) is hidden from scene load until "GO" (`PlayerHudVisibility`).
 
 In-Round reminder: decided (2026-11-25): the compact banners stay through the Round and fade out at its end ("Keep Compact During Round" on the banner presenter, on). Off: they fade out at "GO".
 

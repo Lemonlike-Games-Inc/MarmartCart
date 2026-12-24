@@ -7,7 +7,6 @@ public enum PlayerWorldHUDStateChange
     None = 0,
     Hype = 1 << 0,
     DriftReward = 1 << 1,
-    Load = 1 << 2,
     Speed = 1 << 3,
     Streak = 1 << 4,
     DriftPenalty = 1 << 5,
@@ -18,7 +17,6 @@ public enum PlayerWorldHUDStateChange
         Hype |
         DriftReward |
         DriftPenalty |
-        Load |
         Speed |
         Streak |
         MoveBackward |
@@ -303,33 +301,6 @@ public class PlayerWorldHUDStateSystem : MonoBehaviour
             playerIndex,
             PlayerWorldHUDStateChange.DriftReward |
             PlayerWorldHUDStateChange.DriftPenalty
-        );
-    }
-
-    #endregion
-
-    #region Load
-
-    public void SetLoad(
-        int playerIndex,
-        float currentLoad,
-        float safeCapacity,
-        float overloadAmount)
-    {
-        if (!TryGetStateIndex(playerIndex, out int index))
-        {
-            return;
-        }
-
-        playerStates[index].SetLoad(
-            currentLoad,
-            safeCapacity,
-            overloadAmount
-        );
-
-        OnStateChanged?.Invoke(
-            playerIndex,
-            PlayerWorldHUDStateChange.Load
         );
     }
 

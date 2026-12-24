@@ -13,7 +13,7 @@ Where each in-game UI element's size, position and 2P/4P values live. Rules are 
 
 | Element | Asset | Size | Position | 2P / 4P |
 |---|---|---|---|---|
-| Cart HUD: hype ring, load meter, prompts, warning icons | `Player HUD/PlayerWorldHUDLayoutProfile` | Pair Placement > Master Scale; each group's own Master Scale (prompts, warnings) | Pair Placement > Horizontal Separation, Vertical Offset; each group's Offset | Pair Placement > 2P / 4P |
+| Cart HUD: hype ring, overweight icon, hype text pops, prompts | `Player HUD/PlayerWorldHUDLayoutProfile` | Placement > Master Scale; Overweight Icon > Icon Radius; the prompts' own Master Scale | Placement > Horizontal Separation, Vertical Offset; each group's Offset (the overweight icon follows the hype ring: Overweight Icon > Icon Gap) | Placement > 2P / 4P |
 | Pointers to other players (orbit chevrons) | `Player HUD/OtherPlayerPointerProfile` | Pointer Scale, capsule points and thickness | Orbit Radius, Orbit Center Offset | 2P / 4P |
 | Markers over visible players (raindrop) | `Player HUD/OtherPlayerVisibleMarkerProfile` | Marker Master Scale | Marker Tip Offset | Marker Placement > 2P / 4P |
 | Power-up aim preview | `Powerup/PowerupAimProfile` | Trajectory, Landing Envelope | follows the aim | none (UI scale only) |

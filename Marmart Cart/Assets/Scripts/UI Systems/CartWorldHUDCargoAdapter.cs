@@ -1,17 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Pushes REAL cargo/load + overload movement-speed consequence into
-/// PlayerWorldHUDStateSystem.
+/// Tells the HUD how much the cargo overload slows this player down, for the
+/// overweight icon.
 ///
 /// Attach once under the player's chain hierarchy. The player number comes from
 /// the parent SnakeCartManager.
-///
-/// This adapter owns ONLY:
-/// - Load / safe capacity / overload
-/// - Max-speed multiplier caused by overload
-///
-/// Hype + drift previews remain owned by CartWorldHUDHypeAdapter.
 /// </summary>
 [DisallowMultipleComponent]
 public class CartWorldHUDCargoAdapter : MonoBehaviour
@@ -57,7 +51,7 @@ public class CartWorldHUDCargoAdapter : MonoBehaviour
         // CargoCapacityController refreshes its real totals in Start().
         // Pushing here ensures we capture its initialized state even when no
         // value-change event happened after this adapter subscribed.
-        PushAllCargoState();
+        PushSpeedMultiplier();
     }
 
     private void OnDisable()
@@ -73,14 +67,7 @@ public class CartWorldHUDCargoAdapter : MonoBehaviour
     {
         if (cargoCapacityController == null) return;
 
-        cargoCapacityController.OnCapacityChanged -= HandleCapacityChanged;
-        cargoCapacityController.OnLoadChanged -= HandleLoadChanged;
-        cargoCapacityController.OnOverloadChanged -= HandleOverloadChanged;
         cargoCapacityController.OnMovementSpeedMultiplierChanged -= HandleMovementSpeedMultiplierChanged;
-
-        cargoCapacityController.OnCapacityChanged += HandleCapacityChanged;
-        cargoCapacityController.OnLoadChanged += HandleLoadChanged;
-        cargoCapacityController.OnOverloadChanged += HandleOverloadChanged;
         cargoCapacityController.OnMovementSpeedMultiplierChanged += HandleMovementSpeedMultiplierChanged;
     }
 
@@ -88,46 +75,21 @@ public class CartWorldHUDCargoAdapter : MonoBehaviour
     {
         if (cargoCapacityController == null) return;
 
-        cargoCapacityController.OnCapacityChanged -= HandleCapacityChanged;
-        cargoCapacityController.OnLoadChanged -= HandleLoadChanged;
-        cargoCapacityController.OnOverloadChanged -= HandleOverloadChanged;
         cargoCapacityController.OnMovementSpeedMultiplierChanged -= HandleMovementSpeedMultiplierChanged;
-    }
-
-    private void HandleCapacityChanged(int value)
-    {
-        PushAllCargoState();
-    }
-
-    private void HandleLoadChanged(int value)
-    {
-        PushAllCargoState();
-    }
-
-    private void HandleOverloadChanged(int value)
-    {
-        PushAllCargoState();
     }
 
     private void HandleMovementSpeedMultiplierChanged(float value)
     {
-        PushAllCargoState();
+        PushSpeedMultiplier();
     }
 
     #endregion
 
     #region State Push
 
-    private void PushAllCargoState()
+    private void PushSpeedMultiplier()
     {
         if (cargoCapacityController == null || stateSystem == null || resolvedPlayerIndex <= 0) return;
-
-        stateSystem.SetLoad(
-            resolvedPlayerIndex,
-            cargoCapacityController.TotalLoad,
-            cargoCapacityController.TotalCapacity,
-            cargoCapacityController.OverloadAmount
-        );
 
         stateSystem.SetMaxSpeedMultiplier(
             resolvedPlayerIndex,

@@ -8,11 +8,11 @@ public enum PlayerHudPart
 {
     None = 0,
 
-    /// <summary>The Hype ring and its burn warning icon.</summary>
+    /// <summary>The Hype ring and its text pops.</summary>
     HypeMeter = 1 << 0,
 
-    /// <summary>The cargo (load) ring and its low-speed warning icon.</summary>
-    CargoMeter = 1 << 1,
+    /// <summary>The icon at the start of the Hype ring while overload slows the player.</summary>
+    OverweightIcon = 1 << 1,
 
     /// <summary>The move-backward and checkout button prompts at the cart.</summary>
     CartPrompts = 1 << 2,
@@ -31,13 +31,13 @@ public enum PlayerHudPart
     /// <summary>The split-screen dividers.</summary>
     ViewDividers = 1 << 8,
 
-    All = HypeMeter | CargoMeter | CartPrompts | Timer | Leaderboard |
+    All = HypeMeter | OverweightIcon | CartPrompts | Timer | Leaderboard |
           RivalPointers | SessionGuide | ActionBar | ViewDividers
 }
 
 /// <summary>
 /// Scene-local answer to "is this player's HUD shown?", for the player HUD:
-/// the Shapes drawers (timer, leaderboard, hype ring, cargo bars, pointers,
+/// the Shapes drawers (timer, leaderboard, hype ring, overweight icon, pointers,
 /// markers, session guide, arena arrows) and the Player Action Bar. Other
 /// systems hide it per player through add/remove handles, either the whole
 /// HUD or single parts (PlayerHudPart).
